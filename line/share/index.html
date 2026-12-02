@@ -20,20 +20,20 @@ const PROFILES = {
     QUIZ_URL: ""            // 選填：測驗 LIFF 網址，例如 https://liff.line.me/xxxx?src=friend（有填才會多一顆「直接開始測驗」）
   },
   test: {
-    LIFF_ID: "2012818038-AABM48eH",
-    ADD_FRIEND_URL: "https://line.me/R/ti/p/@831ifmiz",
-    QUIZ_URL: ""
+    LIFF_ID: "2012903098-u9WIpRgV",
+    ADD_FRIEND_URL: "https://line.me/R/ti/p/@228ixasd",
+    QUIZ_URL: "https://liff.line.me/2012903098-J5HCImRY?src=friend"
   }
 };
 
 /* 小卡文字（草稿，可直接改） */
 const CARD = {
-  altText: "FireBirdUSP 官網AI點名測驗｜3分鐘看見客人眼中的你",
+  altText: "FireBirdUSP 官網AI點名測驗｜3分鐘看見客戶眼中的您",
   brand: "FireBirdUSP",
   title: "官網AI點名測驗",
   badge: "免費",
-  headline: "3分鐘看見客人眼中的你",
-  body: "不是幫你挑毛病，是先看見客人眼中的你。加入好友就能免費測，報告直接傳到 LINE。",
+  headline: "3分鐘看見客戶眼中的您",
+  body: "不是幫您挑毛病，是先看見客戶眼中的您。加入好友就能免費測，報告直接傳到 LINE。",
   addFriendLabel: "加好友・免費測驗",
   quizLabel: "直接開始測驗",
   shareLabel: "分享小卡",
@@ -145,7 +145,7 @@ const CARD = {
     try{
       const res = await liff.shareTargetPicker([flexCard()], { isMultiple:true });
       if (res){
-        setStatus("已分享，謝謝你！");
+        setStatus("已分享，謝謝您！");
         if (liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1200);
       } else {
         setStatus("沒有選好友也沒關係，想分享時再按一次。");
