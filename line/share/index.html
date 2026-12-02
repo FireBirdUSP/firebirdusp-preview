@@ -13,6 +13,10 @@
      正式：https://你的網站/share/
      測試：https://你的網站/share/?oa=test      ← 網址多帶 ?oa=test 就會用 test 那組
 =========================================================================== */
+const COMMON = {
+  HERO_URL: "https://firebirdusp.github.io/firebirdusp-preview/line/flex/invite-hero.jpg",   // 圖文卡上方橫幅（放在 GitHub Pages）
+  PLAY_URL: "https://firebirdusp.github.io/firebirdusp-preview/v75/"   // 「點開看它亮起來」開的官網名字小遊戲；官網正式網址確定後改這裡
+};
 const PROFILES = {
   prod: {
     LIFF_ID: "請填入正式帳號的LIFF_ID",
@@ -26,19 +30,17 @@ const PROFILES = {
   }
 };
 
-/* 小卡文字（草稿，可直接改） */
+/* 邀請卡文字（客戶看得到，已用「您」；想改字改這裡，不用動 LINE 後台） */
 const CARD = {
-  altText: "FireBirdUSP 官網AI點名測驗｜3分鐘看見客戶眼中的您",
-  brand: "FireBirdUSP",
-  title: "官網AI點名測驗",
-  badge: "免費",
-  headline: "3分鐘看見客戶眼中的您",
-  body: "不是幫您挑毛病，是先看見客戶眼中的您。加入好友就能免費測，報告直接傳到 LINE。",
+  maxName: 12,                 // 名字最多幾個字（與官網名字小遊戲一致）
+  lead: "讓", tail: "被看見。",
+  intro: "免費測您的官網：搜尋和 AI 找不找得到您？",
+  brand: "FireBirdUSP｜精準差異化行銷",
+  slogan: "陪品牌找出客戶選您的理由，再決定錢花在哪。",
+  playLabel: "點開看它亮起來",
   addFriendLabel: "加好友・免費測驗",
   quizLabel: "直接開始測驗",
-  shareLabel: "分享小卡",
-  colorFrom: "#EC3665",
-  colorTo: "#A51052"
+  namePlaceholder: "您的品牌名或姓名"
 };
 </script>
 <style>
@@ -59,22 +61,44 @@ const CARD = {
   .hide{display:none}
   .spinner{display:inline-block;width:16px;height:16px;border:3px solid #f0c6d6;border-top-color:var(--from);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .inv{background:linear-gradient(160deg,#8A2680,#4A1245);border-radius:20px;overflow:hidden;box-shadow:0 12px 36px rgba(74,18,69,.28);text-align:center;color:#fff}
+  .inv img{display:block;width:100%}
+  .inv .bd{padding:22px 20px 26px}
+  .inv .l{font-size:18px;font-weight:700}
+  .inv .nm{font-size:34px;font-weight:900;color:#FFE24A;margin:6px 0;word-break:break-all;line-height:1.3;text-shadow:0 0 18px rgba(255,226,74,.5);min-height:44px}
+  .inv .nm.ph{color:#ffffff88;font-size:22px;text-shadow:none}
+  .inv .t{font-size:24px;font-weight:900}
+  .inv .it{font-size:14px;opacity:.9;margin-top:14px;line-height:1.6}
+  .inv .br{font-size:12px;opacity:.7;margin-top:10px}
+  .field{margin:18px 0 6px;text-align:left}
+  .field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+  .field input{width:100%;font:inherit;font-size:18px;padding:13px 16px;border:2px solid #f0c6d6;border-radius:14px;background:#fff;color:var(--ink)}
+  .field input:focus{outline:2px solid var(--from);outline-offset:1px}
+  .field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+  button:disabled{opacity:.45}
 </style>
 </head>
 <body>
 <main>
-  <div class="card">
-    <div class="hero">
-      <small id="pBrand"></small>
-      <h1><b id="pTitle"></b><span id="pBadge"></span></h1>
-      <p id="pHead"></p>
+  <div class="inv" id="inv">
+    <img id="heroImg" alt="FireBirdUSP">
+    <div class="bd">
+      <div class="l" id="pLead"></div>
+      <div class="nm ph" id="pName"></div>
+      <div class="t" id="pTail"></div>
+      <div class="it" id="pIntro"></div>
+      <div class="br" id="pBrand"></div>
     </div>
-    <div class="body" id="pBody"></div>
   </div>
 
-  <div class="status" id="status"><span class="spinner"></span>正在打開 LINE 好友清單…</div>
-  <button id="shareBtn" class="hide" type="button">選擇好友分享</button>
-  <a id="friendBtn" class="btn ghost hide" target="_blank" rel="noopener"></a>
+  <div class="field">
+    <label for="nameInput">輸入名字，邀請朋友一起被看見</label>
+    <input id="nameInput" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
+    <small id="nameHint"></small>
+  </div>
+  <div class="status" id="status"></div>
+  <button id="shareBtn" type="button" disabled>選擇好友邀請</button>
+  <a id="friendBtn" class="btn ghost" target="_blank" rel="noopener"></a>
 </main>
 
 <script>
@@ -84,103 +108,91 @@ const CARD = {
   const st = params.get("liff.state");
   if (st){ try{ new URLSearchParams(decodeURIComponent(st).split("?")[1] || "").forEach((v,k)=>{ if(!params.has(k)) params.set(k,v); }); }catch(e){} }
   const ENV = params.get("oa") === "test" ? "test" : "prod";
-  const P = PROFILES[ENV];
+  const P = Object.assign({}, COMMON, PROFILES[ENV]);
   const DEMO = params.has("demo");
-  const SHARE_URL = "https://liff.line.me/" + P.LIFF_ID;  // ?oa=test 已寫在測試 LIFF 的 Endpoint URL，不用另外加
-
   const $ = id => document.getElementById(id);
-  $("pBrand").textContent = CARD.brand;
-  $("pTitle").textContent = CARD.title;
-  $("pBadge").textContent = CARD.badge;
-  $("pHead").textContent = CARD.headline;
-  $("pBody").textContent = CARD.body;
-  $("friendBtn").textContent = CARD.addFriendLabel;
-  $("friendBtn").href = P.ADD_FRIEND_URL;
 
-  function flexCard(){
+  const clip = s => Array.from(String(s).trim()).slice(0, CARD.maxName).join("");
+  const packName = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const playUrl = name => P.PLAY_URL + "?s=f1#n=" + packName(name);   // ?s=f1：官網追蹤碼「朋友分享・LINE 手機」；名字放在 # 後面，不會送到任何伺服器
+
+  $("heroImg").src = P.HERO_URL;
+  $("pLead").textContent = CARD.lead; $("pTail").textContent = CARD.tail;
+  $("pIntro").textContent = CARD.intro; $("pBrand").textContent = CARD.brand;
+  $("nameInput").placeholder = CARD.namePlaceholder;
+  $("nameHint").textContent = "最多 " + CARD.maxName + " 個字；名字只會出現在送給朋友的卡片上，我們不會保存。";
+  $("friendBtn").textContent = CARD.addFriendLabel; $("friendBtn").href = P.ADD_FRIEND_URL;
+
+  function refresh(){
+    const name = clip($("nameInput").value);
+    const el = $("pName");
+    el.textContent = name || CARD.namePlaceholder;
+    el.className = "nm" + (name ? "" : " ph");
+    $("shareBtn").disabled = !name;
+  }
+  $("nameInput").addEventListener("input", refresh);
+  refresh();
+
+  function flexCard(name){
     const footer = [
-      { type:"button", style:"primary", color:CARD.colorFrom, height:"sm",
-        action:{ type:"uri", label:CARD.addFriendLabel, uri:P.ADD_FRIEND_URL } }
+      { type:"button", style:"primary", color:"#EC3665", height:"sm", action:{ type:"uri", label:CARD.playLabel, uri:playUrl(name) } },
+      { type:"button", style:"secondary", height:"sm", action:{ type:"uri", label:CARD.addFriendLabel, uri:P.ADD_FRIEND_URL } }
     ];
-    if (P.QUIZ_URL){
-      footer.push({ type:"button", style:"secondary", height:"sm",
-        action:{ type:"uri", label:CARD.quizLabel, uri:P.QUIZ_URL } });
-    }
-    footer.push({ type:"button", style:"link", color:CARD.colorTo, height:"sm",
-      action:{ type:"uri", label:"➦ " + CARD.shareLabel, uri:SHARE_URL } });
-
+    if (P.QUIZ_URL) footer.push({ type:"button", style:"link", color:"#FFE24A", height:"sm", action:{ type:"uri", label:CARD.quizLabel, uri:P.QUIZ_URL } });
     return {
       type:"flex",
-      altText:CARD.altText,
+      altText:"我讓「" + name + "」被看見了｜FireBirdUSP",
       contents:{
         type:"bubble", size:"mega",
-        header:{
+        hero:{ type:"image", url:P.HERO_URL, size:"full", aspectRatio:"104:30", aspectMode:"cover" },
+        body:{
           type:"box", layout:"vertical", paddingAll:"20px", spacing:"sm",
-          background:{ type:"linearGradient", angle:"135deg", startColor:CARD.colorFrom, endColor:CARD.colorTo },
+          background:{ type:"linearGradient", angle:"160deg", startColor:"#8A2680", endColor:"#4A1245" },
           contents:[
-            { type:"text", text:CARD.brand, size:"xs", weight:"bold", color:"#FFFFFFCC" },
-            { type:"box", layout:"horizontal", spacing:"md", alignItems:"center", contents:[
-              { type:"text", text:CARD.title, size:"xl", weight:"bold", color:"#FFFFFF", flex:0, wrap:true },
-              { type:"box", layout:"vertical", flex:0, cornerRadius:"xxl", backgroundColor:"#FFFFFF40",
-                borderColor:"#FFFFFF99", borderWidth:"1px", paddingStart:"8px", paddingEnd:"8px", paddingTop:"2px", paddingBottom:"2px",
-                contents:[{ type:"text", text:CARD.badge, size:"xs", color:"#FFFFFF", weight:"bold" }] }
-            ]},
-            { type:"text", text:CARD.headline, size:"md", weight:"bold", color:"#FFFFFF", margin:"md", wrap:true }
+            { type:"text", text:CARD.lead, size:"md", weight:"bold", color:"#FFFFFF", align:"center" },
+            { type:"text", text:name, size:"3xl", weight:"bold", color:"#FFE24A", align:"center", wrap:true },
+            { type:"text", text:CARD.tail, size:"xl", weight:"bold", color:"#FFFFFF", align:"center" },
+            { type:"text", text:CARD.intro, size:"sm", color:"#F3DDF0", align:"center", wrap:true, margin:"lg" },
+            { type:"text", text:CARD.brand, size:"xs", color:"#D8B4D4", align:"center", wrap:true, margin:"md" },
+            { type:"text", text:CARD.slogan, size:"xs", color:"#D8B4D4", align:"center", wrap:true }
           ]
         },
-        body:{
-          type:"box", layout:"vertical", paddingAll:"20px",
-          contents:[{ type:"text", text:CARD.body, size:"sm", color:"#7A6470", wrap:true, lineSpacing:"6px" }]
-        },
-        footer:{ type:"box", layout:"vertical", spacing:"sm", paddingAll:"16px", contents:footer }
+        footer:{ type:"box", layout:"vertical", spacing:"sm", paddingAll:"16px", backgroundColor:"#4A1245", contents:footer }
       }
     };
   }
   window.__flexCard = flexCard; // 方便在瀏覽器 console 看 JSON
 
-  function setStatus(html){ $("status").innerHTML = html; }
+  function setStatus(t){ $("status").textContent = t; }
 
   async function share(){
+    const name = clip($("nameInput").value);
+    if (!name){ setStatus("請先輸入名字。"); return; }
+    if (DEMO){ console.log(JSON.stringify(flexCard(name), null, 2)); setStatus("預覽模式：不會送出，卡片 JSON 已印在 console。"); return; }
     $("shareBtn").disabled = true;
     try{
-      const res = await liff.shareTargetPicker([flexCard()], { isMultiple:true });
-      if (res){
-        setStatus("已分享，謝謝您！");
-        if (liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1200);
-      } else {
-        setStatus("沒有選好友也沒關係，想分享時再按一次。");
-      }
+      const res = await liff.shareTargetPicker([flexCard(name)], { isMultiple:true });
+      setStatus(res ? "已邀請，謝謝您！" : "沒有選好友也沒關係，想邀請時再按一次。");
+      if (res && liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1200);
     }catch(e){
       console.error(e);
-      setStatus("分享沒有成功（" + (e.code || e.message || "未知錯誤") + "），請再試一次。");
-    }finally{
-      $("shareBtn").disabled = false;
-      $("shareBtn").classList.remove("hide");
-      $("friendBtn").classList.remove("hide");
-    }
+      setStatus("邀請沒有成功（" + (e.code || e.message || "未知錯誤") + "），請再試一次。");
+    }finally{ refresh(); }
   }
+  $("shareBtn").addEventListener("click", share);
 
   async function start(){
-    if (DEMO){
-      setStatus("預覽模式：在 LINE 裡打開才會跳出好友清單。");
-      $("shareBtn").classList.remove("hide"); $("friendBtn").classList.remove("hide");
-      $("shareBtn").onclick = () => { console.log(JSON.stringify(flexCard(), null, 2)); alert("預覽模式不會送出，小卡 JSON 已印在 console"); };
-      return;
-    }
-    $("shareBtn").addEventListener("click", share);
+    if (DEMO){ setStatus("預覽模式：在 LINE 裡打開才會跳出好友清單。"); return; }
     try{
       await liff.init({ liffId: P.LIFF_ID });
       if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
       if (!liff.isApiAvailable("shareTargetPicker")){
         setStatus("這裡無法打開好友清單。請用手機 LINE 開啟，或到 LINE Developers 的 LIFF 設定打開 shareTargetPicker。");
-        $("friendBtn").classList.remove("hide");
-        return;
+        $("shareBtn").disabled = true; $("shareBtn").onclick = null;
       }
-      await share();
     }catch(e){
       console.error(e);
       setStatus("連接 LINE 失敗（" + (e.code || e.message) + "）。請確認是從 LINE 裡打開。");
-      $("friendBtn").classList.remove("hide");
     }
   }
   start();
