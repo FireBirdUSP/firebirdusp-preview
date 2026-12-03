@@ -16,19 +16,21 @@
     // 入口來源：網址加 ?src=代碼，完整代碼存進試算表「進入點」欄（例如 ?src=web、?src=event_1120）。
     // bni／chamber 會順便預填商會身分（客人可改）；之前在聊天室點過商會四格的人，以點選的為準。
     SRC_CHAMBER: { bni: "目前是BNI會員", chamber: "其他商會或社團" },
-    BOOKING_TEXT: "預約諮詢"                   // 次數用完時的按鈕，送出這個字（OA Plus 貼標籤＋轉真人）
+    BOOKING_TEXT: "預約諮詢",                  // 次數用完時的按鈕，送出這個字（OA Plus 貼標籤＋轉真人）
+    OA_ID: "@228ixasd"                  // 例如 @firebirdusp；不是從自家聊天室打開時，用它帶客戶到官方帳號
   };
 
 </script>
 <style>
   :root{
-    --grad: linear-gradient(125deg,#9b3fa0 0%,#c93a86 35%,#dd3a6c 70%,#ec5b66 100%);
+    --grad: linear-gradient(135deg,#EC3665,#A51052);       /* 按鈕：與邀請頁相同的桃紅 */
+    --hero: linear-gradient(160deg,#8A2680,#4A1245);       /* 頁首與完成圖示：與邀請卡相同的紫 */
     --pink:#d6336c; --purple:#9b3fa0; --ink:#2b1630; --muted:#7a6470;
     --line:#f0d6e2; --bg:#fff7fa; --err:#d81f3a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
-  .hero{background:var(--grad);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
+  .hero{background:var(--hero);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
   .hero::before{content:"";position:absolute;left:-120px;top:-160px;width:420px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,240,.55),rgba(255,225,240,0))}
   .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;position:relative}
   .chip i{width:10px;height:10px;border-radius:50%;background:#f6b92b;box-shadow:0 0 0 2px #fff}
@@ -52,7 +54,7 @@
   button{width:100%;margin-top:22px;border:0;border-radius:99px;padding:16px;font:inherit;font-size:18px;font-weight:900;letter-spacing:2px;color:#fff;background:var(--grad);box-shadow:0 10px 24px rgba(214,51,108,.35);cursor:pointer}
   button:disabled{opacity:.6}
   .done{text-align:center;padding:36px 8px 10px;display:none}
-  .done .ok{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(214,51,108,.35)}
+  .done .ok{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--hero);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(214,51,108,.35)}
   .done h2{font-size:22px;font-weight:900}
   .done p{font-size:15px;line-height:1.8;color:var(--muted);margin-top:10px}
   .opts{display:grid;gap:8px}
@@ -235,10 +237,11 @@
     if (el.id === "consent") $("consentRow").classList.remove("bad");
   }));
 
+  const fromOwnChat = () => /^line_/i.test(entry);
   // 代客人在聊天室傳一句話（只有從 LINE 聊天室打開時才能用）
   // t 可以是一句話，或多句（陣列，一次最多 5 句）
   async function sendText(t){
-    if (DEMO || !t) return;
+    if (DEMO || !t || !fromOwnChat()) return;   // 只有從自家官方帳號的連結（?src=line_…）打開才代傳，避免傳到別人的聊天室
     const list = (Array.isArray(t) ? t : [t]).filter(Boolean).slice(0, 5);
     const ctx = liff.getContext();
     if (list.length && liff.isInClient() && ctx && ["utou","group","room"].includes(ctx.type)){
@@ -254,7 +257,12 @@
     $("doneTitle").textContent = title; $("doneMsg").textContent = msg;
   }
 
-  $("bookBtn").addEventListener("click", async () => { await sendText(CONFIG.BOOKING_TEXT); closeSoon(); });
+  function stayOnDone(){ $("closeBtn").style.display = "block"; $("closeHint").textContent = "看完後按「關閉」，回到 LINE。"; }   // 完成畫面停留，不自動關閉
+  $("bookBtn").addEventListener("click", async () => {
+    if (fromOwnChat() || DEMO){ await sendText(CONFIG.BOOKING_TEXT); $("closeHint").textContent = "已送出「預約諮詢」。"; return; }
+    const url = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(CONFIG.BOOKING_TEXT);   // 帶到自家官方帳號，預填文字由客戶自己按送出
+    if (liff.isInClient()) liff.openWindow({ url: url, external: false }); else location.href = url;
+  });
   $("closeBtn").addEventListener("click", () => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else closeSoon(); });
 
   $("f").addEventListener("submit", async ev => {
@@ -285,11 +293,11 @@
         $("bookBtn").style.display = "block"; $("closeBtn").style.display = "block";
         return;
       }
-      // accepted／queued：代傳「已完成快篩」（OA Plus 貼標籤）；dup：代傳「索取報告」（程式回上次的報告）
-      // reuse：代傳「已完成快篩」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成快篩」，好了會推播）
+      // accepted／queued：代傳「已完成測驗」（OA Plus 貼標籤）；dup：代傳「索取報告」（程式回上次的報告）
+      // reuse：代傳「已完成測驗」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成測驗」，好了會推播）
       await sendText(j.sendText);
       showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "收到您的資料了！", j.message);
-      closeSoon();
+      stayOnDone();
     }catch(e){
       console.error(e);
       btn.disabled = false; btn.textContent = "送出，開始測驗";
