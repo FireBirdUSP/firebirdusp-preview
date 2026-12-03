@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>診斷報告檢視器｜支援真實掃描 JSON</title>
 <style>
@@ -90,6 +90,8 @@ svg.rd{width:100%;height:100%;max-height:100%}
 .cell{grid-row:span var(--rows,1)}
 .body{justify-content:flex-start!important}
 .body>*:first-child{margin-top:auto}
+/* v21：手機寬度卡片依內容長高，不再上方留一大塊空白 */
+@media (max-width:640px){.grid{grid-auto-rows:auto}.cell{grid-row:auto}.body>*:first-child{margin-top:0}.body{min-height:72px}}
 .next{height:auto!important;min-height:100%}
 .clamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 .c2{-webkit-line-clamp:2}.c3{-webkit-line-clamp:3}.c4{-webkit-line-clamp:4}
@@ -154,7 +156,7 @@ html.embed .rep-head{margin-top:0}
 <body>
 <header class="top"><div class="wrap">
   <h1>診斷報告檢視器｜客戶版</h1>
-  <p>把含金量掃描產生的「對外版 JSON」拖進來，就變成可以拖拉、拉寬的卡片式報告。檔案只在這個瀏覽器裡讀取，不會上傳到任何地方。</p>
+  <p>把品牌差異化診斷產生的「對外版 JSON」拖進來，就變成可以拖拉、拉寬的卡片式報告。檔案只在這個瀏覽器裡讀取，不會上傳到任何地方。</p>
 </div></header>
 
 <div class="wrap" style="padding-top:22px">
@@ -293,10 +295,10 @@ function load(fileObjs,preMsgs){
 const SAMPLE_CLIENT={id:'sample-morninglight',createdAt:'示範資料',report:{clientName:'小明',headline:'你的麵包，陌生人第一次接觸時看得到多少？',greeting:'小明你好，謝謝你讓我們看你的資料。這份報告是站在「一個從沒見過你的陌生人」的角度，看你的名片與公開入口，整理第一次接觸時會看到什麼、會在哪裡停下來。讀不到的地方我們會直接標出來，不會硬寫。',scoreNote:'分數反映的是陌生人第一次接觸時「看得到多少」，不是你的手藝或專業程度；網站、地址與營業時間這次沒有資料，沒算進分數。',exposureNote:'從公開資料看，目前找得到的入口主要是名片與 IG，店面位置與線上曝光狀況這次沒有資料可看，想在見面時多了解。',
  dimensions:[
   {key:'brand',name:'品牌差異',status:'名片副標放了「手作天然酵母」與「每天早上七點出爐」兩個具體的料，一個講做法、一個講時間，很有畫面。這些料背後的來歷與堅持，還有空間可以說得更完整。'},
-  {key:'marketing',name:'行銷差異',status:'目前只看到名片，產品、包裝、門市與 IG 內容都還沒看到，所以和同場景的麵包店放在一起比時，說法有沒有比得過的點，需要更多素材才能判斷。'},
-  {key:'seen',name:'被看見',status:'名片上列了 IG 帳號，但沒有看到地址、營業時間或網站。目標客人找不找得到這家店，需要實際網址資料才能判斷，這次先標為待確認。'},
+  {key:'marketing',name:'行銷差異',status:'目前只看到名片，產品、包裝、門市與 IG 內容都還沒看到，所以和同場景的麵包店放在一起比時，說法有沒有比得過的點，需要更多素材才能判斷，這次標「資料不足」，不給分。'},
+  {key:'seen',name:'被看見',status:'名片上列了 IG 帳號，但沒有看到地址、營業時間或網站。目標客戶找不找得到這家店，需要實際網址資料才能判斷，這次標「資料不足」，不給分。'},
   {key:'remembered',name:'被記得',status:'「每天早上七點出爐」是容易被轉述的一句話。目前只有一份檔案，還無法對照各處的自我介紹是否一致。'},
-  {key:'chosen',name:'被選擇',status:'名片上的下一步是電話與 IG。案例、口碑數字、招牌品項這類讓人敢下決定的內容，在這份資料裡還沒看到，可能放在其他地方。'}],
+  {key:'chosen',name:'被選擇',status:'名片上的下一步是電話與 IG。案例、口碑數字、招牌品項這類讓人敢下決定的內容，在這份資料裡還沒看到，可能放在其他地方，這次標「資料不足」，不給分。'}],
  touchpoints:[
   {where:'名片正面',firstLine:'晨光麵包坊｜手作天然酵母・每天早上七點出爐',note:'副標已經放進兩個具體的料，是這張名片最有份量的一行。'},
   {where:'名片聯絡區',firstLine:'王小明 店長｜IG @morninglight.demo',note:'聯絡方式清楚，地址、營業時間與網站這次沒有看到。'}],
@@ -304,11 +306,11 @@ const SAMPLE_CLIENT={id:'sample-morninglight',createdAt:'示範資料',report:{c
   {title:'副標已經有兩個具體的料，值得放到更前面',body:'「手作天然酵母」與「每天早上七點出爐」，一個講做法、一個講時間。目前以一行小字並列帶過，拿到名片的人不一定有機會知道背後的故事與差別。',evidence:'名片正面副標'},
   {title:'陌生人找到你之後，下一步還不太清楚',body:'名片上有電話與 IG，但沒有看到地址、營業時間或可以下訂的地方。有興趣的人可能在這一步停下來。',evidence:'名片聯絡區'}],
  quickFixes:['在名片或 IG 簡介補上地址與營業時間。','IG 簡介放上「每天早上七點出爐」這句話。','挑一個招牌品項，放進名片或 IG 置頂貼文。'],
- prepare:['想一想店裡最常被客人稱讚的是哪一件事。','三位常客的話（可以去識別），包含他們為什麼回來。','IG 主頁、精選動態與近期貼文的截圖。'],
+ prepare:['想一想店裡最常被客戶稱讚的是哪一件事。','三位常客的話（可以去識別），包含他們為什麼回來。','IG 主頁、精選動態與近期貼文的截圖。'],
  reflect:['一個第一次路過的人，你希望他記住哪一句話？','你堅持每天早上七點出爐，這背後的原因是什麼？'],
- nextStep:{title:'一起把「七點出爐」變成客人記得住的招牌',body:'小明，你手上的料其實很具體，只是目前還分散在名片小字裡。如果你願意，歡迎跟 FireBirdUSP 約個時間，帶著上面準備的資料，我們一起把這些觀察攤開來談。'}}};
+ nextStep:{title:'一起把「七點出爐」變成客戶記得住的招牌',body:'小明，你手上的料其實很具體，只是目前還分散在名片小字裡。如果你願意，歡迎跟 FireBirdUSP 約個時間，帶著上面準備的資料，我們一起把這些觀察攤開來談。'}}};
 const SAMPLE_INTERNAL={id:'sample-morninglight',report:{readiness:{},dimensions:[
-  {key:'brand',score:45,tag:'inferred'},{key:'marketing',score:35,tag:'inferred'},{key:'seen',score:20,tag:'unverified'},{key:'remembered',score:40,tag:'inferred'},{key:'chosen',score:25,tag:'inferred'}]}};
+  {key:'brand',score:45,tag:'inferred'},{key:'marketing',insufficient:true,tag:'unverified'},{key:'seen',insufficient:true,tag:'unverified'},{key:'remembered',score:40,tag:'inferred'},{key:'chosen',insufficient:true,tag:'unverified'}]}};
 
 
 let WIDGETS=[],reportId='',layout=[],cells=new Map(),narrow=false,drag=null,rz=null;

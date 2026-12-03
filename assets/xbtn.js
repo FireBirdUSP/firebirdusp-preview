@@ -21,8 +21,8 @@ function copyText(s,msg){
 function copyUrl(){copyText(location.href,'已複製這頁網址')}
 var PRESETS={
   contact:{label:'聯絡我們',icon:IC.chat,items:[
-    {label:'加 LINE 聊聊',icon:IC.line,cls:'xline',href:'#line'},
-    {label:'寄信給我們',icon:IC.mail,href:'mailto:hello@firebirdusp.com'},
+    {label:'加 LINE 了解更多',icon:IC.line,cls:'xline',href:'#line'},
+    {label:'寄信給我們',icon:IC.mail,href:'mailto:service@firebirdusp.com'},
     {label:'來電　02-2345-0080',icon:IC.tel,href:'tel:0223450080'},
     {label:'複製這頁網址',icon:IC.link,fn:copyUrl}]}
 };
