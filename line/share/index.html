@@ -98,7 +98,6 @@ const CARD = {
   </div>
   <div class="status" id="status"></div>
   <button id="shareBtn" type="button" disabled>選擇好友邀請</button>
-  <a id="friendBtn" class="btn ghost" target="_blank" rel="noopener"></a>
 </main>
 
 <script>
@@ -121,7 +120,6 @@ const CARD = {
   $("pIntro").textContent = CARD.intro; $("pBrand").textContent = CARD.brand;
   $("nameInput").placeholder = CARD.namePlaceholder;
   $("nameHint").textContent = "最多 " + CARD.maxName + " 個字；名字只會出現在送給朋友的卡片上，我們不會保存。";
-  $("friendBtn").textContent = CARD.addFriendLabel; $("friendBtn").href = P.ADD_FRIEND_URL;
 
   function refresh(){
     const name = clip($("nameInput").value);
