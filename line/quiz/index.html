@@ -83,7 +83,7 @@
 <header class="hero">
   <span class="chip"><i></i>加好友禮</span>
   <h1>品牌AI點名測驗</h1>
-  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>有網站：貼上網址，報告會傳到 LINE 聊天室。<br>還沒有網站：目前是BNI會員可先送出資料；其他朋友請在聊天室留言。</p>
+  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>有網站：貼上網址，報告會傳到 LINE 聊天室。<br>還沒有網站：目前或曾經是BNI會員可先送出資料；其他朋友請在聊天室留言。</p>
 </header>
 
 <main class="card">
@@ -232,6 +232,7 @@
 
   function showChamberIfUnknown(){ $("chamberField").style.display = "none"; markPick(); }   // v2：身分在第一個畫面選
   const isBni = () => $("chamber").value === "目前是BNI會員";
+  const isPast = () => $("chamber").value === "曾經是BNI會員";   // 曾經是會員：一般版，網站選填
   function markPick(){ document.querySelectorAll(".pick").forEach(b => b.classList.toggle("on", b.dataset.c === $("chamber").value)); }
   const field = k => document.querySelector('.field[data-k="'+k+'"]');
   function layout(){
@@ -239,6 +240,9 @@
     document.querySelectorAll("[data-bni]").forEach(el => el.hidden = !bni);
     document.querySelectorAll("[data-gen]").forEach(el => el.hidden = bni);
     ["industry","problem"].forEach(k => field(k).hidden = bni);
+    const optSite = bni || isPast();
+    field("website").querySelector(".req").hidden = optSite;
+    field("website").querySelector(".opt-label").hidden = !optSite;
     // 欄位順序：BNI 版＝名字、分會、行業別、最想改善、網站、更多；一般版維持原順序
     if (bni){
       body.insertBefore(field("website"), more);
@@ -308,7 +312,7 @@
       set("bniIndustry", !$("bniIndustry").value.trim());
       set("bniProblem", !problem());
     } else {
-      set("website", !url || social);
+      set("website", isPast() ? (($("website").value.trim() && !url) || !!social) : (!url || social));
       set("industry", !$("industry").value || ($("industry").value === "其他" && !$("industryOther").value.trim()));
       set("problem", !problem());
     }
