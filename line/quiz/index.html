@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 表單版本 v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -69,13 +70,20 @@
   .foot{text-align:center;font-size:12px;color:var(--muted);padding:0 16px 32px}
   .spinner{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
   @keyframes spin{to{transform:rotate(360deg)}}
+  #pick{display:grid;gap:12px}
+  .pick{margin:0;background:#fff;color:var(--ink);border:2px solid #e3c3dc;box-shadow:none;border-radius:18px;text-align:left;letter-spacing:0;font-size:18px;padding:18px}
+  .pick.on{border-color:var(--pink);background:#fff0f5}
+  .back{display:inline-block;font-size:13px;color:var(--muted);text-decoration:underline;margin-bottom:6px;cursor:pointer}
+  details.more{margin-top:16px;border:1.5px dashed #c58bbd;border-radius:14px;padding:11px 14px}
+  details.more summary{font-weight:700;color:#8A2680;font-size:14px;cursor:pointer}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="hero">
   <span class="chip"><i></i>加好友禮</span>
   <h1>官網AI點名測驗</h1>
-  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>貼上網址，報告會傳到 LINE 聊天室。</p>
+  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br><span data-gen>貼上網址，報告會傳到 LINE 聊天室。</span><span data-bni hidden>BNI 夥伴版：先填基本資料，沒有網站也可以送出。</span></p>
 </header>
 
 <main class="card">
@@ -84,8 +92,35 @@
 
     <div class="notice" id="notice"></div>
 
+    <div id="pick">
+      <label>您目前有參加商會或社團嗎？</label>
+      <button type="button" class="pick" data-c="目前是BNI會員">目前是BNI會員</button>
+      <button type="button" class="pick" data-c="曾經是BNI會員">曾經是BNI會員</button>
+      <button type="button" class="pick" data-c="其他商會或社團">其他商會或社團</button>
+      <button type="button" class="pick" data-c="以上皆不是">以上皆不是</button>
+    </div>
+
+    <div id="body" hidden>
+    <a class="back" id="back">‹ 重選身分</a>
+
+    <div class="field" data-k="name" data-bni hidden>
+      <label for="pname">名字<span class="req">*</span></label>
+      <input id="pname" autocomplete="name" maxlength="30">
+      <div class="msg">請填寫名字</div>
+    </div>
+    <div class="field" data-k="chapter" data-bni hidden>
+      <label for="chapter">分會<span class="req">*</span></label>
+      <input id="chapter" maxlength="30">
+      <div class="msg">請填寫分會</div>
+    </div>
+    <div class="field" data-k="bniIndustry" data-bni hidden>
+      <label for="bniIndustry">行業別<span class="req">*</span></label>
+      <input id="bniIndustry" maxlength="30" placeholder="您在分會的行業別名稱">
+      <div class="msg">請填寫行業別</div>
+    </div>
+
     <div class="field" data-k="website">
-      <label for="website">網站網址<span class="req">*</span></label>
+      <label for="website">網站網址<span class="req" data-gen>*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
       <input id="website" name="website" type="url" inputmode="url" placeholder="https://www.example.com" maxlength="300" autocomplete="url">
       <div class="hint">請貼品牌官網（http:// 或 https:// 開頭；沒打會自動補 https://），不收 FB、IG、LINE 等社群連結</div>
       <div class="msg" id="webMsg">請貼上正確的網站網址</div>
@@ -115,7 +150,7 @@
       <label for="chamber">商會身分<span class="opt-label">（選填）</span></label>
       <select id="chamber" name="chamber">
         <option value="">請選擇</option>
-        <option>目前是BNI會員</option><option>曾經是BNI會員</option><option>其他商會或社團</option><option>不是商會</option>
+        <option>目前是BNI會員</option><option>曾經是BNI會員</option><option>其他商會或社團</option><option>以上皆不是</option>
       </select>
     </div>
 
@@ -131,6 +166,26 @@
       <div class="msg">請選擇一項</div>
     </div>
 
+    <div class="field" data-k="bniProblem" data-bni hidden>
+      <label>最想改善的問題<span class="req">*</span></label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="bniProblem" value="夥伴不知道怎麼引薦我">夥伴不知道怎麼引薦我</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="我講不清楚在做什麼">我講不清楚在做什麼</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="跟同業聽起來差不多">跟同業聽起來差不多</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="引薦來的對象不太對">引薦來的對象不太對</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="還不確定，想先看看">還不確定，想先看看</label>
+      </div>
+      <div class="msg">請選擇一項</div>
+    </div>
+
+    <details class="more" id="more" data-bni hidden>
+      <summary>更多（選填）：綽號、品牌或公司名、E-mail</summary>
+      <div class="field" data-k="nickname">
+        <label for="nickname">綽號<span class="opt-label">（選填）</span></label>
+        <input id="nickname" maxlength="30">
+      </div>
+    </details>
+
     <div class="field" data-k="email">
       <label for="email">E-mail<span class="opt-label">（選填，LINE 訊息送不到時改寄這裡）</span></label>
       <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="100">
@@ -139,10 +194,11 @@
 
     <label class="consent" id="consentRow">
       <input type="checkbox" id="consent">
-      <span>我同意速傑企業股份有限公司（FireBirdUSP）蒐集上述資料，用於產出官網AI點名測驗報告與後續服務聯繫，不會提供給第三方。</span>
+      <span>我同意速傑企業股份有限公司（FireBirdUSP）蒐集我填寫的資料，用於產出測驗報告與後續服務聯繫。資料會透過 LINE、Google、Anthropic（AI 分析）的服務處理，這些服務的主機可能位於台灣以外。除上述處理與法令要求外，不提供給其他第三方。</span>
     </label>
 
     <button type="submit" id="btn">送出，開始測驗</button>
+    </div>
   </form>
 
   <div class="done" id="done">
@@ -174,7 +230,30 @@
     if (ch && !$("chamber").value) $("chamber").value = ch;
   }
 
-  function showChamberIfUnknown(){ $("chamberField").style.display = $("chamber").value ? "none" : "block"; }
+  function showChamberIfUnknown(){ $("chamberField").style.display = "none"; markPick(); }   // v2：身分在第一個畫面選
+  const isBni = () => $("chamber").value === "目前是BNI會員";
+  function markPick(){ document.querySelectorAll(".pick").forEach(b => b.classList.toggle("on", b.dataset.c === $("chamber").value)); }
+  const field = k => document.querySelector('.field[data-k="'+k+'"]');
+  function layout(){
+    const bni = isBni(), body = $("body"), consent = $("consentRow"), more = $("more");
+    document.querySelectorAll("[data-bni]").forEach(el => el.hidden = !bni);
+    document.querySelectorAll("[data-gen]").forEach(el => el.hidden = bni);
+    ["industry","problem"].forEach(k => field(k).hidden = bni);
+    // 欄位順序：BNI 版＝名字、分會、行業別、最想改善、網站、更多；一般版維持原順序
+    if (bni){
+      body.insertBefore(field("website"), more);
+      more.appendChild(field("brand")); more.appendChild(field("email"));
+    } else {
+      const first = field("name");
+      body.insertBefore(field("website"), first); body.insertBefore(field("brand"), first);
+      body.insertBefore(field("email"), consent);
+    }
+  }
+  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => {
+    $("chamber").value = b.dataset.c; markPick(); layout();
+    $("pick").hidden = true; $("body").hidden = false; window.scrollTo(0, 0);
+  }));
+  $("back").addEventListener("click", () => { $("body").hidden = true; $("pick").hidden = false; window.scrollTo(0, 0); });
   $("industry").addEventListener("change", () => { const o = $("industry").value === "其他"; $("industryOther").style.display = o ? "block" : "none"; if (o) $("industryOther").focus(); });
 
   async function prefill(){
@@ -213,7 +292,7 @@
     try{ const u = new URL(v); return (u.hostname.includes(".") && !/^[\d.]+$/.test(u.hostname)) ? u.href : ""; }catch(_){ return ""; }
   }
   const SOCIAL = /(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com|threads\.net|line\.me|lin\.ee|tiktok\.com|youtube\.com|youtu\.be|linktr\.ee|x\.com|twitter\.com)$/i;
-  const problem = () => (document.querySelector('input[name="problem"]:checked') || {}).value || "";
+  const problem = () => (document.querySelector('input[name="' + (isBni() ? "bniProblem" : "problem") + '"]:checked') || {}).value || "";
 
   function validate(){
     let ok = true, first = null;
@@ -222,11 +301,21 @@
     let host = ""; try{ host = url ? new URL(url).hostname : ""; }catch(_){}
     const social = host && SOCIAL.test(host);
     $("webMsg").textContent = social ? "這次要測的是官網，請不要貼粉專或社群連結" : "請貼上正確的網站網址（http:// 或 https:// 開頭）";
-    set("website", !url || social);
-    set("industry", !$("industry").value || ($("industry").value === "其他" && !$("industryOther").value.trim()));
-    set("problem", !problem());
+    if (isBni()){
+      set("website", ($("website").value.trim() && !url) || !!social);
+      set("name", !$("pname").value.trim());
+      set("chapter", !$("chapter").value.trim());
+      set("bniIndustry", !$("bniIndustry").value.trim());
+      set("bniProblem", !problem());
+    } else {
+      set("website", !url || social);
+      set("industry", !$("industry").value || ($("industry").value === "其他" && !$("industryOther").value.trim()));
+      set("problem", !problem());
+    }
     const em = $("email").value.trim();
-    set("email", !!em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em));
+    const badEm = !!em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+    if (badEm && isBni()) $("more").open = true;
+    set("email", badEm);
     const c = $("consent").checked; $("consentRow").classList.toggle("bad", !c); if (!c){ ok = false; first = first || $("consentRow"); }
     if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
     return ok;
@@ -274,6 +363,7 @@
       industry: $("industry").value === "其他" ? "其他：" + $("industryOther").value.trim() : $("industry").value, chamber: $("chamber").value, problem: problem(), email: $("email").value.trim(),
       entry: entry, consent: true
     };
+    if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
     try{
       let j = { ok: true, code: "accepted", message: "（預覽）收到了！報告準備好後會傳到 LINE 聊天室給您。" };
       if (!DEMO){
