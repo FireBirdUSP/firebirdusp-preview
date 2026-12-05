@@ -191,17 +191,19 @@ const CARD = {
     document.querySelector("main").classList.remove("hide");
   });
 
-  /* 送出後在目前的一對一聊天室也留一份小卡（需要 LIFF 的 chat_message.write 權限）。群組不貼，避免打擾別人 */
-  async function keepCopy(name){
+  /* 送出後在目前的一對一聊天室留一則簡短紀錄（需要 LIFF 的 chat_message.write 權限）。群組不貼，避免打擾別人 */
+  async function keepRecord(name){
     $("kept").textContent = "";
     try{
       const ctx = liff.getContext();
       if (!liff.isInClient() || !ctx || ctx.type !== "utou") return;
-      await liff.sendMessages([flexCard(name)]);
-      $("kept").textContent = "小卡也留在聊天室了。";
+      const d = new Date(), two = n => String(n).padStart(2, "0");
+      const when = two(d.getMonth() + 1) + "/" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes());
+      await liff.sendMessages([{ type: "text", text: "✅ 邀請已送出｜" + when + "｜名字：" + name }]);
+      $("kept").textContent = "已在聊天室留下紀錄。";
     }catch(e){
       console.warn("sendMessages", e);
-      $("kept").textContent = "（小卡沒有留在聊天室）";
+      $("kept").textContent = "（聊天室沒有留下紀錄）";
     }
   }
 
@@ -212,7 +214,7 @@ const CARD = {
     $("shareBtn").disabled = true;
     try{
       const res = await liff.shareTargetPicker([flexCard(name)], { isMultiple:true });
-      if (res){ showDone(); await keepCopy(name); } else setStatus("沒有選好友也沒關係，想邀請時再按一次。");
+      if (res){ showDone(); await keepRecord(name); } else setStatus("沒有選好友也沒關係，想邀請時再按一次。");
     }catch(e){
       console.error(e);
       setStatus("邀請沒有成功（" + (e.code || e.message || "未知錯誤") + "），請再試一次。");
