@@ -76,6 +76,10 @@ const CARD = {
   .field input:focus{outline:2px solid var(--from);outline-offset:1px}
   .field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
   button:disabled{opacity:.45}
+  #done{padding-top:90px}
+  #done .ok{width:120px;height:120px;border-radius:50%;background:#1E9E5A;color:#fff;font-size:72px;line-height:120px;margin:0 auto}
+  #done h2{font-size:34px;font-weight:900;margin-top:26px}
+  #done p{font-size:19px;color:var(--muted);margin-top:12px;margin-bottom:60px}
 </style>
 </head>
 <body>
@@ -98,6 +102,13 @@ const CARD = {
   </div>
   <div class="status" id="status"></div>
   <button id="shareBtn" type="button" disabled>選擇好友邀請</button>
+</main>
+<main id="done" class="hide" role="status">
+  <div class="ok" aria-hidden="true">✓</div>
+  <h2>邀請已送出</h2>
+  <p>謝謝您的分享！</p>
+  <button id="closeBtn" type="button">關閉</button>
+  <button id="againBtn" type="button" class="btn ghost">再邀請其他朋友</button>
 </main>
 
 <script>
@@ -163,6 +174,22 @@ const CARD = {
 
   function setStatus(t){ $("status").textContent = t; }
 
+  /* 完成畫面：停著讓客戶自己關閉，不自動跳走 */
+  function showDone(){
+    let inLine = true;
+    try{ if (!DEMO) inLine = liff.isInClient(); }catch(e){}
+    $("closeBtn").classList.toggle("hide", !inLine);
+    document.querySelector("main").classList.add("hide");
+    $("done").classList.remove("hide");
+    window.scrollTo(0, 0);
+  }
+  $("closeBtn").addEventListener("click", () => liff.closeWindow());
+  $("againBtn").addEventListener("click", () => {
+    setStatus("");
+    $("done").classList.add("hide");
+    document.querySelector("main").classList.remove("hide");
+  });
+
   async function share(){
     const name = clip($("nameInput").value);
     if (!name){ setStatus("請先輸入名字。"); return; }
@@ -170,8 +197,7 @@ const CARD = {
     $("shareBtn").disabled = true;
     try{
       const res = await liff.shareTargetPicker([flexCard(name)], { isMultiple:true });
-      setStatus(res ? "已邀請，謝謝您！" : "沒有選好友也沒關係，想邀請時再按一次。");
-      if (res && liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1200);
+      if (res) showDone(); else setStatus("沒有選好友也沒關係，想邀請時再按一次。");
     }catch(e){
       console.error(e);
       setStatus("邀請沒有成功（" + (e.code || e.message || "未知錯誤") + "），請再試一次。");
@@ -180,6 +206,7 @@ const CARD = {
   $("shareBtn").addEventListener("click", share);
 
   async function start(){
+    if (DEMO && params.has("done")){ showDone(); return; }
     if (DEMO){ setStatus("預覽模式：在 LINE 裡打開才會跳出好友清單。"); return; }
     try{
       await liff.init({ liffId: P.LIFF_ID });
