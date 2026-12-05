@@ -90,6 +90,11 @@
   .done .promo b{display:block;font-size:18px;color:#FFE24A;line-height:1.5}.done .promo small{display:block;font-size:14px;margin-top:6px}
   details.more{margin-top:16px;border:1.5px dashed #c58bbd;border-radius:14px;padding:11px 14px}
   details.more summary{font-weight:700;color:#8A2680;font-size:14px;cursor:pointer}
+  #up h2{font-size:22px;font-weight:900}
+  #up .used{font-size:14px;color:var(--muted);margin-top:6px}
+  #up .warn{background:#fff3cd;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:8px}
+  #up input[type=file]{font-size:14px;padding:10px}
+  #upMsg{font-size:14px;color:var(--err);margin-top:10px;line-height:1.6}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -101,11 +106,30 @@
 </header>
 
 <main class="card">
+  <div id="up" hidden>
+    <h2>上傳資料</h2>
+    <p class="used">支援 PDF、Word、PPT、圖片，每個檔案 10MB 以內。</p>
+    <p class="warn">請勿上傳含身分證字號、銀行帳號等資料的檔案。檔案保存 7 天後刪除。</p>
+    <label for="up_gains">GAINS 表<span class="req">*</span></label>
+    <input type="file" id="up_gains" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
+    <label for="up_deck">主題簡報<span class="req">*</span></label>
+    <input type="file" id="up_deck" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
+    <label for="up_kit">Sales Kit<span class="opt-label">（選填）</span></label>
+    <input type="file" id="up_kit" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
+    <label class="consent" id="upConsentRow">
+      <input type="checkbox" id="upConsent">
+      <span>我同意上傳的 GAINS 表、主題簡報與 Sales Kit，僅用於為我產出差異化分析。檔案會由 AI（Anthropic）協助分析，並由公司管理階層及經授權的承辦同仁查看，保存 7 天（自上傳日起），期滿刪除；分析結果與我填寫的基本資料另行保存。我確認有權提供檔案內容；檔案中如有他人個資或機密，我會先遮蔽。如需提前刪除，可在 LINE 官方帳號留言。</span>
+    </label>
+    <p id="upMsg" role="status"></p>
+    <button type="button" id="upBtn">上傳送出</button>
+    <button type="button" class="ghost" id="upLater">稍後再傳</button>
+  </div>
   <div id="hist" hidden>
     <h2>您的測驗紀錄</h2>
     <div class="used" id="histUsed"></div>
     <div id="histList"></div>
     <p id="histMsg" role="status"></p>
+    <button type="button" id="histUp" hidden>上傳資料</button>
     <button type="button" id="newBtn"></button>
     <button type="button" class="ghost" id="histBook">預約諮詢</button>
     <button type="button" class="ghost" id="histClose">關閉</button>
@@ -229,7 +253,8 @@
     <h2 id="doneTitle">收到您的資料了！</h2>
     <p id="doneMsg">報告準備好後，會傳到 LINE 聊天室給您。</p>
     <div class="info" id="info"></div>
-    <div class="promo" id="promo"><b>看到分數只是開始，<br>下一步是找出客戶選您的理由</b><small>想先聊聊您的狀況，歡迎預約諮詢</small></div>
+    <div class="promo" id="promo"><b><span id="promoHead">看到分數只是開始</span>，<br>下一步是找出客戶選您的理由</b><small>想先聊聊您的狀況，歡迎預約諮詢</small></div>
+    <button type="button" id="upGo" hidden>上傳資料</button>
     <button type="button" id="bookBtn" style="display:none">預約諮詢</button>
     <button type="button" class="ghost" id="closeBtn" style="display:none">關閉</button>
     <p id="closeHint"></p>
@@ -240,6 +265,7 @@
 <script>
 (function(){
   const DEMO = new URLSearchParams(location.search).has("demo"); // 加 ?demo 可在一般瀏覽器預覽，不連 LINE
+  const noSiteDemo = new URLSearchParams(location.search).has("nosite");
   const $ = id => document.getElementById(id);
   const hello = $("hello");
   let entry = "", accessToken = "";
@@ -323,7 +349,9 @@
         const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) });
         j = await r.json();
       }
-      if (j.ok && j.records && j.records.length) showHistory(j);
+      const need = !!(j.ok && j.upload && j.upload.need);
+      if (j.ok && ((j.records && j.records.length) || need)) showHistory(j);
+      if (need && !j.upload.done && wantsUpload()) showUpload();
     }catch(e){ console.warn("history", e); }   // 拿不到紀錄就照常顯示表單
   }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -340,10 +368,61 @@
       const b = el("button", "ghost", "把這份報告傳給我"); b.type = "button";
       b.addEventListener("click", () => askReport(r.domain)); card.appendChild(b); list.appendChild(card);
     });
+    const u = j.upload || {};
+    $("histUp").hidden = !u.need;
+    $("histUp").textContent = u.done ? "再傳一次資料（上次 " + u.done + "）" : "上傳資料";
     const can = j.left > 0 && !j.ended;
     $("newBtn").style.display = can ? "block" : "none";
     $("newBtn").textContent = "測另一個網站（剩 " + j.left + " 次）";
   }
+  /* 沒網站的資料上傳 */
+  function wantsUpload(){
+    const q = new URLSearchParams(location.search);
+    return q.get("up") === "1" || /[?&]up=1/.test(q.get("liff.state") || "");
+  }
+  function showUpload(){ $("f").style.display = "none"; $("hist").hidden = true; $("done").style.display = "none"; $("up").hidden = false; window.scrollTo(0, 0); }
+  const closePage = msg => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else $(msg).textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; };
+  const readB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(new Error("讀不到檔案")); r.readAsDataURL(f); });
+  async function post(body){
+    const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ ok: false }));
+    if (!j.ok) throw new Error(j.message || "上傳失敗，請稍後再試一次。");
+    return j;
+  }
+  const upSent = {};   // 傳成功的檔不重傳（中途失敗再按一次用）
+  $("upBtn").addEventListener("click", async () => {
+    const pick = ["gains", "deck", "kit"].map(k => ({ k: k, f: $("up_" + k).files[0] })).filter(x => x.f);
+    const msg = $("upMsg"), btn = $("upBtn");
+    if (!pick.some(x => x.k === "gains") || !pick.some(x => x.k === "deck")){ msg.textContent = "GAINS 表和主題簡報都要選"; return; }
+    if (pick.some(x => x.f.size > 10 * 1048576)){ msg.textContent = "單一檔案上限 10MB，請壓縮後再傳"; return; }
+    if (!$("upConsent").checked){ msg.textContent = "請先勾選同意事項"; return; }
+    btn.disabled = true; msg.textContent = "";
+    try{
+      let j = { ok: true, at: "12/06 14:30", count: pick.length };
+      if (!DEMO){
+        for (let i = 0; i < pick.length; i++){
+          const x = pick[i], id = [x.k, x.f.name, x.f.size].join("|");
+          btn.innerHTML = '<span class="spinner"></span>上傳中 ' + (i + 1) + "／" + pick.length;
+          if (upSent[id]) continue;
+          await post({ action: "upload", at: accessToken, kind: x.k, name: x.f.name, mime: x.f.type, data: await readB64(x.f), consent: true });
+          upSent[id] = true;
+        }
+        j = await post({ action: "uploadDone", at: accessToken });
+        await sendText(j.sendText);
+      }
+      $("up").hidden = true; showDone("資料已收到", "共 " + j.count + " 個檔案（" + j.at + "）。\n同仁會再與您聯繫。檔案保存 7 天後刪除。");
+      $("info").style.display = "none"; $("doneMsg").style.display = ""; $("doneMsg").style.whiteSpace = "pre-line";
+      $("upGo").hidden = true; $("promoHead").textContent = "資料收到只是開始"; $("promo").style.display = "block"; $("bookBtn").style.display = "block";
+      window.scrollTo(0, 0); stayOnDone();
+    }catch(e){
+      console.error(e);
+      msg.textContent = e.message || "上傳失敗，請稍後再試一次。";
+      btn.disabled = false; btn.textContent = "上傳送出";
+    }
+  });
+  $("upLater").addEventListener("click", () => closePage("upMsg"));
+  $("upGo").addEventListener("click", showUpload);
+  $("histUp").addEventListener("click", showUpload);
   const inChat = () => { const c = !DEMO && liff.getContext(); return fromOwnChat() && !!c && liff.isInClient() && ["utou","group","room"].includes(c.type); };
   function openOa(text){
     const url = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(text);   // 帶到自家官方帳號，由客戶自己按送出
@@ -475,7 +554,10 @@
       $("doneMsg").style.whiteSpace = "pre-line";
       showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "測驗已送出", j.message);
       if (j.code !== "dup"){
-        showInfo(DEMO ? { at: "12/06 14:30", site: "example.com", eta: "同仁確認後，最晚下一個工作天傳到 LINE", left: 2 } : j.info);
+        const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "同仁確認後，最晚下一個工作天傳到 LINE", left: 2 }) : j.info;
+        showInfo(info);
+        $("promoHead").textContent = info && info.noSite ? "資料收到只是開始" : "看到分數只是開始";
+        $("upGo").hidden = !(info && info.upload);
         $("promo").style.display = "block"; $("bookBtn").style.display = "block";
       }
       window.scrollTo(0, 0);
