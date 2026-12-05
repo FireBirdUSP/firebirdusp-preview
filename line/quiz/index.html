@@ -73,7 +73,21 @@
   #pick{display:grid;gap:12px}
   .pick{margin:0;background:#fff;color:var(--ink);border:2px solid #e3c3dc;box-shadow:none;border-radius:18px;text-align:left;letter-spacing:0;font-size:18px;padding:18px}
   .pick.on{border-color:var(--pink);background:#fff0f5}
-  .back{display:inline-block;font-size:13px;color:var(--muted);text-decoration:underline;margin-bottom:6px;cursor:pointer}
+  .back{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2.5px solid #EC3665;border-radius:16px;padding:10px 12px;margin-bottom:12px;cursor:pointer;background:#fff}
+  .back .cur{font-size:13px;color:var(--muted);line-height:1.5}.back .cur b{display:block;font-size:17px;color:var(--ink)}
+  .back .go{flex:none;background:#EC3665;color:#fff;border-radius:99px;padding:9px 16px;font-size:15px;font-weight:900}
+  #hist h2{font-size:22px;font-weight:900}
+  #hist .used{font-size:14px;color:var(--muted)}
+  .rec{border:1.5px solid #ead7ea;border-radius:16px;padding:14px 16px;margin-top:12px;background:#fff}
+  .rec .top{display:flex;justify-content:space-between;gap:8px;font-weight:900;word-break:break-all}.rec .top span{font-weight:400;font-size:13px;color:var(--muted);flex:none}
+  .rec .bar{display:flex;align-items:center;gap:10px;margin-top:8px}.rec .track{flex:1;height:12px;border-radius:9px;background:#efe3ef;overflow:hidden}.rec .track i{display:block;height:12px;background:linear-gradient(90deg,#8A2680,#EC3665)}
+  .rec .bar b{font-size:20px;color:#8A2680}
+  .rec button{margin-top:10px;padding:12px;font-size:15px;letter-spacing:0}
+  #histMsg{font-size:14px;color:#1E9E5A;font-weight:700;margin-top:10px;line-height:1.6}
+  .info{display:none;text-align:left;border:1.5px solid #ead7ea;border-radius:16px;padding:12px 16px;margin-top:14px;font-size:15px;line-height:1.9}
+  .info div{display:flex;gap:12px}.info span{flex:none;width:4.5em;color:var(--muted)}
+  .promo{display:none;border-radius:16px;margin-top:12px;padding:16px;background:linear-gradient(160deg,#8A2680,#4A1245);color:#fff}
+  .done .promo b{display:block;font-size:18px;color:#FFE24A;line-height:1.5}.done .promo small{display:block;font-size:14px;margin-top:6px}
   details.more{margin-top:16px;border:1.5px dashed #c58bbd;border-radius:14px;padding:11px 14px}
   details.more summary{font-weight:700;color:#8A2680;font-size:14px;cursor:pointer}
   [hidden]{display:none!important}
@@ -87,6 +101,15 @@
 </header>
 
 <main class="card">
+  <div id="hist" hidden>
+    <h2>您的測驗紀錄</h2>
+    <div class="used" id="histUsed"></div>
+    <div id="histList"></div>
+    <p id="histMsg" role="status"></p>
+    <button type="button" id="newBtn"></button>
+    <button type="button" class="ghost" id="histBook">預約諮詢</button>
+    <button type="button" class="ghost" id="histClose">關閉</button>
+  </div>
   <form id="f" novalidate>
     <div class="hello" id="hello">正在連接 LINE…</div>
 
@@ -101,7 +124,7 @@
     </div>
 
     <div id="body" hidden>
-    <a class="back" id="back">‹ 重選身分</a>
+    <a class="back" id="back" role="button"><span class="cur">目前身分<b id="curId"></b></span><span class="go">⇄ 重選身分</span></a>
 
     <div class="field" data-k="name" data-bni hidden>
       <label for="pname">名字<span class="req">*</span></label>
@@ -205,6 +228,8 @@
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="doneTitle">收到您的資料了！</h2>
     <p id="doneMsg">報告準備好後，會傳到 LINE 聊天室給您。</p>
+    <div class="info" id="info"></div>
+    <div class="promo" id="promo"><b>看到分數只是開始，<br>下一步是找出客戶選您的理由</b><small>想先聊聊您的狀況，歡迎預約諮詢</small></div>
     <button type="button" id="bookBtn" style="display:none">預約諮詢</button>
     <button type="button" class="ghost" id="closeBtn" style="display:none">關閉</button>
     <p id="closeHint"></p>
@@ -255,7 +280,7 @@
   }
   document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => {
     $("chamber").value = b.dataset.c; markPick(); layout();
-    $("pick").hidden = true; $("body").hidden = false; window.scrollTo(0, 0);
+    $("curId").textContent = $("chamber").value; $("pick").hidden = true; $("body").hidden = false; window.scrollTo(0, 0);
   }));
   $("back").addEventListener("click", () => { $("body").hidden = true; $("pick").hidden = false; window.scrollTo(0, 0); });
   $("industry").addEventListener("change", () => { const o = $("industry").value === "其他"; $("industryOther").style.display = o ? "block" : "none"; if (o) $("industryOther").focus(); });
@@ -283,10 +308,66 @@
       if (p.pictureUrl){ const img = new Image(); img.src = p.pictureUrl; img.alt = ""; hello.appendChild(img); }
       hello.appendChild(document.createTextNode(p.displayName + "，您好！只要 1 分鐘填寫"));
       prefill();
+      loadHistory();
     }catch(e){
       hello.textContent = "LINE 連線失敗，請關閉後從 LINE 聊天室的選單重新開啟。";
       console.error(e);
     }
+  }
+
+  /* 測過的人：先看紀錄，不出現表單 */
+  async function loadHistory(){
+    try{
+      let j = { ok: true, records: [{ domain: "example.com", date: "12/06", ready: true, score: 72 }, { domain: "my-brand.tw", date: "11/28", ready: false }], used: 2, max: 3, left: 1 };
+      if (!DEMO){
+        const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) });
+        j = await r.json();
+      }
+      if (j.ok && j.records && j.records.length) showHistory(j);
+    }catch(e){ console.warn("history", e); }   // 拿不到紀錄就照常顯示表單
+  }
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  function showHistory(j){
+    $("f").style.display = "none"; $("hist").hidden = false;
+    $("histUsed").textContent = "已使用 " + Math.min(j.used, j.max) + "／" + j.max + " 次";
+    const list = $("histList"); list.textContent = "";
+    j.records.forEach(r => {
+      const card = el("div", "rec"), top = el("div", "top", r.domain); top.appendChild(el("span", "", r.date)); card.appendChild(top);
+      if (r.ready){
+        const bar = el("div", "bar"), track = el("div", "track"), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, r.score)) + "%";
+        track.appendChild(fill); bar.appendChild(track); bar.appendChild(el("b", "", r.score + " 分")); card.appendChild(bar);
+      } else card.appendChild(el("div", "used", "報告準備中"));
+      const b = el("button", "ghost", "把這份報告傳給我"); b.type = "button";
+      b.addEventListener("click", () => askReport(r.domain)); card.appendChild(b); list.appendChild(card);
+    });
+    const can = j.left > 0 && !j.ended;
+    $("newBtn").style.display = can ? "block" : "none";
+    $("newBtn").textContent = "測另一個網站（剩 " + j.left + " 次）";
+  }
+  const inChat = () => { const c = !DEMO && liff.getContext(); return fromOwnChat() && !!c && liff.isInClient() && ["utou","group","room"].includes(c.type); };
+  function openOa(text){
+    const url = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(text);   // 帶到自家官方帳號，由客戶自己按送出
+    if (liff.isInClient()) liff.openWindow({ url: url, external: false }); else location.href = url;
+  }
+  async function askReport(domain){
+    const text = "索取報告｜" + domain;
+    if (DEMO){ $("histMsg").textContent = "（預覽）已送出：" + text; return; }
+    if (!inChat()){ openOa(text); return; }
+    try{ await liff.sendMessages([{ type: "text", text: text }]); $("histMsg").textContent = "已送出，報告會傳到聊天室。按「關閉」查看。"; }
+    catch(e){ console.warn("sendMessages", e); openOa(text); }
+  }
+  $("newBtn").addEventListener("click", () => { $("hist").hidden = true; $("f").style.display = ""; window.scrollTo(0, 0); });
+  $("histClose").addEventListener("click", () => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else $("histMsg").textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; });
+  $("histBook").addEventListener("click", async () => {
+    if (DEMO){ $("histMsg").textContent = "（預覽）已送出「預約諮詢」。"; return; }
+    if (!inChat()){ openOa(CONFIG.BOOKING_TEXT); return; }
+    await sendText(CONFIG.BOOKING_TEXT); $("histMsg").textContent = "已送出「預約諮詢」。";
+  });
+  function showInfo(i){
+    if (!i) return;
+    const box = $("info"); box.textContent = "";
+    [["送出時間", i.at], ["測驗網站", i.site], ["收到報告", i.eta], ["剩餘次數", i.left + " 次"]].forEach(a => { const d = el("div"); d.appendChild(el("span", "", a[0])); d.appendChild(el("div", "", a[1])); box.appendChild(d); });
+    box.style.display = "block"; $("doneMsg").style.display = "none";
   }
 
   function normUrl(v){
@@ -392,7 +473,12 @@
       // reuse：代傳「已完成測驗」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成測驗」，好了會推播）
       await sendText(j.sendText);
       $("doneMsg").style.whiteSpace = "pre-line";
-      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "收到您的資料了！", j.message);
+      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "測驗已送出", j.message);
+      if (j.code !== "dup"){
+        showInfo(DEMO ? { at: "12/06 14:30", site: "example.com", eta: "同仁確認後，最晚下一個工作天傳到 LINE", left: 2 } : j.info);
+        $("promo").style.display = "block"; $("bookBtn").style.display = "block";
+      }
+      window.scrollTo(0, 0);
       stayOnDone();
     }catch(e){
       console.error(e);
