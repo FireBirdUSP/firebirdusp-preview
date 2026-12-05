@@ -34,12 +34,14 @@ const PROFILES = {
 const CARD = {
   maxName: 12,                 // 名字最多幾個字（與官網名字小遊戲一致）
   lead: "讓", tail: "被看見。",
-  intro: "免費測您的官網：搜尋和 AI 找不找得到您？",
+  hook: "客戶問 AI 的時候，\n會提到您嗎？",
+  sub: "免費｜差異化AI快篩測驗",
+  points: ["有網站：看有沒有被找到、被記住", "目前或曾經是BNI會員：沒網站也能先送資料", "還沒有網站的朋友：留言，同仁協助您"],
   brand: "FireBirdUSP｜精準差異化行銷",
   slogan: "陪品牌找出客戶選您的理由，再決定錢花在哪。",
   playLabel: "點開看它亮起來",
-  addFriendLabel: "加好友・免費測驗",
-  quizLabel: "直接開始測驗",
+  addFriendLabel: "加好友，免費快篩",
+  quizLabel: "已是好友？直接測驗",
   namePlaceholder: "您的品牌名或姓名"
 };
 </script>
@@ -128,7 +130,7 @@ const CARD = {
 
   $("heroImg").src = P.HERO_URL;
   $("pLead").textContent = CARD.lead; $("pTail").textContent = CARD.tail;
-  $("pIntro").textContent = CARD.intro; $("pBrand").textContent = CARD.brand;
+  $("pIntro").textContent = CARD.hook + "\n" + CARD.sub; $("pIntro").style.whiteSpace = "pre-line"; $("pBrand").textContent = CARD.brand;
   $("nameInput").placeholder = CARD.namePlaceholder;
   $("nameHint").textContent = "最多 " + CARD.maxName + " 個字；名字只會出現在送給朋友的卡片上，我們不會保存。";
 
@@ -143,11 +145,10 @@ const CARD = {
   refresh();
 
   function flexCard(name){
-    const footer = [
-      { type:"button", style:"primary", color:"#EC3665", height:"sm", action:{ type:"uri", label:CARD.playLabel, uri:playUrl(name) } },
-      { type:"button", style:"secondary", height:"sm", action:{ type:"uri", label:CARD.addFriendLabel, uri:P.ADD_FRIEND_URL } }
-    ];
-    if (P.QUIZ_URL) footer.push({ type:"button", style:"link", color:"#FFE24A", height:"sm", action:{ type:"uri", label:CARD.quizLabel, uri:P.QUIZ_URL } });
+    // 主按鈕給還不是好友的人；已是好友的走第二顆；小遊戲放最下面
+    const footer = [ { type:"button", style:"primary", color:"#EC3665", height:"sm", action:{ type:"uri", label:CARD.addFriendLabel, uri:P.ADD_FRIEND_URL } } ];
+    if (P.QUIZ_URL) footer.push({ type:"button", style:"secondary", height:"sm", action:{ type:"uri", label:CARD.quizLabel, uri:P.QUIZ_URL } });
+    footer.push({ type:"button", style:"link", color:"#FFE24A", height:"sm", action:{ type:"uri", label:CARD.playLabel, uri:playUrl(name) } });
     return {
       type:"flex",
       altText:"我讓「" + name + "」被看見了｜FireBirdUSP",
@@ -161,9 +162,9 @@ const CARD = {
             { type:"text", text:CARD.lead, size:"md", weight:"bold", color:"#FFFFFF", align:"center" },
             { type:"text", text:name, size:"3xl", weight:"bold", color:"#FFE24A", align:"center", wrap:true },
             { type:"text", text:CARD.tail, size:"xl", weight:"bold", color:"#FFFFFF", align:"center" },
-            { type:"text", text:CARD.intro, size:"sm", color:"#F3DDF0", align:"center", wrap:true, margin:"lg" },
-            { type:"text", text:CARD.brand, size:"xs", color:"#D8B4D4", align:"center", wrap:true, margin:"md" },
-            { type:"text", text:CARD.slogan, size:"xs", color:"#D8B4D4", align:"center", wrap:true }
+            { type:"text", text:CARD.hook, size:"lg", weight:"bold", color:"#FFE24A", align:"center", wrap:true, margin:"lg" },
+            { type:"text", text:CARD.sub, size:"sm", weight:"bold", color:"#FFFFFF", align:"center", wrap:true, margin:"md" },
+            ...CARD.points.map(t => ({ type:"text", text:"✓ " + t, size:"xs", color:"#F3DDF0", wrap:true, margin:"sm" }))
           ]
         },
         footer:{ type:"box", layout:"vertical", spacing:"sm", paddingAll:"16px", backgroundColor:"#4A1245", contents:footer }
