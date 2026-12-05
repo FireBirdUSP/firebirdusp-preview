@@ -121,6 +121,7 @@
   <div id="hist" hidden>
     <h2>您的測驗紀錄</h2>
     <div class="used" id="histUsed"></div>
+    <div id="histNoSite"></div>
     <div id="histList"></div>
     <p id="histMsg" role="status"></p>
     <button type="button" id="histUp" hidden>上傳資料</button>
@@ -384,21 +385,27 @@
   /* 測過的人：先看紀錄，不出現表單 */
   async function loadHistory(){
     try{
-      let j = { ok: true, records: [{ domain: "example.com", date: "12/06", ready: true, score: 72 }, { domain: "my-brand.tw", date: "11/28", ready: false }], used: 2, max: 3, left: 1 };
+      let j = noSiteDemo ? { ok: true, records: [], used: 1, max: 3, left: 2, upload: { on: true, need: true, done: "12/05 22:16" }, noSite: { date: "12/05", files: 2, counted: true } } : { ok: true, records: [{ domain: "example.com", date: "12/06", ready: true, score: 72 }, { domain: "my-brand.tw", date: "11/28", ready: false }], used: 2, max: 3, left: 1 };
       if (!DEMO){
         const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) });
         j = await r.json();
       }
       if (j.ok && j.upload){ upInfo = { on: DEMO || !!j.upload.on, past: !!j.upload.past }; if ($("chamber").value) layout(); }
       const need = !!(j.ok && j.upload && j.upload.need);
-      if (j.ok && ((j.records && j.records.length) || need)) showHistory(j);
+      if (j.ok && ((j.records && j.records.length) || need || j.noSite)) showHistory(j);
       if (need && !j.upload.done && wantsUpload()) showUpload();
     }catch(e){ console.warn("history", e); }   // 拿不到紀錄就照常顯示表單
   }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   function showHistory(j){
     $("f").style.display = "none"; $("hist").hidden = false;
-    $("histUsed").textContent = "已使用 " + Math.min(j.used, j.max) + "／" + j.max + " 次";
+    $("histUsed").textContent = "免費測驗已使用 " + Math.min(j.used, j.max) + "／" + j.max + " 次";
+    const ns = $("histNoSite"); ns.textContent = "";
+    if (j.noSite){
+      const card = el("div", "rec"), top = el("div", "top", "沒有網站的資料"); top.appendChild(el("span", "", j.noSite.date + " 已送出")); card.appendChild(top);
+      card.appendChild(el("div", "used", (j.noSite.files ? "已收到 " + j.noSite.files + " 個檔案，" : "") + "同仁會與您聯繫" + (j.noSite.counted ? "（已算 1 次）" : "（未傳檔案，不算次數）")));
+      ns.appendChild(card);
+    }
     const list = $("histList"); list.textContent = "";
     j.records.forEach(r => {
       const card = el("div", "rec"), top = el("div", "top", r.domain); top.appendChild(el("span", "", r.date)); card.appendChild(top);
@@ -411,10 +418,10 @@
     });
     const u = j.upload || {};
     $("histUp").hidden = !u.need;
-    $("histUp").textContent = u.done ? "再傳一次資料（上次 " + u.done + "）" : "上傳資料";
+    $("histUp").textContent = u.done ? "補傳資料" : "上傳資料";
     const can = j.left > 0 && !j.ended;
     $("newBtn").style.display = can ? "block" : "none";
-    $("newBtn").textContent = "測另一個網站（剩 " + j.left + " 次）";
+    $("newBtn").textContent = (j.records.length ? "測另一個網站" : "測我的網站") + "（剩 " + j.left + " 次）";
   }
   /* 沒網站的資料上傳 */
   function wantsUpload(){
@@ -489,7 +496,7 @@
   function showInfo(i){
     if (!i) return;
     const box = $("info"); box.textContent = "";
-    [["送出時間", i.at], ["測驗網站", i.site], ["收到報告", i.eta], ["剩餘次數", i.left + " 次"]].forEach(a => { const d = el("div"); d.appendChild(el("span", "", a[0])); d.appendChild(el("div", "", a[1])); box.appendChild(d); });
+    [["送出時間", i.at], ["測驗網站", i.site], [i.noSite ? "後續處理" : "收到報告", i.eta], ["剩餘次數", i.left + " 次"]].forEach(a => { const d = el("div"); d.appendChild(el("span", "", a[0])); d.appendChild(el("div", "", a[1])); box.appendChild(d); });
     box.style.display = "block"; $("doneMsg").style.display = "none";
   }
 
@@ -616,11 +623,12 @@
         if (info) upInfo.past = isPast();
         if (info && (up || upFail)){
           const d = el("div"); d.appendChild(el("span", "", "上傳資料"));
-          d.appendChild(el("div", "", up ? "已收到 " + up.count + " 個檔案" : "檔案沒傳成功，請按「上傳資料」補傳"));
+          d.appendChild(el("div", "", up ? "已收到 " + up.count + " 個檔案" : "檔案沒傳成功：" + upFail + "（可按「上傳資料」補傳）"));
           $("info").appendChild(d);
           if (up){
             if (info.noSite) $("info").children[2].lastChild.textContent = "資料已收到，同仁會再與您聯繫";
-            $("upGo").textContent = "補傳其他資料";
+            if (up.left !== undefined) $("info").children[3].lastChild.textContent = up.left + " 次";
+            $("upGo").textContent = "補傳資料";
           }
         }
         $("promo").style.display = "block"; $("bookBtn").style.display = "block";
