@@ -83,7 +83,7 @@
 <header class="hero">
   <span class="chip"><i></i>加好友禮</span>
   <h1>差異化AI快篩測驗</h1>
-  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>有網站：貼上網址，報告會傳到 LINE 聊天室。<br>還沒有網站：目前或曾經是BNI會員可先送出資料；其他朋友請在聊天室留言。</p>
+  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>有網站：貼上網址，報告會傳到 LINE 聊天室。<br>還沒有網站：目前或曾經是BNI會員可先送出資料；其他朋友請在聊天室留言。<br>每個好友帳號可免費測驗 3 次。</p>
 </header>
 
 <main class="card">
@@ -377,19 +377,21 @@
       }
       if (j.code === "bad_url" || j.code === "bad_email"){
         const k = j.code === "bad_url" ? "website" : "email";
-        if (k === "website") $("webMsg").textContent = j.message;
+        if (k === "website"){ $("webMsg").textContent = j.message; $("webMsg").style.whiteSpace = "pre-line"; }
         document.querySelector('.field[data-k="'+k+'"]').classList.add("bad");
         btn.disabled = false; btn.textContent = "送出，開始測驗"; return;
       }
       if (!j.ok) throw new Error(j.message || "failed");
-      if (j.code === "limit" || j.code === "full"){
-        showDone(j.code === "full" ? "此網站的檢測名額已滿" : "您已經測過囉", j.message);
+      if (j.code === "limit" || j.code === "full" || j.code === "ended"){
+        showDone(j.code === "full" ? "此網站的檢測名額已滿" : j.code === "ended" ? "免費活動已結束" : "免費次數已用完", j.message);
+        $("doneMsg").style.whiteSpace = "pre-line";
         $("bookBtn").style.display = "block"; $("closeBtn").style.display = "block";
         return;
       }
       // accepted／queued：代傳「已完成測驗」（OA Plus 貼標籤）；dup：代傳「索取報告」（程式回上次的報告）
       // reuse：代傳「已完成測驗」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成測驗」，好了會推播）
       await sendText(j.sendText);
+      $("doneMsg").style.whiteSpace = "pre-line";
       showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "收到您的資料了！", j.message);
       stayOnDone();
     }catch(e){
