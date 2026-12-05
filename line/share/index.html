@@ -36,7 +36,7 @@ const CARD = {
   lead: "讓", tail: "被看見。",
   hook: "客戶問 AI 的時候，\n會提到您嗎？",
   sub: "免費｜差異化AI快篩測驗",
-  points: ["有網站：看有沒有被找到、被記住", "目前或曾經是BNI會員：沒網站也能先送資料", "還沒有網站的朋友：留言，同仁協助您"],
+  points: ["有網站：看有沒有被找到、被記住", "目前或曾經是BNI會員：沒網站也能送件", "還沒有網站的朋友：留言，同仁協助您"],
   brand: "FireBirdUSP｜精準差異化行銷",
   slogan: "陪品牌找出客戶選您的理由，再決定錢花在哪。",
   playLabel: "點開看它亮起來",
@@ -108,7 +108,7 @@ const CARD = {
 <main id="done" class="hide" role="status">
   <div class="ok" aria-hidden="true">✓</div>
   <h2>邀請已送出</h2>
-  <p>謝謝您的分享！</p>
+  <p>謝謝您的分享！<br><span id="kept"></span></p>
   <button id="closeBtn" type="button">關閉</button>
   <button id="againBtn" type="button" class="btn ghost">再邀請其他朋友</button>
 </main>
@@ -191,6 +191,20 @@ const CARD = {
     document.querySelector("main").classList.remove("hide");
   });
 
+  /* 送出後在目前的一對一聊天室也留一份小卡（需要 LIFF 的 chat_message.write 權限）。群組不貼，避免打擾別人 */
+  async function keepCopy(name){
+    $("kept").textContent = "";
+    try{
+      const ctx = liff.getContext();
+      if (!liff.isInClient() || !ctx || ctx.type !== "utou") return;
+      await liff.sendMessages([flexCard(name)]);
+      $("kept").textContent = "小卡也留在聊天室了。";
+    }catch(e){
+      console.warn("sendMessages", e);
+      $("kept").textContent = "（小卡沒有留在聊天室）";
+    }
+  }
+
   async function share(){
     const name = clip($("nameInput").value);
     if (!name){ setStatus("請先輸入名字。"); return; }
@@ -198,7 +212,7 @@ const CARD = {
     $("shareBtn").disabled = true;
     try{
       const res = await liff.shareTargetPicker([flexCard(name)], { isMultiple:true });
-      if (res) showDone(); else setStatus("沒有選好友也沒關係，想邀請時再按一次。");
+      if (res){ showDone(); await keepCopy(name); } else setStatus("沒有選好友也沒關係，想邀請時再按一次。");
     }catch(e){
       console.error(e);
       setStatus("邀請沒有成功（" + (e.code || e.message || "未知錯誤") + "），請再試一次。");
