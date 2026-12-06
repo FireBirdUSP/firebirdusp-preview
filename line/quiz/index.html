@@ -12,13 +12,13 @@
 <script>
   /* ====== 設定區：部署前請改 LIFF_ID 與 ENDPOINT ====== */
   const CONFIG = {
-    LIFF_ID: "2012903098-J5HCImRY",                 // LINE Developers > LINE Login channel > LIFF 分頁的 LIFF ID
-    ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",         // Apps Script 部署後的網址（…/exec）
+    LIFF_ID: "請填入LIFF_ID",                 // LINE Developers > LINE Login channel > LIFF 分頁的 LIFF ID
+    ENDPOINT: "請填入Apps_Script網址",         // Apps Script 部署後的網址（…/exec）
     // 入口來源：網址加 ?src=代碼，完整代碼存進試算表「進入點」欄（例如 ?src=web、?src=event_1120）。
     // bni／chamber 會順便預填商會身分（客人可改）；之前在聊天室點過商會四格的人，以點選的為準。
     SRC_CHAMBER: { bni: "目前是BNI會員", chamber: "其他商會或社團" },
     BOOKING_TEXT: "預約諮詢",                  // 次數用完時的按鈕，送出這個字（OA Plus 貼標籤＋轉真人）
-    OA_ID: "@228ixasd"                  // 例如 @firebirdusp；不是從自家聊天室打開時，用它帶客戶到官方帳號
+    OA_ID: "請填入官方帳號ID"                  // 例如 @firebirdusp；不是從自家聊天室打開時，用它帶客戶到官方帳號
   };
 
 </script>
@@ -148,17 +148,17 @@
     <a class="back" id="back" role="button"><span class="cur">目前身分<b id="curId"></b></span><span class="go">⇄ 重選身分</span></a>
 
     <div class="field" data-k="name" data-bni hidden>
-      <label for="pname">名字<span class="req">*</span></label>
+      <label for="pname">名字<span class="opt-label">（選填）</span></label>
       <input id="pname" autocomplete="name" maxlength="30">
       <div class="msg">請填寫名字</div>
     </div>
     <div class="field" data-k="chapter" data-bni hidden>
-      <label for="chapter">分會<span class="req">*</span></label>
+      <label for="chapter">分會<span class="opt-label">（選填）</span></label>
       <input id="chapter" maxlength="30">
       <div class="msg">請填寫分會</div>
     </div>
     <div class="field" data-k="bniIndustry" data-bni hidden>
-      <label for="bniIndustry">行業別<span class="req">*</span></label>
+      <label for="bniIndustry">行業別<span class="opt-label">（選填）</span></label>
       <input id="bniIndustry" maxlength="30" placeholder="您在分會的行業別名稱">
       <div class="msg">請填寫行業別</div>
     </div>
@@ -176,7 +176,7 @@
     </div>
 
     <div class="field" data-k="industry">
-      <label for="industry">產業<span class="req">*</span></label>
+      <label for="industry">產業<span class="req rq2">*</span><span class="opt-label" data-past hidden>（選填）</span></label>
       <select id="industry" name="industry">
         <option value="">請選擇</option>
         <option>餐飲食品</option><option>零售電商</option><option>美容美髮／健康醫療</option>
@@ -199,7 +199,7 @@
     </div>
 
     <div class="field" data-k="problem">
-      <label>最想改善的問題<span class="req">*</span></label>
+      <label>最想改善的問題<span class="req rq2">*</span><span class="opt-label" data-past hidden>（選填）</span></label>
       <div class="opts" id="problem">
         <label class="opt"><input type="radio" name="problem" value="AI 或 Google 找不到我">AI 或 Google 找不到我</label>
         <label class="opt"><input type="radio" name="problem" value="客戶看不懂我在做什麼">客戶看不懂我在做什麼</label>
@@ -211,7 +211,7 @@
     </div>
 
     <div class="field" data-k="bniProblem" data-bni hidden>
-      <label>最想改善的問題<span class="req">*</span></label>
+      <label>最想改善的問題<span class="opt-label">（選填）</span></label>
       <div class="opts">
         <label class="opt"><input type="radio" name="bniProblem" value="夥伴不知道怎麼引薦我">夥伴不知道怎麼引薦我</label>
         <label class="opt"><input type="radio" name="bniProblem" value="我講不清楚在做什麼">我講不清楚在做什麼</label>
@@ -238,11 +238,12 @@
 
     <div id="upFields" hidden>
     <div class="upHead" id="upHead">上傳資料<span class="opt-label">（手邊沒有檔案，可之後再上傳）</span></div>
-    <label for="up_text">貼上您的自我介紹<span class="opt-label">（選填，100～2000 字）</span></label>
+    <label for="up_text">貼上您的自我介紹<span class="req" id="introStar">*</span><span class="opt-label" id="introReq">（必填，100～2000 字）</span></label>
     <textarea id="up_text" rows="6" maxlength="2000" placeholder="把平常分享給 BNI 夥伴的自我介紹直接貼上"></textarea>
     <p class="hint">請先刪除電話、Email、住址等個人資料；網址可以保留。文字裡的 Google Drive 連結，系統會一併檢查；其他網址只記錄，不會自動開啟。</p>
+    <p class="hint" id="introDiff"></p>
     <p class="msg" id="upTextWarn"></p>
-    <p class="warn">請勿上傳含身分證字號、銀行帳號等資料的檔案。直接上傳的檔案保存 7 天後刪除；貼連結的記錄 7 天後移除。</p>
+    <p class="warn">請勿上傳含身分證字號、銀行帳號等資料的檔案。上傳的檔案，以及同仁從您的 Drive 連結下載的檔案，都保存 7 天後刪除。</p>
     <button type="button" class="ghost" id="upMoreBtn">＋ 我還有檔案要補充（選填）</button>
     <div id="upMore" hidden>
     <p class="hint" id="upRule"></p>
@@ -260,7 +261,7 @@
     </div>
     <label class="consent" id="upConsentRow">
       <input type="checkbox" id="upConsent">
-      <span>我同意上傳的 GAINS 表、主題簡報與 Sales Kit，僅用於為我產出差異化AI快篩測驗分析。檔案會由 AI（Anthropic）協助分析，並由公司管理階層及經授權的承辦同仁查看，保存 7 天（自上傳日起），期滿刪除；若以 Google Drive 連結提供，檔案仍在我的 Drive，公司不複製檔案，我了解須將共用設為「知道連結的任何人可檢視」，連結記錄 7 天後移除，處理完我可自行關閉共用。我貼上的自我介紹文字，同樣僅用於為我產出差異化AI快篩測驗分析，保存 7 天後從記錄移除。分析結果與我填寫的基本資料另行保存。我確認有權提供檔案內容；檔案中如有他人個資或機密，我會先遮蔽。如需提前刪除，可在 LINE 官方帳號留言。</span>
+      <span>我同意上傳的 GAINS 表、主題簡報與 Sales Kit，僅用於為我產出差異化AI快篩測驗分析。檔案會由 AI（Anthropic）協助分析，並由公司管理階層及經授權的承辦同仁查看，保存 7 天（自上傳日起），期滿刪除；若以 Google Drive 連結提供，檔案原本仍在我的 Drive；我同意公司承辦同仁為處理分析而下載該檔案，下載的檔案保存 7 天（自下載日起），期滿刪除，連結記錄 7 天後移除。我了解須將共用設為「知道連結的任何人可檢視」，處理完我可自行關閉共用。我貼上的自我介紹文字，同樣僅用於為我產出差異化AI快篩測驗分析，保存 7 天後從記錄移除。分析結果與我填寫的基本資料另行保存。我確認有權提供檔案內容；檔案中如有他人個資或機密，我會先遮蔽。如需提前刪除，可在 LINE 官方帳號留言。</span>
     </label>
     <p class="msg" id="upFieldMsg"></p>
     </div>
@@ -316,6 +317,8 @@
     const bni = isBni(), body = $("body"), consent = $("consentRow"), more = $("more");
     document.querySelectorAll("[data-bni]").forEach(el => el.hidden = !bni);
     document.querySelectorAll("[data-gen]").forEach(el => el.hidden = bni);
+    document.querySelectorAll("[data-past]").forEach(el => el.hidden = !isPast());
+    document.querySelectorAll(".rq2").forEach(el => el.hidden = isPast());
     ["industry","problem"].forEach(k => field(k).hidden = bni);
     const optSite = bni || isPast();
     field("website").querySelector(".req").hidden = optSite;
@@ -357,6 +360,13 @@
     if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
     return "";
   }
+  function introMode(req){ $("introStar").hidden = !req; $("introReq").textContent = req ? "（必填，100～2000 字）" : "（選填，100～2000 字）"; }
+  function updateDiff(){
+    const n = upText().length, extra = !!upLink() || upFiles().length > 0;
+    $("introDiff").textContent = n < 100 ? "只要貼上自我介紹就能送出，其他欄位都可以不填。" :
+      extra ? "已附上補充資料，報告會結合內容，建議會比較具體。" :
+      "目前只有自我介紹：報告會是大方向的初步看法。想要更具體，可補上檔案或 Google Drive 連結（選填）。";
+  }
   function setMore(open){ $("upMore").hidden = !open; $("upMoreBtn").textContent = open ? "收起檔案區" : "＋ 我還有檔案要補充（選填）"; }
   $("upMoreBtn").addEventListener("click", () => setMore($("upMore").hidden));
   function placeUpload(){
@@ -364,10 +374,11 @@
     if (!$("up").hidden) return;
     $("body").insertBefore(box, $("consentRow"));
     box.hidden = !show; $("upHead").hidden = false; upRule(isPast()); $("upMoreBtn").hidden = false; setMore(upFiles().length > 0 || !!upLink());
-    syncUpConsent();
+    introMode(true); syncUpConsent();
   }
   /* 填表頁：有選檔案才出現上傳同意；補傳頁：一直顯示 */
   function syncUpConsent(){
+    updateDiff();
     const row = $("upConsentRow"), inForm = $("up").hidden;
     if (inForm){ $("body").insertBefore(row, $("consentRow").nextSibling); row.hidden = $("upFields").hidden || !hasUp(); $("upFieldMsg").classList.remove("show"); }
     else { $("up").insertBefore(row, $("upMsg")); row.hidden = false; }
@@ -460,7 +471,7 @@
   }
   function showUpload(){
     $("f").style.display = "none"; $("hist").hidden = true; $("done").style.display = "none"; $("up").hidden = false;
-    $("upSlot").appendChild($("upFields")); $("upFields").hidden = false; $("upHead").hidden = true; upRule(upInfo.past); $("upMoreBtn").hidden = true; setMore(true); syncUpConsent(); window.scrollTo(0, 0);
+    $("upSlot").appendChild($("upFields")); $("upFields").hidden = false; $("upHead").hidden = true; upRule(upInfo.past); $("upMoreBtn").hidden = true; setMore(true); introMode(false); syncUpConsent(); window.scrollTo(0, 0);
   }
   const closePage = msg => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else $(msg).textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; };
   const readB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(new Error("讀不到檔案")); r.readAsDataURL(f); });
@@ -505,7 +516,7 @@
     try{
       const j = await doUpload(t => { btn.innerHTML = '<span class="spinner"></span>' + t; });
       await sendText(j.sendText);
-      $("up").hidden = true; showDone("資料已收到", "共 " + j.count + " 項資料（" + j.at + "）。\n同仁會再與您聯繫。檔案保存 7 天後刪除；貼連結的檔案留在您的 Drive，處理完可關閉共用。" + (j.warn && j.warn.length ? "\n\n提醒：" + j.warn.join("\n") : ""));
+      $("up").hidden = true; showDone("資料已收到", "共 " + j.count + " 項資料（" + j.at + "）。\n同仁會再與您聯繫。檔案（含同仁從連結下載的）保存 7 天後刪除；處理完可關閉共用。" + (j.warn && j.warn.length ? "\n\n提醒：" + j.warn.join("\n") : ""));
       $("info").style.display = "none"; $("doneMsg").style.display = ""; $("doneMsg").style.whiteSpace = "pre-line";
       $("upGo").hidden = true; $("promoHead").textContent = "資料收到只是開始"; $("promo").style.display = "block"; $("bookBtn").style.display = "block";
       window.scrollTo(0, 0); stayOnDone();
@@ -562,15 +573,15 @@
     $("webMsg").textContent = social ? "這次要測的是官網，請不要貼粉專或社群連結" : "請貼上正確的網站網址（http:// 或 https:// 開頭）";
     if (isBni()){
       set("website", ($("website").value.trim() && !url) || !!social);
-      set("name", !$("pname").value.trim());
-      set("chapter", !$("chapter").value.trim());
-      set("bniIndustry", !$("bniIndustry").value.trim());
-      set("bniProblem", !problem());
     } else {
       set("website", isPast() ? (($("website").value.trim() && !url) || !!social) : (!url || social));
-      set("industry", !$("industry").value || ($("industry").value === "其他" && !$("industryOther").value.trim()));
-      set("problem", !problem());
+      set("industry", !isPast() && (!$("industry").value || ($("industry").value === "其他" && !$("industryOther").value.trim())));
+      set("problem", !isPast() && !problem());
     }
+    const needIntro = !$("upFields").hidden && upText().length < 100;
+    $("upTextWarn").textContent = needIntro ? (upText() ? "自我介紹至少 100 字，請多貼一些內容" : "請貼上您的自我介紹（100 字以上）") : "";
+    $("upTextWarn").style.display = needIntro ? "block" : "";
+    if (needIntro){ ok = false; first = first || $("up_text"); }
     const em = $("email").value.trim();
     const badEm = !!em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
     if (badEm && isBni()) $("more").open = true;
@@ -625,7 +636,7 @@
     const data = {
       action: "quiz", at: accessToken, website: normUrl($("website").value), brand: $("brand").value.trim(),
       industry: $("industry").value === "其他" ? "其他：" + $("industryOther").value.trim() : $("industry").value, chamber: $("chamber").value, problem: problem(), email: $("email").value.trim(),
-      entry: entry, consent: true
+      entry: entry, consent: true, introLen: upText().length
     };
     if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
     try{
