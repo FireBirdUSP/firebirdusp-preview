@@ -42,9 +42,10 @@
   .hello img{width:36px;height:36px;border-radius:50%;object-fit:cover}
   label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
   label .req{color:var(--pink);margin-left:2px}
-  input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+  textarea{resize:vertical;line-height:1.6}
   select{background-image:linear-gradient(45deg,transparent 50%,var(--pink) 50%),linear-gradient(135deg,var(--pink) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
-  input:focus,select:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(214,51,108,.15)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(214,51,108,.15)}
   .hint{font-size:12px;color:var(--muted);margin-top:5px}
   .bad input,.bad select{border-color:var(--err)}
   .msg{font-size:12px;color:var(--err);margin-top:5px;display:none}
@@ -94,6 +95,7 @@
   #up .used{font-size:14px;color:var(--muted);margin-top:6px}
   #up .warn{background:#fff3cd;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:8px}
   #up input[type=file]{font-size:14px;padding:10px}
+  #upMoreBtn{margin-top:12px;font-size:14px;padding:10px}
   .upHead{font-size:16px;font-weight:900;margin-top:20px;border-top:1.5px dashed #c58bbd;padding-top:16px}
   #upFields .warn{background:#fff3cd;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:8px}
   #upFields .used{font-size:14px;color:var(--muted);margin-top:6px}
@@ -236,9 +238,15 @@
 
     <div id="upFields" hidden>
     <div class="upHead" id="upHead">上傳資料<span class="opt-label">（手邊沒有檔案，可之後再上傳）</span></div>
+    <label for="up_text">貼上您的自我介紹<span class="opt-label">（選填，100～2000 字）</span></label>
+    <textarea id="up_text" rows="6" maxlength="2000" placeholder="把平常分享給 BNI 夥伴的自我介紹直接貼上"></textarea>
+    <p class="hint">請先刪除電話、Email、住址等個人資料；網址可以保留。文字裡的 Google Drive 連結，系統會一併檢查；其他網址只記錄，不會自動開啟。</p>
+    <p class="msg" id="upTextWarn"></p>
+    <p class="warn">請勿上傳含身分證字號、銀行帳號等資料的檔案。直接上傳的檔案保存 7 天後刪除；貼連結的記錄 7 天後移除。</p>
+    <button type="button" class="ghost" id="upMoreBtn">＋ 我還有檔案要補充（選填）</button>
+    <div id="upMore" hidden>
     <p class="hint" id="upRule"></p>
     <p class="used">支援 PDF、Word、PPT、圖片，每個檔案 10MB 以內。</p>
-    <p class="warn">請勿上傳含身分證字號、銀行帳號等資料的檔案。直接上傳的檔案保存 7 天後刪除；貼連結的記錄 7 天後移除。</p>
     <label for="up_gains">GAINS 表<span class="req" data-cur>*</span></label>
     <input type="file" id="up_gains" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
     <label for="up_deck">主題簡報<span class="req" data-cur>*</span></label>
@@ -249,9 +257,10 @@
     <input type="url" id="up_link" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://drive.google.com/…">
     <p class="hint">只收 Google Drive 或 Google 文件的連結，檔案格式限：PDF、Word（.doc／.docx）、PPT（.ppt／.pptx）、圖片（JPG／PNG／HEIC）、Google 文件、Google 簡報。可貼單一檔案或資料夾（最多 12 個檔案，每個 25MB 以內）。</p>
     <p class="hint">請到 Google Drive 對檔案或資料夾按「共用」，改為「知道連結的任何人」、角色「檢視者」，再複製連結。同仁看完後，您可以關閉共用。我們不複製檔案。</p>
+    </div>
     <label class="consent" id="upConsentRow">
       <input type="checkbox" id="upConsent">
-      <span>我同意上傳的 GAINS 表、主題簡報與 Sales Kit，僅用於為我產出差異化AI快篩測驗分析。檔案會由 AI（Anthropic）協助分析，並由公司管理階層及經授權的承辦同仁查看，保存 7 天（自上傳日起），期滿刪除；若以 Google Drive 連結提供，檔案仍在我的 Drive，公司不複製檔案，我了解須將共用設為「知道連結的任何人可檢視」，連結記錄 7 天後移除，處理完我可自行關閉共用。分析結果與我填寫的基本資料另行保存。我確認有權提供檔案內容；檔案中如有他人個資或機密，我會先遮蔽。如需提前刪除，可在 LINE 官方帳號留言。</span>
+      <span>我同意上傳的 GAINS 表、主題簡報與 Sales Kit，僅用於為我產出差異化AI快篩測驗分析。檔案會由 AI（Anthropic）協助分析，並由公司管理階層及經授權的承辦同仁查看，保存 7 天（自上傳日起），期滿刪除；若以 Google Drive 連結提供，檔案仍在我的 Drive，公司不複製檔案，我了解須將共用設為「知道連結的任何人可檢視」，連結記錄 7 天後移除，處理完我可自行關閉共用。我貼上的自我介紹文字，同樣僅用於為我產出差異化AI快篩測驗分析，保存 7 天後從記錄移除。分析結果與我填寫的基本資料另行保存。我確認有權提供檔案內容；檔案中如有他人個資或機密，我會先遮蔽。如需提前刪除，可在 LINE 官方帳號留言。</span>
     </label>
     <p class="msg" id="upFieldMsg"></p>
     </div>
@@ -325,7 +334,8 @@
   /* 上傳欄位：填表頁（目前／曾經是BNI會員）與補傳頁共用同一組 */
   let upInfo = { on: DEMO, past: false };
   const upLink = () => $("up_link").value.trim();
-  const hasUp = () => upFiles().length > 0 || !!upLink();
+  const upText = () => $("up_text").value.trim();
+  const hasUp = () => upFiles().length > 0 || !!upLink() || !!upText();
   const upFiles = () => ["gains", "deck", "kit"].map(k => ({ k: k, f: $("up_" + k).files[0] })).filter(x => x.f);
   function upRule(past){
     document.querySelectorAll("[data-cur]").forEach(el => el.hidden = past);
@@ -333,6 +343,11 @@
   }
   function upFileError(past){
     const pick = upFiles(), has = k => pick.some(x => x.k === k);
+    if (upText() && upText().length < 100) return "自我介紹至少 100 字，請多貼一些內容，或清空文字框";
+    if (upText() && !upLink()){
+      if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
+      return "";
+    }
     if (upLink()){
       if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(upLink())) return "只收 Google Drive 連結（drive.google.com 或 docs.google.com 開頭）";
       if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
@@ -342,11 +357,13 @@
     if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
     return "";
   }
+  function setMore(open){ $("upMore").hidden = !open; $("upMoreBtn").textContent = open ? "收起檔案區" : "＋ 我還有檔案要補充（選填）"; }
+  $("upMoreBtn").addEventListener("click", () => setMore($("upMore").hidden));
   function placeUpload(){
     const box = $("upFields"), show = upInfo.on && (isBni() || isPast());
     if (!$("up").hidden) return;
     $("body").insertBefore(box, $("consentRow"));
-    box.hidden = !show; $("upHead").hidden = false; upRule(isPast());
+    box.hidden = !show; $("upHead").hidden = false; upRule(isPast()); $("upMoreBtn").hidden = false; setMore(upFiles().length > 0 || !!upLink());
     syncUpConsent();
   }
   /* 填表頁：有選檔案才出現上傳同意；補傳頁：一直顯示 */
@@ -357,6 +374,7 @@
   }
   ["gains", "deck", "kit"].forEach(k => $("up_" + k).addEventListener("change", syncUpConsent));
   $("up_link").addEventListener("input", syncUpConsent);
+  $("up_text").addEventListener("input", syncUpConsent);
   document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => {
     $("chamber").value = b.dataset.c; markPick(); layout();
     $("curId").textContent = $("chamber").value; $("pick").hidden = true; $("body").hidden = false; window.scrollTo(0, 0);
@@ -442,7 +460,7 @@
   }
   function showUpload(){
     $("f").style.display = "none"; $("hist").hidden = true; $("done").style.display = "none"; $("up").hidden = false;
-    $("upSlot").appendChild($("upFields")); $("upFields").hidden = false; $("upHead").hidden = true; upRule(upInfo.past); syncUpConsent(); window.scrollTo(0, 0);
+    $("upSlot").appendChild($("upFields")); $("upFields").hidden = false; $("upHead").hidden = true; upRule(upInfo.past); $("upMoreBtn").hidden = true; setMore(true); syncUpConsent(); window.scrollTo(0, 0);
   }
   const closePage = msg => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else $(msg).textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; };
   const readB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(new Error("讀不到檔案")); r.readAsDataURL(f); });
@@ -455,7 +473,7 @@
   const upSent = {};   // 傳成功的檔不重傳（中途失敗再按一次用）
   async function doUpload(progress){
     const pick = upFiles();
-    if (DEMO) return { ok: true, at: "12/06 14:30", count: pick.length + (upLink() ? 1 : 0) };
+    if (DEMO) return { ok: true, at: "12/06 14:30", count: pick.length + (upLink() ? 1 : 0) + (upText() ? 1 : 0), warn: [] };
     for (let i = 0; i < pick.length; i++){
       const x = pick[i], id = [x.k, x.f.name, x.f.size].join("|");
       progress("上傳中 " + (i + 1) + "／" + pick.length);
@@ -463,12 +481,21 @@
       await post({ action: "upload", at: accessToken, kind: x.k, name: x.f.name, mime: x.f.type, data: await readB64(x.f), consent: true });
       upSent[id] = true;
     }
+    const warn = [];
+    if (upText() && !upSent["text|" + upText()]){
+      progress("送出自我介紹");
+      const t = await post({ action: "uploadText", at: accessToken, text: upText(), consent: true });
+      (t.warn || []).forEach(w => warn.push(w));
+      upSent["text|" + upText()] = true;
+    }
     if (upLink() && !upSent["link|" + upLink()]){
       progress("檢查連結中");
       await post({ action: "uploadLink", at: accessToken, url: upLink(), consent: true });
       upSent["link|" + upLink()] = true;
     }
-    return await post({ action: "uploadDone", at: accessToken });
+    const done = await post({ action: "uploadDone", at: accessToken });
+    done.warn = warn;
+    return done;
   }
   $("upBtn").addEventListener("click", async () => {
     const msg = $("upMsg"), btn = $("upBtn");
@@ -478,7 +505,7 @@
     try{
       const j = await doUpload(t => { btn.innerHTML = '<span class="spinner"></span>' + t; });
       await sendText(j.sendText);
-      $("up").hidden = true; showDone("資料已收到", "共 " + j.count + " 項資料（" + j.at + "）。\n同仁會再與您聯繫。檔案保存 7 天後刪除；貼連結的檔案留在您的 Drive，處理完可關閉共用。");
+      $("up").hidden = true; showDone("資料已收到", "共 " + j.count + " 項資料（" + j.at + "）。\n同仁會再與您聯繫。檔案保存 7 天後刪除；貼連結的檔案留在您的 Drive，處理完可關閉共用。" + (j.warn && j.warn.length ? "\n\n提醒：" + j.warn.join("\n") : ""));
       $("info").style.display = "none"; $("doneMsg").style.display = ""; $("doneMsg").style.whiteSpace = "pre-line";
       $("upGo").hidden = true; $("promoHead").textContent = "資料收到只是開始"; $("promo").style.display = "block"; $("bookBtn").style.display = "block";
       window.scrollTo(0, 0); stayOnDone();
@@ -592,7 +619,7 @@
     const withFiles = !$("upFields").hidden && hasUp();
     if (withFiles){
       const bad = upFileError(isPast()) || ($("upConsent").checked ? "" : "有附檔案，請勾選下方的上傳同意事項");
-      if (bad){ $("upFieldMsg").textContent = bad; $("upFieldMsg").classList.add("show"); $("upFields").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (bad){ if (upFiles().length || upLink()) setMore(true); $("upFieldMsg").textContent = bad; $("upFieldMsg").classList.add("show"); $("upFields").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     }
     const btn = $("btn"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>送出中…';
     const data = {
@@ -635,6 +662,7 @@
       if (j.code !== "dup"){
         const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "同仁確認後，最晚下一個工作天傳到 LINE", left: 2 }) : j.info;
         showInfo(info);
+        if (up && up.warn && up.warn.length) $("doneMsg").textContent += "\n\n提醒：" + up.warn.join("\n");
         $("promoHead").textContent = info && info.noSite ? "資料收到只是開始" : "看到分數只是開始";
         $("upGo").hidden = !(info && info.upload || upFail);
         if (info) upInfo.past = isPast();
