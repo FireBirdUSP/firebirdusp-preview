@@ -103,13 +103,15 @@
   #upFieldMsg.show{display:block}
   #upMsg{font-size:14px;color:var(--err);margin-top:10px;line-height:1.6}
   [hidden]{display:none!important}
+  /* v20：只收網址；身分選擇與其他欄位不顯示 */
+  #pick,#back,#more,.field:not([data-k="website"]){display:none!important}
 </style>
 </head>
 <body>
 <header class="hero">
   <span class="chip"><i></i>加好友禮</span>
   <h1>差異化AI快篩測驗</h1>
-  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>有網站：貼上網址，報告會傳到 LINE 聊天室。<br>還沒有網站：目前或曾經是BNI會員可先送出資料；其他朋友請在聊天室留言。<br>每個好友帳號可免費測驗 3 次。</p>
+  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>貼上網址，報告會傳到 LINE 聊天室。<br>每個好友帳號可免費測驗 3 次。</p>
 </header>
 
 <main class="card">
@@ -144,7 +146,7 @@
       <button type="button" class="pick" data-c="以上皆不是">以上皆不是</button>
     </div>
 
-    <div id="body" hidden>
+    <div id="body">
     <a class="back" id="back" role="button"><span class="cur">目前身分<b id="curId"></b></span><span class="go">⇄ 重選身分</span></a>
 
     <div class="field" data-k="name" data-bni hidden>
@@ -164,7 +166,7 @@
     </div>
 
     <div class="field" data-k="website">
-      <label for="website">網站網址<span class="req" data-gen>*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
+      <label for="website">網站網址<span class="req">*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
       <input id="website" name="website" type="url" inputmode="url" placeholder="https://www.example.com" maxlength="300" autocomplete="url">
       <div class="hint">請貼品牌官網（http:// 或 https:// 開頭；沒打會自動補 https://），不收 FB、IG、LINE 等社群連結</div>
       <div class="msg" id="webMsg">請貼上正確的網站網址</div>
@@ -305,7 +307,7 @@
     if (!src && st){ try{ src = new URLSearchParams(st.split("?")[1] || "").get("src") || ""; }catch(e){} }
     entry = src.slice(0, 40);
     const ch = CONFIG.SRC_CHAMBER[entry.split(/[_-]/)[0].toLowerCase()];
-    if (ch && !$("chamber").value) $("chamber").value = ch;
+    /* v20：不分身分 */
   }
 
   function showChamberIfUnknown(){ $("chamberField").style.display = "none"; markPick(); }   // v2：身分在第一個畫面選
@@ -398,7 +400,7 @@
     try{
       const r = await fetch(CONFIG.ENDPOINT + "?action=prefill&at=" + encodeURIComponent(accessToken));
       const j = await r.json();
-      if (j.chamber) $("chamber").value = j.chamber;
+      /* v20：不分身分 */
       showChamberIfUnknown();
       if (j.notice){ $("notice").textContent = j.notice; $("notice").style.display = "block"; }
     }catch(e){ console.warn("prefill", e); showChamberIfUnknown(); }
@@ -571,13 +573,7 @@
     let host = ""; try{ host = url ? new URL(url).hostname : ""; }catch(_){}
     const social = host && SOCIAL.test(host);
     $("webMsg").textContent = social ? "這次要測的是官網，請不要貼粉專或社群連結" : "請貼上正確的網站網址（http:// 或 https:// 開頭）";
-    if (isBni()){
-      set("website", ($("website").value.trim() && !url) || !!social);
-    } else {
-      set("website", isPast() ? (($("website").value.trim() && !url) || !!social) : (!url || social));
-      set("industry", !isPast() && (!$("industry").value || ($("industry").value === "其他" && !$("industryOther").value.trim())));
-      set("problem", !isPast() && !problem());
-    }
+    set("website", !url || !!social);
     const needIntro = !$("upFields").hidden && upText().length < 100;
     $("upTextWarn").textContent = needIntro ? (upText() ? "自我介紹至少 100 字，請多貼一些內容" : "請貼上您的自我介紹（100 字以上）") : "";
     $("upTextWarn").style.display = needIntro ? "block" : "";
