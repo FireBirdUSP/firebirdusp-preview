@@ -33,8 +33,11 @@
   html,body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
   .hero{background:var(--hero);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
   .hero::before{content:"";position:absolute;left:-120px;top:-160px;width:420px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,240,.55),rgba(255,225,240,0))}
-  .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;position:relative}
-  .chip i{width:10px;height:10px;border-radius:50%;background:#f6b92b;box-shadow:0 0 0 2px #fff}
+  /* v24：「加好友禮」改成和圖文選單一樣的「免費｜檢測」票券圖 */
+  .ticket{display:inline-flex;align-items:stretch;position:relative;filter:drop-shadow(0 4px 10px rgba(40,0,30,.35))}
+  .ticket .l{display:flex;align-items:center;padding:4px 12px 5px 14px;background:linear-gradient(135deg,#9b3fa0,#dd3a6c);border-radius:9px 0 0 9px;font-weight:900;font-size:20px;color:#fff;letter-spacing:3px;line-height:1.2}
+  .ticket .r{display:flex;align-items:center;padding:4px 14px 5px 11px;background:#fff0f6;border:2px solid #e9a3c6;border-left:3px dashed #dd3a6c;border-radius:0 9px 9px 0;font-weight:900;font-size:20px;color:#c93a86;letter-spacing:3px;line-height:1.2}
+  .ticket svg{position:absolute;right:-34px;top:-8px;width:30px;height:30px}
   .hero h1{font-size:30px;font-weight:900;letter-spacing:1px;margin-top:14px;position:relative}
   .hero p{font-size:15px;line-height:1.7;margin-top:8px;opacity:.92;position:relative}
   .card{background:#fff;margin:-40px 16px 24px;border-radius:24px;padding:22px 18px 26px;box-shadow:0 14px 40px rgba(150,40,90,.14);position:relative}
@@ -109,9 +112,9 @@
 </head>
 <body>
 <header class="hero">
-  <span class="chip"><i></i>加好友禮</span>
+  <span class="ticket" role="img" aria-label="免費檢測"><span class="l">免費</span><span class="r">檢測</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M42 8 C45 34 50 39 76 42 C50 45 45 50 42 76 C39 50 34 45 8 42 C34 39 39 34 42 8 Z" fill="#FFE24A"/><path d="M80 62 C81.5 73 83 74.5 94 76 C83 77.5 81.5 79 80 90 C78.5 79 77 77.5 66 76 C77 74.5 78.5 73 80 62 Z" fill="#f0507a"/></svg></span>
   <h1>差異化AI快篩測驗</h1>
-  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>貼上網址，報告會傳到 LINE 聊天室。<br>每個好友帳號可免費測驗 3 次。</p>
+  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>貼上網址，報告在 LINE 聊天室領取。<br>每個好友帳號可免費測驗 3 次。</p>
 </header>
 
 <main class="card">
@@ -280,7 +283,7 @@
   <div class="done" id="done">
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="doneTitle">收到您的資料了！</h2>
-    <p id="doneMsg">報告準備好後，會傳到 LINE 聊天室給您。</p>
+    <p id="doneMsg">約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取。</p>
     <div class="info" id="info"></div>
     <div class="promo" id="promo"><b><span id="promoHead">看到分數只是開始</span>，<br>下一步是找出客戶選您的理由</b><small>想先聊聊您的狀況，歡迎預約諮詢</small></div>
     <button type="button" id="upGo" hidden>上傳資料</button>
@@ -636,7 +639,7 @@
     };
     if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
     try{
-      let j = { ok: true, code: "accepted", message: "（預覽）收到了！報告準備好後會傳到 LINE 聊天室給您。" };
+      let j = { ok: true, code: "accepted", message: "（預覽）收到了！AI 正在讀您的官網 🔍\n約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取報告。" };
       if (!DEMO){
         // text/plain 可避免跨網域預檢，Apps Script 用 JSON.parse(e.postData.contents) 讀取
         const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
@@ -656,7 +659,7 @@
         return;
       }
       // accepted／queued：代傳「已完成測驗」（OA Plus 貼標籤）；dup：代傳「索取報告」（程式回上次的報告）
-      // reuse：代傳「已完成測驗」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成測驗」，好了會推播）
+      // reuse：代傳「已完成測驗」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成測驗」，好了客戶按「索取報告」領取）
       // 有附檔案：表單收下後接著傳；檔案失敗不影響表單，之後可補傳
       let up = null, upFail = "";
       if (withFiles){
@@ -667,7 +670,7 @@
       $("doneMsg").style.whiteSpace = "pre-line";
       showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "測驗已送出", j.message);
       if (j.code !== "dup"){
-        const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "同仁確認後，最晚下一個工作天傳到 LINE", left: 2 }) : j.info;
+        const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "約 10 分鐘後，在聊天室按「索取報告」領取", left: 2 }) : j.info;
         showInfo(info);
         if (up && up.warn && up.warn.length) $("doneMsg").textContent += "\n\n提醒：" + up.warn.join("\n");
         $("promoHead").textContent = info && info.noSite ? "資料收到只是開始" : "看到分數只是開始";
