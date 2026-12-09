@@ -106,6 +106,22 @@
   #upFieldMsg.show{display:block}
   #upMsg{font-size:14px;color:var(--err);margin-top:10px;line-height:1.6}
   [hidden]{display:none!important}
+  /* v36：沒有網站的問答版 */
+  .noSiteChk{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;color:#A51052;font-size:15px}
+  .noSiteChk input{width:20px;height:20px;accent-color:#A51052}
+  #selfBox{margin-top:16px}
+  .selfHead{font-weight:900;font-size:17px;color:#3A0F24}
+  .selfNote{font-size:13px;color:#7A6470;margin:4px 0 10px}
+  .sbx{margin:10px 0}.sbx label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}.sbx .opt-label{font-weight:400;color:#7A6470;font-size:12px}
+  .sbx input{width:100%;box-sizing:border-box}
+  .sq{background:#fff;border:1px solid #F1D6E0;border-radius:14px;padding:10px 12px;margin:10px 0}
+  .sq .sf{font-size:12px;color:#A51052;font-weight:700}.sq p{margin:2px 0 8px;font-size:15px}
+  .sq.bad{border-color:#D93A3A;background:#FFF5F5}
+  .so{display:flex;gap:6px}.so label{flex:1}.so input{position:absolute;opacity:0;pointer-events:none}
+  .so span{display:block;text-align:center;border:1.5px solid #E7C9D6;border-radius:999px;padding:7px 0;font-size:14px;cursor:pointer}
+  .so input:checked + span{background:#A51052;border-color:#A51052;color:#fff;font-weight:700}
+  #selfMsg{display:none;color:#D93A3A;font-size:14px}#selfBox.bad #selfMsg{display:block}
+  #website:disabled{background:#F4EEF1;color:#B9A6AF}
   /* v20：只收網址；身分選擇與其他欄位不顯示 */
   #pick,#back,#more,.field:not([data-k="website"]){display:none!important}
 </style>
@@ -169,10 +185,28 @@
     </div>
 
     <div class="field" data-k="website">
-      <label for="website">網站網址<span class="req">*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
+      <label for="website">您的網址<span class="req">*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
       <input id="website" name="website" type="url" inputmode="url" placeholder="https://www.example.com" maxlength="300" autocomplete="url">
-      <div class="hint">請貼品牌官網（http:// 或 https:// 開頭；沒打會自動補 https://），不收 FB、IG、LINE 等社群連結</div>
+      <div class="hint">官網、FB／IG 粉專或 Google 商家，擇一填寫（沒打 https:// 會自動補）。有官網請優先貼官網。</div>
       <div class="msg" id="webMsg">請貼上正確的網站網址</div>
+      <label class="noSiteChk"><input type="checkbox" id="noSite">我還沒有網站</label>
+    <div id="selfBox" hidden>
+      <div class="selfHead">沒有官網也能測：回答 9 題，馬上拿到決策卡</div>
+      <p class="selfNote" id="selfNote">照實選就好，分數只給您自己看。</p>
+      <div class="sbx"><label for="selfBrand">品牌或公司名<span class="opt-label">（選填，會印在決策卡上）</span></label><input id="selfBrand" maxlength="60" autocomplete="organization"></div>
+      <div class="sbx"><label for="selfFb">粉專連結<span class="opt-label">（選填，給同仁參考，不影響分數）</span></label><input id="selfFb" type="url" inputmode="url" placeholder="https://www.facebook.com/…" maxlength="300"></div>
+      <div class="sbx"><label for="selfMap">Google 商家（地圖）連結<span class="opt-label">（選填）</span></label><input id="selfMap" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/…" maxlength="300"></div>
+        <div class="sq" data-i="0"><div class="sf">找得到 1/3</div><p>在 Google 搜尋您的品牌名稱，第一頁找得到您嗎？</p><div class="so"><label><input type="radio" name="sq0" value="有"><span>有</span></label><label><input type="radio" name="sq0" value="部分"><span>部分</span></label><label><input type="radio" name="sq0" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="1"><div class="sf">找得到 2/3</div><p>有 Google 商家（地圖上有營業時間、電話）嗎？</p><div class="so"><label><input type="radio" name="sq1" value="有"><span>有</span></label><label><input type="radio" name="sq1" value="部分"><span>部分</span></label><label><input type="radio" name="sq1" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="2"><div class="sf">找得到 3/3</div><p>粉專或社群最近 30 天有更新嗎？</p><div class="so"><label><input type="radio" name="sq2" value="有"><span>有</span></label><label><input type="radio" name="sq2" value="部分"><span>部分</span></label><label><input type="radio" name="sq2" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="3"><div class="sf">看得懂 1/3</div><p>能用一句話說出您賣什麼、賣給誰嗎？</p><div class="so"><label><input type="radio" name="sq3" value="有"><span>有</span></label><label><input type="radio" name="sq3" value="部分"><span>部分</span></label><label><input type="radio" name="sq3" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="4"><div class="sf">看得懂 2/3</div><p>粉專或商家簡介有寫清楚服務項目和方案嗎？</p><div class="so"><label><input type="radio" name="sq4" value="有"><span>有</span></label><label><input type="radio" name="sq4" value="部分"><span>部分</span></label><label><input type="radio" name="sq4" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="5"><div class="sf">看得懂 3/3</div><p>客戶看完知道怎麼聯絡或下單（LINE、電話、表單）嗎？</p><div class="so"><label><input type="radio" name="sq5" value="有"><span>有</span></label><label><input type="radio" name="sq5" value="部分"><span>部分</span></label><label><input type="radio" name="sq5" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="6"><div class="sf">信得過 1/3</div><p>有客戶評價或推薦（Google 評論、粉專評論）嗎？</p><div class="so"><label><input type="radio" name="sq6" value="有"><span>有</span></label><label><input type="radio" name="sq6" value="部分"><span>部分</span></label><label><input type="radio" name="sq6" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="7"><div class="sf">信得過 2/3</div><p>有作品、案例或前後對比照片嗎？</p><div class="so"><label><input type="radio" name="sq7" value="有"><span>有</span></label><label><input type="radio" name="sq7" value="部分"><span>部分</span></label><label><input type="radio" name="sq7" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="8"><div class="sf">信得過 3/3</div><p>有公司名稱、地址或統編這類查得到的資訊嗎？</p><div class="so"><label><input type="radio" name="sq8" value="有"><span>有</span></label><label><input type="radio" name="sq8" value="部分"><span>部分</span></label><label><input type="radio" name="sq8" value="還沒有"><span>還沒有</span></label></div></div>
+      <div class="msg" id="selfMsg">請回答全部 9 題</div>
+    </div>
     </div>
 
     <div class="field" data-k="brand">
@@ -409,6 +443,18 @@
     }catch(e){ console.warn("prefill", e); showChamberIfUnknown(); }
   }
 
+  function sayHello(){   // v35：網址有 aud=brand／bni 時告訴程式「這個人從官網／BNI QR 來」，加好友歡迎訊息就不用再問
+    let q = new URLSearchParams(location.search); const st = q.get("liff.state");
+    if (!q.get("aud") && st){ try{ q = new URLSearchParams(st.split("?")[1] || ""); }catch(e){} }
+    const aud = q.get("aud") || "";
+    if (aud !== "brand" && aud !== "bni") return;
+    fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "hello", at: accessToken, aud: aud, src: entry }) }).catch(function(){});
+  }
+
+  $("noSite").addEventListener("change", syncSelf);   // v36
+  $("website").addEventListener("input", syncSelf);
+  document.querySelectorAll(".so input").forEach(x => x.addEventListener("change", () => { x.closest(".sq").classList.remove("bad"); if (!selfAnswers().includes("")) $("selfBox").classList.remove("bad"); }));
+
   async function start(){
     if (DEMO){ readSrc(); showChamberIfUnknown(); hello.textContent = "預覽模式（未連接 LINE）"; return; }
     try{
@@ -416,6 +462,7 @@
       readSrc();
       if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
       accessToken = liff.getAccessToken() || "";
+      sayHello();   // v35：官網入口（?aud=brand）回報來源
       const p = await liff.getProfile();
       hello.innerHTML = "";
       if (p.pictureUrl){ const img = new Image(); img.src = p.pictureUrl; img.alt = ""; hello.appendChild(img); }
@@ -569,6 +616,26 @@
   const SOCIAL = /(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com|threads\.net|line\.me|lin\.ee|tiktok\.com|youtube\.com|youtu\.be|linktr\.ee|x\.com|twitter\.com)$/i;
   const problem = () => (document.querySelector('input[name="' + (isBni() ? "bniProblem" : "problem") + '"]:checked') || {}).value || "";
 
+  /* v36：沒有網站 → 問答版。勾「我還沒有網站」，或貼的是粉專／Google 商家，就顯示 9 題 */
+  const MAPS = /^(maps\.app\.goo\.gl|goo\.gl|g\.page|g\.co|business\.google\.com|maps\.google\.[a-z.]+)$/i;
+  function linkKind(){
+    const url = normUrl($("website").value); if (!url) return "";
+    try{ const u = new URL(url), h = u.hostname.toLowerCase().replace(/^www\./, "");
+      if (SOCIAL.test(h)) return "social";
+      if (MAPS.test(h) || (/^google\.[a-z.]+$/.test(h) && /^\/maps\b/i.test(u.pathname))) return "maps";
+    }catch(_){}
+    return "";
+  }
+  const selfMode = () => $("noSite").checked || !!linkKind();
+  function syncSelf(){
+    const on = selfMode(), k = linkKind();
+    $("selfBox").hidden = !on;
+    $("website").disabled = $("noSite").checked;
+    $("selfNote").textContent = k ? (k === "maps" ? "Google 商家" : "粉專") + "沒辦法自動評分，改回答下面 9 題（約 1 分鐘），一樣馬上拿到決策卡。" : "照實選就好，分數只給您自己看。";
+    if (on) field("website").classList.remove("bad");
+  }
+  const selfAnswers = () => Array.from({ length: 9 }, (_, i) => (document.querySelector('input[name="sq' + i + '"]:checked') || {}).value || "");
+
   function validate(){
     let ok = true, first = null;
     const set = (k, bad) => { const el = document.querySelector('.field[data-k="'+k+'"]'); el.classList.toggle("bad", bad); if (bad){ ok = false; first = first || el; } };
@@ -576,7 +643,13 @@
     let host = ""; try{ host = url ? new URL(url).hostname : ""; }catch(_){}
     const social = host && SOCIAL.test(host);
     $("webMsg").textContent = social ? "這次要測的是官網，請不要貼粉專或社群連結" : "請貼上正確的網站網址（http:// 或 https:// 開頭）";
-    set("website", !url || !!social);
+    if (selfMode()){
+      set("website", false);
+      const miss = selfAnswers().map((a, i) => !a ? i : -1).filter(i => i >= 0);
+      document.querySelectorAll(".sq").forEach(q => q.classList.toggle("bad", miss.includes(Number(q.dataset.i))));
+      $("selfBox").classList.toggle("bad", miss.length > 0);
+      if (miss.length){ ok = false; first = first || document.querySelector('.sq[data-i="' + miss[0] + '"]'); }
+    } else set("website", !url || !!social);
     const needIntro = !$("upFields").hidden && upText().length < 100;
     $("upTextWarn").textContent = needIntro ? (upText() ? "自我介紹至少 100 字，請多貼一些內容" : "請貼上您的自我介紹（100 字以上）") : "";
     $("upTextWarn").style.display = needIntro ? "block" : "";
@@ -638,6 +711,8 @@
       entry: entry, consent: true, introLen: upText().length
     };
     if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
+    if (selfMode()) Object.assign(data, { self: true, answers: selfAnswers(), website: $("noSite").checked ? "" : data.website,
+      links: [$("selfFb").value.trim(), $("selfMap").value.trim()].map(normUrl).filter(Boolean), brand: $("selfBrand").value.trim() || data.brand });   // v36
     try{
       let j = { ok: true, code: "accepted", message: "（預覽）收到了！AI 正在讀您的官網 🔍\n約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取報告。" };
       if (!DEMO){
@@ -651,6 +726,7 @@
         document.querySelector('.field[data-k="'+k+'"]').classList.add("bad");
         btn.disabled = false; btn.textContent = "送出，開始測驗"; return;
       }
+      if (j.code === "need_self"){ $("noSite").checked = true; syncSelf(); $("selfBox").classList.add("bad"); $("selfBox").scrollIntoView({ behavior: "smooth", block: "start" }); btn.disabled = false; btn.textContent = "送出，開始測驗"; return; }   // v36
       if (!j.ok) throw new Error(j.message || "failed");
       if (j.code === "limit" || j.code === "full" || j.code === "ended"){
         showDone(j.code === "full" ? "此網站的檢測名額已滿" : j.code === "ended" ? "免費活動已結束" : "免費次數已用完", j.message);
@@ -668,7 +744,7 @@
       }
       await sendText([].concat(j.sendText || [], up && up.sendText || []));
       $("doneMsg").style.whiteSpace = "pre-line";
-      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : "測驗已送出", j.message);
+      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : j.code === "self" ? "決策卡已完成" : "測驗已送出", j.message);
       if (j.code !== "dup"){
         const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "約 10 分鐘後，在聊天室按「索取報告」領取", left: 2 }) : j.info;
         showInfo(info);

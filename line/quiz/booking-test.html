@@ -1,0 +1,558 @@
+<!doctype html>
+<!-- 預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>預約諮詢｜FireBirdUSP</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@600;800&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+  /* ====== 設定區：部署前請改這三個 ====== */
+  const CONFIG = {
+    LIFF_ID: "請填入測試帳號預約頁LIFF_ID",           // LINE Developers > LINE Login channel > LIFF 分頁，新增一個指向 booking.html 的 LIFF
+    ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",         // 和快篩表單同一個 Apps Script 網址（…/exec）
+    OA_ID: "@228ixasd"                  // 例如 @firebirdusp
+  };
+</script>
+<style>
+:root{--bg:#FFF4F7;--panel:#fff;--ink:#3A0F24;--mute:#7A6470;--rule:#F0D6E2;--brick:#EC3665;--deep:#A51052;--no:#D81F3A;--ok:#1E9E5A;--part:#B87A00;--soft:#FCE8EF;--grad:linear-gradient(120deg,#EC3665,#A51052)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 520px at 0 0,#FFE3EC,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+.in{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px) 120px}
+.num{font-family:"Schibsted Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+p{margin:0 0 10px}
+/* brand bar */
+.bbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;background:var(--grad);color:#fff;border-radius:14px;padding:12px 18px;margin:0 0 22px}
+.bl{display:flex;align-items:center;gap:10px}.bl img{height:30px;width:auto}
+.bl i{font-style:normal;font-size:13px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px}
+.bs{font-size:14px;opacity:.92}
+/* hero */
+.eyebrow{display:inline-block;background:var(--grad);color:#fff;font-weight:700;font-size:13px;padding:3px 12px;border-radius:4px;margin-bottom:10px}
+h1{color:var(--deep);font-size:clamp(26px,4.6vw,46px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;font-weight:900}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
+.who{font-size:16px;font-weight:700;margin:0 0 4px}
+.lead{color:var(--mute);font-size:16px;max-width:60ch;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
+/* score card */
+.sc{background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:8px 8px 0 var(--brick)}
+.scTop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.scTop svg{width:100%;height:auto}
+.faces{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.faces div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--rule);padding-bottom:4px}
+.faces small{color:var(--mute)}
+.l-ok{color:var(--ok)}.l-part{color:var(--part)}.l-no{color:var(--no)}
+.stage{font-weight:700;font-size:14px;margin:8px 0 0}
+.gapBox{margin-top:14px;background:var(--soft);border-radius:4px 14px 14px 14px;padding:12px 14px}
+.gapBox b{display:block;font-size:13px;color:var(--deep);margin-bottom:2px}
+.gapBox p{margin:0;font-weight:700;font-size:16px;line-height:1.5}
+.small{font-size:13px;color:var(--mute)}
+/* get */
+.get{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:18px}
+.get h2,.formCard h2{font-size:20px;font-weight:900;margin:0 0 12px}
+.gi{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px dashed var(--rule)}
+.gi:first-of-type{border-top:0}
+.gi .ic{width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-family:"Schibsted Grotesk",sans-serif;font-weight:800;font-size:18px}
+.gi b{display:block;font-size:16px}.gi span{font-size:14px;color:var(--mute)}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.flow b{background:var(--soft);color:var(--deep);border-radius:999px;padding:2px 10px;font-weight:700}
+/* form */
+.ai[hidden],.bni[hidden],[hidden]{display:none!important}
+.formCard{background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.step{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-weight:900;font-size:17px}
+.step:first-of-type{margin-top:0}
+.step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:"Schibsted Grotesk",sans-serif;font-size:14px;flex:none}
+.step small{font-weight:500;color:var(--mute);font-size:13px}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .box{display:block;height:100%;border:2px solid var(--rule);border-radius:12px;padding:12px 14px;background:#fff;transition:.15s}
+.opt .box b{display:block;font-size:16px}
+.opt .box span{display:block;font-size:13px;color:var(--mute);line-height:1.45}
+.opt input:checked+.box{border-color:var(--brick);background:#FFF0F5;box-shadow:0 0 0 3px rgba(236,54,101,.15)}
+.opt input:focus-visible+.box{outline:3px solid var(--deep);outline-offset:2px}
+.rec{position:absolute;top:-9px;right:10px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;border:2px solid var(--rule);border-radius:999px;padding:6px 14px;font-size:14px;background:#fff}
+.chip input:checked+span{border-color:var(--brick);background:var(--brick);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--deep);outline-offset:2px}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/5);gap:8px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x mandatory}.days .opt{scroll-snap-align:start}
+.day .box{text-align:center;padding:8px 4px}
+.day .box b{font-family:"Schibsted Grotesk",sans-serif;font-size:20px}
+.day .box em{display:block;font-style:normal;font-size:11px;color:var(--ok);font-weight:700}
+.day .box em.few{color:var(--no)}
+.times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.times .box{text-align:center;padding:9px 4px;font-family:"Schibsted Grotesk",sans-serif;font-weight:700}
+.times .full .box{background:#F7F1F4;color:#C8B6C0;text-decoration:line-through;cursor:not-allowed;border-style:dashed}
+.slotNote{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--no);font-weight:700;margin-top:10px}
+.slotNote:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--no);box-shadow:0 0 0 4px rgba(216,31,58,.15)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fld label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.fld label small{color:var(--mute);font-weight:500}
+.fld input,.fld textarea{width:100%;font:inherit;font-size:16px;border:2px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--brick)}
+.fld.full{grid-column:1/-1}
+.prefill{font-size:11px;color:var(--ok);font-weight:700;margin-left:6px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:16px;padding:12px;background:var(--soft);border-radius:10px}
+.consent input{width:20px;height:20px;accent-color:var(--brick);flex:none;margin-top:2px}
+.submit{display:block;width:100%;margin-top:18px;min-height:56px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 20px rgba(165,16,82,.28)}
+.submit small{display:block;font-weight:500;font-size:12px;opacity:.9}
+.err{color:var(--no);font-size:14px;font-weight:700;margin-top:10px;display:none}
+.submit:disabled{opacity:.6;cursor:default}
+/* mobile sticky bar */
+.sticky{display:none}
+/* success */
+.done{display:none;text-align:center;padding:10px 0}
+.done .tick{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:36px;font-weight:900}
+.done h2{font-size:24px!important}
+.sum{text-align:left;background:var(--soft);border-radius:12px;padding:14px 16px;margin:14px 0;font-size:15px}
+.sum div{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:3px 0}
+.sum span{color:var(--mute)}
+.prep{text-align:left;margin:14px 0 0;padding-left:20px;font-size:15px}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border-radius:10px;border:2px solid var(--deep);color:var(--deep);text-decoration:none;font-weight:700}
+.btn.main{background:var(--grad);border-color:var(--brick);color:#fff}
+/* internal */
+.internal{margin-top:24px;border:2px dashed #B9A3AF;border-radius:14px;background:#FBF8F9;padding:16px 18px;font-size:14px}
+.internal h3{margin:0 0 4px;font-size:16px;color:#5C4652}
+.internal .tag{display:inline-block;background:#3A0F24;color:#fff;font-size:11px;border-radius:4px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tags span{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:3px 8px;font-size:13px}
+.tags span b{color:var(--deep);font-weight:700;margin-right:4px}
+.row{overflow-x:auto}
+.row table{border-collapse:collapse;font-size:12px;white-space:nowrap;background:#fff}
+.row th,.row td{border:1px solid var(--rule);padding:5px 8px;text-align:left}
+.row th{background:#F4E9EE;color:#5C4652}
+.use{margin:10px 0 0;padding-left:18px;color:#5C4652}
+/* preview switch & untested */
+.pv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#3A0F24;color:#fff;border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:13px}
+.pv a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 12px}
+.pv a.on{background:#fff;color:#3A0F24;font-weight:700}
+.nt{display:none}
+.pv b{font-weight:700;opacity:.75;margin-left:6px}
+body.untested .t{display:none!important}
+body.untested .nt{display:block}body.untested li.nt{display:list-item}
+body.untested span.nt,body.untested em.nt{display:inline}
+.inv{background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:8px 8px 0 var(--brick)}
+.invTop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.invTop svg{width:100%;height:auto}
+.inv h2{font-size:20px;font-weight:900;margin:0 0 6px;line-height:1.35}
+.inv ul{margin:12px 0 0;padding-left:18px;font-size:15px}
+.inv .btn{width:100%;margin-top:12px}
+.inv .or{text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0}
+/* footer */
+.bfoot{margin-top:28px;background:var(--grad);color:#fff;border-radius:16px;padding:22px clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px 32px}
+.lock{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lock img{height:40px;width:auto}.lock .sep{width:1px;height:34px;background:rgba(255,255,255,.5)}.lock svg{width:34px;height:34px}
+.bf1 b{font-size:24px;font-weight:900;letter-spacing:.02em}
+.bf1 p{margin:12px 0 0;font-size:17px;font-weight:700}
+.bfoot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.bfoot li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}
+.bfoot li em{font-style:normal}.bfoot li span{color:#FFE3EC;font-weight:700}.bfoot a{color:#fff}
+.bfoot .cp{grid-column:1/-1;margin:4px 0 0;font-size:12px;color:#FFE3EC;border-top:1px solid rgba(255,255,255,.15);padding-top:10px}
+@media(max-width:860px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .side{position:static}
+ .bs{display:none}
+ .bfoot{grid-template-columns:minmax(0,1fr)}
+ .in{padding-bottom:110px}
+ .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:10px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--rule);box-shadow:0 -6px 20px rgba(58,15,36,.08)}
+ .sticky div{flex:1;font-size:13px;line-height:1.35}
+ .sticky div b{display:block;font-size:14px}
+ .sticky a{flex:none;background:var(--grad);color:#fff;text-decoration:none;font-weight:900;border-radius:10px;padding:12px 18px}
+}
+@media(max-width:520px){
+ .svc,.fields{grid-template-columns:minmax(0,1fr)}
+ .scTop{grid-template-columns:120px minmax(0,1fr)}
+ .times{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .day .box b{font-size:17px}
+}
+</style></head>
+<body>
+<div class="in">
+ <div class="bbar"><span class="bl"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><i>精準差異化行銷</i></span><span class="bs">先找到客戶選你的理由，再決定錢花在哪。</span></div>
+ <div class="pv" id="pv" hidden>預覽：<a href="?demo" data-k="t">AI快篩・已檢測</a><a href="?demo=none" data-k="n">AI快篩・未檢測</a><a href="?demo=bni" data-k="b">BNI 一對一</a><span style="opacity:.7">（只在 ?demo 出現，不連 LINE）</span></div>
+ <p class="small" id="hello" style="margin:0 0 8px">載入中…</p>
+
+ <!-- ===== AI 快篩：預約諮詢 ===== -->
+ <section class="ai" id="secAi" hidden>
+ <span class="eyebrow">差異化AI快篩測驗｜預約諮詢</span>
+ <h1 class="t">把 <em class="num" id="hScore">0</em> 分，變成<br>下一步的行動清單</h1>
+ <h1 class="nt">預約諮詢，<br>找到客戶<em>選您的理由</em></h1>
+ <p class="who t" id="who"></p>
+ <p class="lead t">選一個方便的時段，我們會帶著您的快篩結果一起看：先補哪裡、怎麼補、哪些可以先不花錢。</p>
+ <p class="lead nt">選一個方便的時段，帶著您的官網一起聊：客戶現在看得到什麼、看不到什麼、錢該先花在哪。</p>
+ <div class="grid">
+  <aside class="side">
+   <div class="sc t">
+    <div class="scTop"><div id="ring"></div><div><div class="faces" id="faces"></div><p class="stage" id="stage"></p></div></div>
+    <div class="gapBox" id="gapBox"><b>您目前最大的缺口</b><p id="gap"></p></div>
+   </div>
+   <div class="inv nt">
+    <div class="invTop"><div id="ringQ"></div><div><h2>還沒做過快篩？<br>先免費測一次</h2><p class="small" style="margin:0">輸入官網網址，約 10 分鐘後可在 LINE 索取決策卡。</p></div></div>
+    <ul><li>您的品牌分數和三面向燈號</li><li>目前最大的 1 個缺口</li><li>這週可以先做的 1 件事</li></ul>
+    <a class="btn main" id="quizBtn" href="#">先做免費差異化AI快篩測驗</a>
+    <p class="or">或直接往下選時段預約，諮詢時再一起看</p>
+   </div>
+   <div class="get">
+    <h2>諮詢後，您會拿到</h2>
+    <div class="t">
+     <div class="gi"><span class="ic">1</span><div><b id="get1">剩下缺口的先後順序</b><span>哪些這週就能改、哪些要排進下個月。</span></div></div>
+     <div class="gi"><span class="ic">2</span><div><b id="get2">紅燈的改法</b><span>客戶和 AI 才找得到、讀得懂您。</span></div></div>
+     <div class="gi"><span class="ic">3</span><div><b>一句讓客戶選您的理由</b><span>從您的客戶與產品，先試寫一版定位句。</span></div></div>
+     <div class="gi"><span class="ic">4</span><div><b>適合您的下一步建議</b><span>依分數判斷該先做哪一種診斷，不推不需要的服務。</span></div></div>
+    </div>
+    <div class="nt">
+     <div class="gi"><span class="ic">1</span><div><b>官網基本盤的現況</b><span>客戶和 AI 找不找得到您、看不看得懂、信不信得過。</span></div></div>
+     <div class="gi"><span class="ic">2</span><div><b>最值得先補的缺口</b><span>哪些這週就能改、哪些要排進下個月。</span></div></div>
+     <div class="gi"><span class="ic">3</span><div><b>一句讓客戶選您的理由</b><span>從您的客戶與產品，先試寫一版定位句。</span></div></div>
+     <div class="gi"><span class="ic">4</span><div><b>適合您的下一步建議</b><span>先判斷該做哪一種診斷，不推不需要的服務。</span></div></div>
+    </div>
+    <div class="flow"><b>選時段</b>→<b>LINE 確認</b>→<b>線上會談</b>→<b>會後重點整理</b></div>
+   </div>
+  </aside>
+  <main>
+   <form class="formCard" id="fa" novalidate>
+    <div class="body">
+    <div class="step"><i>1</i>想先談哪一項？</div>
+    <div class="svc" id="svcBox">
+     <label class="opt"><input type="radio" name="svc" value="基本盤診斷"><span class="box"><b>基本盤診斷</b><span>把找得到、看得懂、信得過一次補齊</span></span><span class="rec" hidden>依您的分數推薦</span></label>
+     <label class="opt"><input type="radio" name="svc" value="差異化診斷"><span class="box"><b>差異化診斷</b><span>找出客戶選您、不選同業的理由</span></span><span class="rec" hidden>依您的分數推薦</span></label>
+     <label class="opt"><input type="radio" name="svc" value="官網補強"><span class="box"><b>官網補強</b><span>直接動手改網站上的缺口</span></span></label>
+     <label class="opt"><input type="radio" name="svc" value="差異化介面設計"><span class="box"><b>差異化介面設計</b><span>還沒有官網，從零規劃讓客戶選您的畫面</span></span><span class="rec" hidden>依您的分數推薦</span></label>
+     <label class="opt"><input type="radio" name="svc" value="還不確定" checked><span class="box"><b>還不確定</b><span>先聊聊，再幫您判斷</span></span></label>
+    </div>
+    <div class="step"><i>2</i>最想解決的問題 <small>可複選</small></div>
+    <div class="chips">
+     <label class="chip"><input type="checkbox" name="pains" value="AI 找不到我"><span>AI 找不到我</span></label>
+     <label class="chip"><input type="checkbox" name="pains" value="產品頁看不懂"><span>產品頁看不懂</span></label>
+     <label class="chip"><input type="checkbox" name="pains" value="和同業差在哪"><span>和同業差在哪</span></label>
+     <label class="chip"><input type="checkbox" name="pains" value="詢問變少"><span>詢問變少</span></label>
+     <label class="chip"><input type="checkbox" name="pains" value="廣告費沒效"><span>廣告費沒效</span></label>
+     <label class="chip"><input type="checkbox" name="pains" value="其他"><span>其他</span></label>
+    </div>
+    <div class="step"><i>3</i>選一個方便的時段 <small>線上會談</small></div>
+    <div class="slots"></div>
+    <div class="step"><i>4</i>留下聯絡方式</div>
+    <div class="fields">
+     <div class="fld"><label>姓名</label><input name="name" autocomplete="name" placeholder="王小明" maxlength="30"></div>
+     <div class="fld"><label>手機</label><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912-345-678" maxlength="20"></div>
+     <div class="fld full"><label>公司 <span class="prefill t">已從快篩帶入</span></label><input name="company" placeholder="公司或品牌名稱" maxlength="60"></div>
+     <div class="fld full nt"><label>官網網址 <small>填了我們會在會談前先看過</small></label><input name="url" type="url" inputmode="url" placeholder="https://" maxlength="200"></div>
+     <div class="fld full"><label>想先讓我們知道的事 <small>選填</small></label><textarea name="note" rows="2" maxlength="300" placeholder="例如：想讓更多客戶從網路找到我們"></textarea></div>
+    </div>
+    <label class="consent"><input type="checkbox" name="bni"><span>我是 BNI 夥伴（勾了我們會先了解您的分會與引薦需求）</span></label>
+    <label class="consent"><input type="checkbox" name="mkt" checked><span>我願意收到和我的<span class="t">分數</span><span class="nt">官網</span>有關的改善建議與活動通知（隨時可在 LINE 取消）</span></label>
+    <p class="err"></p>
+    <button class="submit" type="submit">送出預約<small class="goSub">請先選時段</small></button>
+    <p class="small" style="text-align:center;margin-top:8px">送出後會在 LINE 收到確認訊息，時段以確認訊息為準。</p>
+    </div>
+   </form>
+  </main>
+ </div>
+ </section>
+
+ <!-- ===== BNI 夥伴：預約一對一 ===== -->
+ <section class="bni" id="secBni" hidden>
+ <span class="eyebrow" style="background:linear-gradient(120deg,#FF8A1F,#EC3665)">BNI 夥伴專屬｜預約一對一</span>
+ <h1>約一次一對一，<br>讓夥伴<em>說得清楚</em>您</h1>
+ <p class="lead">夥伴想引薦您，也要說得清楚。先互相了解彼此的產品，再為您做差異化引薦測驗。</p>
+ <div class="grid">
+  <aside class="side">
+   <div class="inv">
+    <h2>一對一怎麼進行</h2>
+    <div class="gi"><span class="ic">1</span><div><b>選一個時間</b><span>線上或約在分會附近都可以。</span></div></div>
+    <div class="gi"><span class="ic">2</span><div><b>互相介紹產品</b><span>我們也會分享 FireBirdUSP 適合引薦給誰。</span></div></div>
+    <div class="gi"><span class="ic">3</span><div><b>取得您的差異化引薦測驗</b><span>沒有官網也能做，結果傳到您的 LINE。</span></div></div>
+   </div>
+   <div class="get">
+    <h2>適合這樣的您</h2>
+    <div class="gi"><span class="ic">✓</span><div><b>沒有官網，主要靠夥伴引薦</b></div></div>
+    <div class="gi"><span class="ic">✓</span><div><b>夥伴想幫忙，但說不清楚您在做什麼</b></div></div>
+    <div class="gi"><span class="ic">✓</span><div><b>想讓口碑變成可以重複使用的行銷說法</b></div></div>
+    <p class="small" style="margin:10px 0 0">夥伴怎麼介紹您，客戶就怎麼認識您。說法一致、好記、講得出差異，引薦才傳得出去。</p>
+   </div>
+  </aside>
+  <main>
+   <form class="formCard" id="fb" novalidate>
+    <div class="body">
+    <div class="step"><i>1</i>您在哪個分會？</div>
+    <div class="fields">
+     <div class="fld"><label>分會名稱</label><input name="chapter" placeholder="例如：○○分會" maxlength="30"></div>
+     <div class="fld"><label>專業類別 <small>您在分會的代表行業</small></label><input name="industry" placeholder="例如：會計記帳" maxlength="30"></div>
+     <div class="fld full"><label>是誰介紹您來的 <small>選填</small></label><input name="via" placeholder="夥伴姓名" maxlength="30"></div>
+    </div>
+    <div class="step"><i>2</i>最希望被引薦給誰？ <small>可複選</small></div>
+    <div class="chips">
+     <label class="chip"><input type="checkbox" name="targets" value="中小企業老闆"><span>中小企業老闆</span></label>
+     <label class="chip"><input type="checkbox" name="targets" value="公協學會"><span>公協學會</span></label>
+     <label class="chip"><input type="checkbox" name="targets" value="店家與餐飲"><span>店家與餐飲</span></label>
+     <label class="chip"><input type="checkbox" name="targets" value="專業人士"><span>專業人士</span></label>
+     <label class="chip"><input type="checkbox" name="targets" value="一般家庭"><span>一般家庭</span></label>
+     <label class="chip"><input type="checkbox" name="targets" value="其他"><span>其他</span></label>
+    </div>
+    <div class="fld" style="margin-top:10px"><label>一句話說說理想的引薦 <small>選填</small></label><input name="want" maxlength="100" placeholder="例如：正在換會務系統的公會秘書長"></div>
+    <div class="step"><i>3</i>選一對一的時間</div>
+    <div class="svc" style="margin-bottom:10px">
+     <label class="opt"><input type="radio" name="how" value="線上" checked><span class="box"><b>線上</b><span>Google Meet 或 LINE 視訊</span></span></label>
+     <label class="opt"><input type="radio" name="how" value="實體"><span class="box"><b>實體</b><span>約在分會附近，地點再確認</span></span></label>
+    </div>
+    <div class="slots"></div>
+    <div class="step"><i>4</i>留下聯絡方式</div>
+    <div class="fields">
+     <div class="fld"><label>姓名</label><input name="name" autocomplete="name" placeholder="王小明" maxlength="30"></div>
+     <div class="fld"><label>手機</label><input name="phone" type="tel" inputmode="tel" placeholder="0912-345-678" maxlength="20"></div>
+     <div class="fld full"><label>公司或品牌</label><input name="company" placeholder="公司或品牌名稱" maxlength="60"></div>
+    </div>
+    <p style="font-size:14px;font-weight:700;margin:14px 0 6px">有官網嗎？</p>
+    <div class="chips">
+     <label class="chip"><input type="radio" name="site" value="沒有" checked><span>沒有</span></label>
+     <label class="chip"><input type="radio" name="site" value="有"><span>有</span></label>
+    </div>
+    <div class="fld" id="burlW" style="margin-top:10px" hidden><label>官網網址 <small>一對一時可順便看 AI 快篩結果</small></label><input name="url" type="url" placeholder="https://" maxlength="200"></div>
+    <label class="consent"><input type="checkbox" name="mkt" checked><span>我願意收到 BNI 夥伴相關的引薦活動與分享通知（隨時可在 LINE 取消）</span></label>
+    <p class="err"></p>
+    <button class="submit" type="submit">預約一對一<small class="goSub">請先選時間</small></button>
+    <p class="small" style="text-align:center;margin-top:8px">送出後會在 LINE 收到確認訊息，時間以確認訊息為準。</p>
+    </div>
+   </form>
+  </main>
+ </div>
+ </section>
+
+ <!-- 送出後 -->
+ <section class="formCard" id="done" hidden style="max-width:560px;margin:10px auto 0">
+  <div class="done" style="display:block">
+   <div class="tick">✓</div>
+   <h2 id="doneTitle">預約已送出</h2>
+   <p class="small" id="doneSub">我們會在服務時段內，用 LINE 和您確認。</p>
+   <div class="sum" id="sum"></div>
+   <p style="text-align:left;font-weight:900;margin:0" id="prepTitle">會談前可以先準備</p>
+   <ul class="prep" id="prep"></ul>
+   <div class="btnRow"><a class="btn main" id="closeBtn" href="#">回 LINE 聊天室</a></div>
+   <p class="small" id="closeHint" style="margin-top:10px"></p>
+  </div>
+ </section>
+
+ <footer class="bfoot"><div class="bf1"><div class="lock"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><span class="sep"></span><svg viewBox="0 0 40 40" aria-hidden="true" id="mini"></svg><b id="ftTitle">差異化AI快篩測驗</b></div><p>讓個人或品牌，被看見</p></div><ul><li><span>客服信箱</span><a href="mailto:service@firebirdusp.com">service@firebirdusp.com</a></li><li><span>公司電話</span><a href="tel:+886223450080">+886-2-2345-0080</a></li><li><span>服務時段</span><em>週一至週五 09:00~17:30<br>(例假日公休)</em></li><li><span>LINE 官方帳號</span><a href="https://line.me/R/ti/p/%40firebirdusp">@firebirdusp</a></li></ul><p class="cp">© 2026 FireBirdUSP｜速傑企業股份有限公司</p></footer>
+</div>
+<div class="sticky" id="sticky" hidden><div><b id="stTitle">預約諮詢</b><span id="stSub">請先選時段</span></div><a href="#" id="stGo">送出預約</a></div>
+<script>
+(function(){
+  const Q = new URLSearchParams(location.search);
+  const DEMO = Q.has("demo"), DEMO_K = Q.get("demo") || "";
+  const $ = id => document.getElementById(id);
+  let accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false;
+  const sel = { fa: null, fb: null };   // 每張表單選到的時段 'yyyy-MM-dd HH:mm'
+
+  function readParams(){   // LIFF 第一次開啟時參數可能放在 liff.state
+    let q = new URLSearchParams(location.search);
+    const st = q.get("liff.state");
+    if (st){ try{ q = new URLSearchParams((st.split("?")[1] || "")); }catch(e){} }
+    type = (q.get("type") || new URLSearchParams(location.search).get("type") || "ai") === "bni" ? "bni" : "ai";
+    src = (q.get("src") || "").slice(0, 40);
+    aud = q.get("aud") || "";                    // v35：入口（BNI QR）回報來源
+    bniFlag = q.get("bni") === "1";              // v35：從 BNI 卡「預約下午場諮詢」進來，自動勾我是 BNI 夥伴
+  }
+
+  /* 20 點分數圓環（和報告同款）；total=null 畫問號 */
+  function ring(total, color){
+    const on = total === null ? 0 : Math.round(Math.max(0, Math.min(100, total)) / 5);
+    let s = '<svg viewBox="0 0 200 200" aria-label="' + (total === null ? "尚未檢測" : "快篩分數 " + total + " 分") + '">';
+    for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10; s += '<circle cx="' + (100 + 84 * Math.sin(a)).toFixed(1) + '" cy="' + (100 - 84 * Math.cos(a)).toFixed(1) + '" r="9" fill="' + (i < on ? color : "#F0D6E2") + '"/>'; }
+    s += '<circle cx="100" cy="100" r="64" fill="#FFF4F7"/>';
+    s += total === null ? '<text x="100" y="118" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="60" fill="#EC3665">?</text>'
+      : '<text x="100" y="108" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="54" fill="#3A0F24">' + total + '</text><text x="100" y="132" text-anchor="middle" font-size="13" fill="#7A6470">/ 100</text>';
+    return s + "</svg>";
+  }
+  (function mini(){ let s = ""; for (let i = 0; i < 12; i++){ const a = i * Math.PI / 6; s += '<circle cx="' + (20 + 15 * Math.sin(a)).toFixed(1) + '" cy="' + (20 - 15 * Math.cos(a)).toFixed(1) + '" r="3.2" fill="#fff" opacity="' + (i < 9 ? 1 : .4) + '"/>'; } $("mini").innerHTML = s; })();
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const L = { ok: ["綠", "l-ok"], part: ["黃", "l-part"], no: ["紅", "l-no"], na: ["資料不足", "l-na"] };
+
+  function render(){
+    const f = type === "bni" ? $("fb") : $("fa");
+    $("secAi").hidden = type === "bni"; $("secBni").hidden = type !== "bni";
+    $("ftTitle").textContent = type === "bni" ? "差異化引薦測驗" : "差異化AI快篩測驗";
+    document.title = (type === "bni" ? "BNI 夥伴預約一對一" : "預約諮詢") + "｜FireBirdUSP";
+    const p = data.prefill || {};
+    ["name", "company", "url", "chapter"].forEach(k => { if (p[k] && f[k] && !f[k].value) f[k].value = p[k]; });
+    if (type === "ai"){
+      const r = data.report;
+      document.body.classList.toggle("untested", !r);
+      if (r){
+        $("hScore").textContent = r.score;
+        $("who").textContent = [r.brand !== r.domain ? r.brand : "", r.domain, r.date ? "檢測日期 " + r.date : ""].filter(Boolean).join(" | ");
+        $("ring").innerHTML = ring(r.score, r.color);
+        $("faces").innerHTML = r.faces.map(x => '<div><span>' + esc(x.name) + ' <small class="num">' + x.got + '/' + x.n + '</small></span><b class="' + L[x.light][1] + '">● ' + L[x.light][0] + '</b></div>').join("");
+        $("stage").textContent = "階段：" + (r.rec === "差異化介面設計" ? "尚未建立網站" : r.rec === "差異化診斷" ? "基本盤過關，接著做差異化" : "基本盤要先補");
+        $("gap").textContent = r.gap; $("gapBox").hidden = !r.gap;
+        $("get1").textContent = r.nGaps > 0 ? "剩下 " + r.nGaps + " 個缺口的先後順序" : "接下來最值得做的事";
+        $("get2").textContent = r.red.length ? "「" + r.red.join("」「") + "」" + (r.red.length > 1 ? r.red.length + " 個" : "") + "紅燈的改法" : "黃燈變綠燈的改法";
+        f.querySelectorAll('[name="svc"]').forEach(x => { if (x.value === r.rec){ x.checked = true; x.closest(".opt").querySelector(".rec").hidden = false; } });
+        if (r.red.includes("找得到")) f.querySelector('[value="AI 找不到我"]').checked = true;
+        if (r.red.includes("看得懂")) f.querySelector('[value="產品頁看不懂"]').checked = true;
+        if (r.red.includes("信得過")) f.querySelector('[value="和同業差在哪"]').checked = true;
+        if (!f.company.value) f.company.value = r.brand || "";
+      } else {
+        $("ringQ").innerHTML = ring(null);
+        $("quizBtn").href = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent("開始免費測驗");
+      }
+    }
+    drawSlots(f);
+    if (data.has){ showErr(f, "您已經預約了 " + data.has + "，如要改時間，請直接在聊天室留言，同仁會協助您。"); f.querySelector(".submit").disabled = true; }
+    $("sticky").hidden = false; updSticky();
+  }
+
+  function drawSlots(f){
+    const box = f.querySelector(".slots"), days = (data.slots || []).filter(d => d.times.some(t => t.ok));
+    if (!days.length){ box.innerHTML = '<p class="small">近期時段都約滿了，請直接在聊天室留言，同仁會和您另約時間。</p>'; return; }
+    let cur = days[0];
+    // 只在真的剩不多時才提醒（本週可約 ≤ 6）
+    const now = new Date(), endWeek = new Date(now); endWeek.setDate(now.getDate() + (7 - (now.getDay() || 7)));
+    const weekLeft = days.filter(d => new Date(d.d + "T00:00:00") <= endWeek).reduce((a, d) => a + d.times.filter(t => t.ok).length, 0);
+    box.innerHTML = '<div class="days"></div><div class="times"></div>' + (weekLeft > 0 && weekLeft <= 6 ? '<p class="slotNote">本週只剩 ' + weekLeft + ' 個時段</p>' : "");
+    const dEl = box.querySelector(".days"), tEl = box.querySelector(".times");
+    (data.slots || []).forEach(d => {
+      const left = d.times.filter(t => t.ok).length, l = document.createElement("label");
+      l.className = "opt day";
+      l.innerHTML = '<input type="radio" name="day"' + (d === cur ? " checked" : "") + (left ? "" : " disabled") + '><span class="box"><span>週' + d.w + '</span><b>' + d.md.slice(3) + '</b><em class="' + (left <= 1 ? "few" : "") + '">' + (left ? "剩 " + left + " 個" : "已滿") + '</em></span>';
+      if (!left) l.style.opacity = .45;
+      l.querySelector("input").addEventListener("change", () => { cur = d; sel[f.id] = null; times(); });
+      dEl.appendChild(l);
+    });
+    function times(){
+      tEl.innerHTML = "";
+      cur.times.forEach(t => {
+        const l = document.createElement("label"); l.className = "opt" + (t.ok ? "" : " full");
+        if (t.ok && !sel[f.id]) sel[f.id] = cur.d + " " + t.t;
+        l.innerHTML = '<input type="radio" name="time"' + (sel[f.id] === cur.d + " " + t.t ? " checked" : "") + (t.ok ? "" : " disabled") + '><span class="box">' + t.t + '</span>';
+        l.querySelector("input").addEventListener("change", () => { sel[f.id] = cur.d + " " + t.t; updSticky(); });
+        tEl.appendChild(l);
+      });
+      updSticky();
+    }
+    times();
+  }
+  function label(key){
+    if (!key) return "";
+    const d = new Date(key.replace(" ", "T") + ":00");
+    return key.slice(5, 10).replace("-", "/") + "（" + "日一二三四五六"[d.getDay()] + "）" + key.slice(11);
+  }
+  function updSticky(){
+    const f = type === "bni" ? $("fb") : $("fa"), key = sel[f.id];
+    const how = type === "bni" ? (f.querySelector('[name="how"]:checked') || {}).value + "一對一" : "線上會談";
+    f.querySelector(".goSub").textContent = key ? label(key) + " " + how : "請先選時段";
+    const svc = type === "ai" ? (f.querySelector('[name="svc"]:checked') || {}).value : "";
+    $("stTitle").textContent = type === "bni" ? "BNI 一對一" : (svc && svc !== "還不確定" ? svc + "諮詢" : "預約諮詢");
+    $("stSub").textContent = key ? label(key) : "請先選時段";
+    $("stGo").textContent = type === "bni" ? "預約一對一" : "送出預約";
+  }
+  function showErr(f, msg){ const e = f.querySelector(".err"); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
+
+  async function submit(f){
+    showErr(f, "");
+    const v = n => (f[n] && f[n].value || "").trim();
+    const checks = n => Array.from(f.querySelectorAll('[name="' + n + '"]:checked')).map(x => x.value);
+    if (!v("name")){ showErr(f, "請填姓名。"); f.name.focus(); return; }
+    if (v("phone").replace(/\D/g, "").length < 8){ showErr(f, "請填正確的手機號碼。"); f.phone.focus(); return; }
+    if (!sel[f.id]){ showErr(f, "請選一個時段。"); return; }
+    const body = { action: "book", at: accessToken, type: type, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked) };
+    if (type === "ai") Object.assign(body, { svc: (f.querySelector('[name="svc"]:checked') || {}).value, pains: checks("pains"), note: v("note") });
+    else Object.assign(body, { chapter: v("chapter"), industry: v("industry"), via: v("via"), targets: checks("targets"), want: v("want"),
+      site: (f.querySelector('[name="site"]:checked') || {}).value, how: (f.querySelector('[name="how"]:checked') || {}).value });
+    const btn = f.querySelector(".submit"); btn.disabled = true; btn.firstChild.textContent = "送出中…";
+    let res;
+    if (DEMO) res = { ok: true, slot: label(sel[f.id]) };
+    else {
+      try{
+        const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+        res = await r.json();
+      }catch(e){ res = { ok: false, message: "網路不穩，請再按一次送出。" }; }
+    }
+    btn.disabled = false; btn.firstChild.textContent = type === "bni" ? "預約一對一" : "送出預約";
+    if (!res.ok){
+      showErr(f, res.message || "系統暫時忙碌，請稍後再試。");
+      if (res.code === "taken") reload();
+      return;
+    }
+    done(f, body, res);
+  }
+  async function reload(){ try{ const d = await init(); if (d && d.ok){ data = d; drawSlots(type === "bni" ? $("fb") : $("fa")); } }catch(e){} }
+
+  async function done(f, body, res){
+    $("secAi").hidden = $("secBni").hidden = true; $("sticky").hidden = true; $("done").hidden = false;
+    const rows = type === "bni"
+      ? [["分會", body.chapter || "—"], ["方式", body.how], ["時間", res.slot], ["聯絡", body.name + "｜" + body.phone]]
+      : [["公司", body.company || "—"], ["想談", body.svc], ["時段", res.slot + " 線上會談"], ["聯絡", body.name + "｜" + body.phone]];
+    $("doneTitle").textContent = type === "bni" ? "一對一已預約" : "預約已送出";
+    $("doneSub").textContent = "我們會在服務時段內，用 LINE 和您確認" + (type === "bni" ? "時間與方式。" : "。");
+    $("sum").innerHTML = rows.map(r => "<div><span>" + r[0] + "</span><b>" + esc(r[1]) + "</b></div>").join("");
+    $("prepTitle").textContent = type === "bni" ? "見面前可以先想想" : "會談前可以先準備";
+    $("prep").innerHTML = (type === "bni"
+      ? ["您最常被夥伴怎麼介紹？", "最近一位客戶為什麼選您？", "您最想認識的 1 種人"]
+      : ["最想主打的產品或服務，和它的主要客戶是誰", "最近一次客戶說「選你們的原因」", "官網後台或負責窗口（有的話）"]).map(x => "<li>" + esc(x) + "</li>").join("");
+    window.scrollTo(0, 0);
+    if (DEMO) return;
+    try{
+      const c = liff.getContext();
+      if (liff.isInClient() && c && ["utou", "group", "room"].includes(c.type) && res.sendText) await liff.sendMessages([{ type: "text", text: res.sendText }]);
+    }catch(e){ console.warn("sendMessages", e); }
+    if (liff.isInClient()){ $("closeHint").textContent = "確認訊息已傳到聊天室，視窗即將關閉…"; setTimeout(() => liff.closeWindow(), 4000); }
+  }
+  $("closeBtn").addEventListener("click", e => { e.preventDefault(); if (!DEMO && liff.isInClient()) liff.closeWindow(); else location.href = "https://line.me/R/ti/p/" + encodeURIComponent(CONFIG.OA_ID); });
+  ["fa", "fb"].forEach(id => {
+    const f = $(id);
+    f.addEventListener("submit", e => { e.preventDefault(); submit(f); });
+    f.addEventListener("change", () => { if (id === "fb") $("burlW").hidden = (f.querySelector('[name="site"]:checked') || {}).value !== "有"; updSticky(); });
+  });
+  $("stGo").addEventListener("click", e => {
+    e.preventDefault(); const f = type === "bni" ? $("fb") : $("fa");
+    if (f.name.value.trim() && f.phone.value.trim()) submit(f); else { f.name.scrollIntoView({ behavior: "smooth", block: "center" }); f.name.focus(); }
+  });
+
+  async function init(){
+    const r = await fetch(CONFIG.ENDPOINT + "?action=bookInit&type=" + type + "&at=" + encodeURIComponent(accessToken));
+    return r.json();
+  }
+  function demoData(){
+    const days = [], base = new Date(); let i = 1;
+    const times = type === "bni" ? ["10:30", "14:00", "16:00"] : ["10:00", "11:00", "14:00", "15:30", "16:30"];
+    while (days.length < 8){
+      const d = new Date(base); d.setDate(base.getDate() + i++); if (d.getDay() === 0 || d.getDay() === 6) continue;
+      const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      days.push({ d: ds, w: "日一二三四五六"[d.getDay()], md: ds.slice(5).replace("-", "/"), times: times.map((t, k) => ({ t: t, ok: (k + days.length) % 3 !== 0 })) });
+    }
+    const report = DEMO_K === "none" || type === "bni" ? null : { score: 44, color: "#D81F3A", brand: "速傑企業股份有限公司 DATAKEY", domain: "datakey.com.tw", date: "2026-12-08",
+      faces: [{ name: "找得到", got: 3, n: 7, light: "no" }, { name: "看得懂", got: 1.5, n: 5, light: "no" }, { name: "信得過", got: 3, n: 5, light: "part" }],
+      gap: "真正的強項（報表照內政部格式、服務約 50 個公協學會）藏在深層頁，產品介紹頁只看到「資料載入中」，客戶和 AI 都讀不到。",
+      nGaps: 10, rec: "基本盤診斷", band: "0–49", red: ["找得到", "看得懂"], weak: "被看見" };
+    return { ok: true, type: type, name: "預覽", slots: days, report: report, prefill: {} };
+  }
+
+  async function start(){
+    if (DEMO){
+      type = DEMO_K === "bni" ? "bni" : "ai";
+      $("pv").hidden = false;
+      document.querySelectorAll("#pv a").forEach(a => a.classList.toggle("on", a.dataset.k === (DEMO_K === "bni" ? "b" : DEMO_K === "none" ? "n" : "t")));
+      $("hello").textContent = "預覽模式（未連接 LINE，送出不會寫入）";
+      data = demoData(); render(); return;
+    }
+    try{
+      await liff.init({ liffId: CONFIG.LIFF_ID });
+      readParams();
+      if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+      accessToken = liff.getAccessToken() || "";
+      if (aud === "bni" || aud === "brand") fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "hello", at: accessToken, aud: aud, src: src }) }).catch(function(){});   // v35
+      document.querySelectorAll('input[name="bni"]').forEach(function(x){ x.checked = bniFlag; });
+      data = await init();
+      if (!data.ok){ $("hello").textContent = data.message || "系統暫時忙碌，請稍後再試。"; return; }
+      $("hello").textContent = (data.name ? data.name + "，您好！" : "") + "選好時間，1 分鐘完成預約";
+      render();
+    }catch(e){
+      console.error(e);
+      $("hello").textContent = "LINE 連線失敗，請關閉後從 LINE 聊天室重新開啟。";
+    }
+  }
+  start();
+})();
+</script>
+</body></html>
