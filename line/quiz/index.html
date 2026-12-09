@@ -1,13 +1,16 @@
 <!doctype html>
-<!-- 表單版本 v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
+<!-- 表單版本 v44（2026-12-09：快篩方式選擇頁＋品牌差異化自評 self-v2＋官網 AI 快篩兩個同意勾選；自帶字型）。v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>差異化AI快篩測驗｜FireBirdUSP</title>
+<title>品牌差異化快篩｜FireBirdUSP</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1，授權檔 line/fonts/OFL.txt），不連 Google Fonts */
+  @font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-400-sub.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-700-sub.woff2") format("woff2");font-weight:700;font-display:swap}
+</style>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
   /* ====== 設定區：部署前請改 LIFF_ID 與 ENDPOINT ====== */
@@ -18,6 +21,8 @@
     // bni／chamber 會順便預填商會身分（客人可改）；之前在聊天室點過商會四格的人，以點選的為準。
     SRC_CHAMBER: { bni: "目前是BNI會員", chamber: "其他商會或社團" },
     BOOKING_TEXT: "預約諮詢",                  // 次數用完時的按鈕，送出這個字（OA Plus 貼標籤＋轉真人）
+    LINE_URL: "https://lin.ee/p3WMg1M",       // v44：不在 LINE 裡打開時，「開啟 LINE 官方帳號」用這個連結
+    PRIVACY_URL: "",                          // v44：隱私權政策網址（有填才在頁尾顯示連結）
     OA_ID: "@228ixasd"                  // 例如 @firebirdusp；不是從自家聊天室打開時，用它帶客戶到官方帳號
   };
 
@@ -30,7 +35,7 @@
     --line:#f0d6e2; --bg:#fff7fa; --err:#d81f3a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{background:var(--bg);color:var(--ink);font-family:"FB Noto TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
   .hero{background:var(--hero);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
   .hero::before{content:"";position:absolute;left:-120px;top:-160px;width:420px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,240,.55),rgba(255,225,240,0))}
   /* v24：「加好友禮」改成和圖文選單一樣的「免費｜檢測」票券圖 */
@@ -122,18 +127,172 @@
   .so input:checked + span{background:#A51052;border-color:#A51052;color:#fff;font-weight:700}
   #selfMsg{display:none;color:#D93A3A;font-size:14px}#selfBox.bad #selfMsg{display:block}
   #website:disabled{background:#F4EEF1;color:#B9A6AF}
+
+  /* ===== v44：快篩方式選擇、官網 AI 快篩、品牌差異化自評 ===== */
+  .noSiteChk,#selfBox{display:none!important}
+  .mTitle,.sTitle{font-size:24px;font-weight:700;line-height:1.4}
+  .mLead{font-size:15px;line-height:1.8;color:var(--muted);margin-top:6px}
+  .mGrid{display:grid;gap:14px;margin-top:18px}
+  @media (min-width:768px){ .mGrid{grid-template-columns:1fr 1fr} .card{width:calc(100% - 32px);max-width:860px;margin-left:auto;margin-right:auto} }
+  .mCard{border:2px solid #ead7ea;border-radius:20px;padding:18px 16px 16px;display:flex;flex-direction:column;background:#fff}
+  .mCard.ai{border-color:#EC3665;background:#FFF7FA}
+  .mTag{align-self:flex-start;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#FCE8EF;color:#A51052}
+  .mCard h3{font-size:20px;font-weight:700;margin-top:8px}
+  .mCard .mGuide{font-weight:700;color:#3A0F24;margin-top:4px;font-size:15px}
+  .mCard p{font-size:14px;line-height:1.75;color:var(--ink);margin-top:6px}
+  .mCard .mSmall{font-size:13px;color:var(--muted)}
+  .mCard button{margin-top:auto;padding-top:14px;padding-bottom:14px;font-size:17px;letter-spacing:1px}
+  .mCard .mSpacer{flex:1;min-height:12px}
+  .mCard.self button{background:#fff;color:#A51052;border:2px solid #A51052;box-shadow:none}
+  .backMode{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0 0 12px;padding:8px 14px;font-size:14px;font-weight:700;letter-spacing:0;color:#A51052;background:#FCE8EF;box-shadow:none;border-radius:99px}
+  .aiHead h2{font-size:22px;font-weight:700}
+  .aiHead p{font-size:14px;line-height:1.75;margin-top:6px}
+  .aiHead .aiQuota{background:#FFF7E0;border-radius:12px;padding:10px 12px;font-size:13px;color:#5A4652}
+  .toSelf{font-size:13px;margin-top:8px;color:var(--muted)}
+  .linkBtn{display:inline;width:auto;margin:0;padding:0;background:none;box-shadow:none;color:#A51052;font-size:inherit;font-weight:700;letter-spacing:0;text-decoration:underline;border-radius:0}
+  .consent2{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;font-weight:400;line-height:1.7;color:var(--ink)}
+  .consent2 input{width:20px;height:20px;flex:0 0 20px;margin-top:3px;appearance:auto;-webkit-appearance:auto;accent-color:var(--pink)}
+  .consent2.bad{color:var(--err)}
+  .noticeBox{margin-top:16px;border:1.5px solid #ead7ea;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.75;background:#FFFBFC}
+  .noticeBox b{display:block;font-size:14px;margin-bottom:4px}
+  .noticeBox p+p{margin-top:6px}
+  details.full{margin-top:8px}
+  details.full summary{cursor:pointer;color:#A51052;font-weight:700}
+  details.full ol{padding-left:20px;margin-top:6px}
+  details.full li{margin-top:4px}
+  details.full table{border-collapse:collapse;margin-top:6px;font-size:12px;width:100%}
+  details.full td,details.full th{border:1px solid #ead7ea;padding:4px 6px;text-align:left;vertical-align:top}
+  .cMsg{display:none;color:var(--err);font-size:13px;margin-top:8px}
+  .cMsg.show{display:block}
+  .aiNote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+  .askBox{margin-top:12px;text-align:left}
+  .askBox textarea{font-size:14px;min-height:108px}
+  .askBox .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .askBox .row button{margin-top:8px;font-size:15px;padding:12px 6px;letter-spacing:0}
+  .askBox .tip{font-size:13px;color:var(--muted);margin-top:6px}
+  .okNote{color:#1E9E5A;font-weight:700;font-size:14px;margin-top:8px}
+  /* 自評 */
+  #selfApp .sLead{font-size:16px;font-weight:700;margin-top:8px;line-height:1.7}
+  #selfApp .sText{font-size:14px;line-height:1.8;margin-top:6px}
+  #selfApp .sBadge{display:inline-block;font-size:12px;font-weight:700;background:#E8F6EE;color:#17683F;border-radius:99px;padding:3px 10px;margin:8px 6px 0 0}
+  .sStepHead{font-size:13px;font-weight:700;color:#A51052;letter-spacing:1px}
+  .sStepHead:focus{outline:none}
+  .sBar{display:flex;gap:6px;margin:8px 0 4px}.sBar i{flex:1;height:6px;border-radius:9px;background:#F0D6E2}.sBar i.on{background:linear-gradient(90deg,#EC3665,#A51052)}
+  fieldset.sq2{border:1.5px solid #F1D6E0;border-radius:16px;padding:12px 12px 10px;margin:14px 0 0;min-width:0}
+  fieldset.sq2.bad{border-color:var(--err);background:#FFF5F5}
+  fieldset.sq2 legend{float:left;width:100%;font-size:16px;font-weight:700;line-height:1.6;padding:0 4px}
+  fieldset.sq2 legend+*{clear:both}
+  .sTitle:focus{outline:none}
+  .sq2 .qLabel{display:block;font-size:12px;color:#A51052;font-weight:700}
+  .sq2 details.how{margin:2px 4px 8px;font-size:13px;color:var(--muted)}
+  .sq2 details.how summary{cursor:pointer;color:#8A2680;font-weight:700}
+  .op{border:1.5px solid var(--line);border-radius:14px;margin-top:8px;background:#fff}
+  .op:has(input:checked){border-color:var(--pink);background:#fff0f5}
+  .op label{display:flex;gap:10px;align-items:center;margin:0;padding:11px 12px;font-size:15px;font-weight:400;cursor:pointer}
+  .op input{width:20px;height:20px;flex:0 0 20px;appearance:auto;-webkit-appearance:auto;accent-color:var(--pink)}
+  .op details{padding:0 12px 8px 42px;font-size:13px;color:var(--muted)}
+  .op details summary{cursor:pointer;font-size:12px;color:#8A2680}
+  .qMsg{display:none;color:var(--err);font-size:13px;margin:6px 4px 0}
+  .sq2.bad .qMsg{display:block}
+  .sNav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+  .sNav button{margin-top:18px;letter-spacing:0;font-size:16px}
+  .sNav .ghost{margin-top:18px}
+  .rFaces{display:grid;gap:10px;margin-top:14px}
+  @media (min-width:768px){ .rFaces{grid-template-columns:repeat(3,1fr)} }
+  .rFace{border-radius:16px;padding:12px 14px;border:1.5px solid}
+  .rFace b{font-size:17px}
+  .rFace .st{display:block;font-weight:700;margin-top:2px}
+  .rFace small{display:block;font-size:12px;color:#5A4652;margin-top:4px;line-height:1.6}
+  .rFace.fix{border-color:#E9A23B;background:#FFF7E8}.rFace.fix .st{color:#8A5300}
+  .rFace.check{border-color:#9AA6C9;background:#F3F5FC}.rFace.check .st{color:#36457A}
+  .rFace.base{border-color:#7CC49B;background:#EEF8F2}.rFace.base .st{color:#17683F}
+  .rPri{margin-top:14px;border-radius:18px;padding:16px;background:linear-gradient(160deg,#8A2680,#4A1245);color:#fff}
+  .rPri small{font-size:12px;opacity:.85;letter-spacing:1px}
+  .rPri h3{font-size:19px;margin-top:4px}
+  .rPri p{font-size:14px;line-height:1.8;margin-top:6px}
+  .rPri .done2{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;font-size:13px}
+  .rSec{margin-top:16px}
+  .rSec h4{font-size:15px}
+  .rSec ul{padding-left:20px;font-size:14px;line-height:1.8;margin-top:4px}
+  .rSec details summary{cursor:pointer;font-weight:700;color:#8A2680;font-size:14px}
+  .rNote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}
   /* v20：只收網址；身分選擇與其他欄位不顯示 */
   #pick,#back,#more,.field:not([data-k="website"]){display:none!important}
 </style>
 </head>
 <body>
 <header class="hero">
-  <span class="ticket" role="img" aria-label="免費檢測"><span class="l">免費</span><span class="r">檢測</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M42 8 C45 34 50 39 76 42 C50 45 45 50 42 76 C39 50 34 45 8 42 C34 39 39 34 42 8 Z" fill="#FFE24A"/><path d="M80 62 C81.5 73 83 74.5 94 76 C83 77.5 81.5 79 80 90 C78.5 79 77 77.5 66 76 C77 74.5 78.5 73 80 62 Z" fill="#f0507a"/></svg></span>
-  <h1>差異化AI快篩測驗</h1>
-  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>貼上網址，報告在 LINE 聊天室領取。<br>每個好友帳號可免費測驗 3 次。</p>
+  <span class="ticket" role="img" aria-label="免費快篩"><span class="l">免費</span><span class="r">快篩</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M42 8 C45 34 50 39 76 42 C50 45 45 50 42 76 C39 50 34 45 8 42 C34 39 39 34 42 8 Z" fill="#FFE24A"/><path d="M80 62 C81.5 73 83 74.5 94 76 C83 77.5 81.5 79 80 90 C78.5 79 77 77.5 66 76 C77 74.5 78.5 73 80 62 Z" fill="#f0507a"/></svg></span>
+  <h1>品牌差異化快篩</h1>
+  <p>不是幫您挑毛病，是看客戶能不能找到您、看懂您的差別。<br>有沒有官網都能測。</p>
 </header>
 
 <main class="card">
+  <!-- v44：快篩方式選擇頁（?mode=ai／?mode=self 直接進入） -->
+  <section id="modeBox" hidden>
+    <p class="mLead">您的品牌，讓客戶看懂差別了嗎？<br>選擇適合您的方式，免費了解品牌現況與改善方向。</p>
+    <div class="mGrid">
+      <div class="mCard ai">
+        <span class="mTag">有官網</span>
+        <h3>官網 AI 快篩</h3>
+        <p class="mGuide">有官網，讓 AI 協助分析。</p>
+        <p>貼上品牌官網網址，取得官網 AI 快篩報告，初步了解官網如何呈現品牌差異與價值。報告完成後，自動傳送至您的 LINE 聊天室。</p>
+        <p class="mSmall">每個 LINE 帳號首次免費一次；再次分析請透過 LINE 申請。</p>
+        <div class="mSpacer"></div>
+        <button type="button" id="goAi">貼上官網，開始快篩</button>
+      </div>
+      <div class="mCard self">
+        <span class="mTag">沒有官網也可以</span>
+        <h3>品牌差異化自評</h3>
+        <p class="mGuide">沒有官網，也能先了解現況。</p>
+        <p>回答 9 題，從「找得到、看得懂、信得過」三個面向，取得品牌現況摘要與優先改善建議。</p>
+        <p class="mSmall">免費自評，不限次數。本模式依您的回答產生結果，不使用 AI 分析；有官網也可以選擇自評。</p>
+        <div class="mSpacer"></div>
+        <button type="button" id="goSelf">回答 9 題，開始自評</button>
+      </div>
+    </div>
+  </section>
+  <button type="button" class="backMode" id="backMode" hidden>← 重新選擇快篩方式</button>
+
+  <!-- v44：品牌差異化自評（self-v2） -->
+  <section id="selfApp" hidden>
+    <div id="sIntro">
+      <h2 class="sTitle">品牌差異化自評</h2>
+      <p class="sLead">客戶找得到您、看得懂差別、有理由信任您嗎？</p>
+      <p class="sText">回答 9 題，取得品牌現況摘要與優先改善建議。請依目前實際情況選答，沒有標準答案。不確定的地方，請選「尚未確認」。</p>
+      <span class="sBadge">免費自評，不限次數</span><span class="sBadge">不需要官網</span><span class="sBadge">不使用 AI 分析</span>
+      <label for="sBrand">品牌或公司名稱<span class="opt-label">（選填，顯示於結果）</span></label>
+      <input id="sBrand" maxlength="60" autocomplete="organization">
+
+      <div class="noticeBox">
+        <b>您的自評資料如何使用？</b>
+        <p>速傑企業股份有限公司（FireBirdUSP）將留存您的自評答案、結果、品牌名稱（如有填寫）及必要的 LINE 帳號識別資料，用於提供本次自評服務、保留結果紀錄及回應您主動提出的諮詢。</p>
+        <p>每筆紀錄自提交日起保存 30 天，期滿後刪除或去識別化。本自評依固定規則產生結果，不使用 AI 分析；免費使用不限次，本次同意不包含行銷訊息。</p>
+        <p>您可透過 LINE 官方帳號申請查詢、更正或刪除資料。詳見下方個人資料蒐集告知。</p>
+        <details class="full"><summary>個人資料蒐集告知（品牌差異化自評）</summary><ol>
+          <li>蒐集單位：速傑企業股份有限公司（FireBirdUSP，以下稱本公司）。</li>
+          <li>目的：提供自評、產生及留存結果、處理服務問題及回應您主動提出的諮詢。不包含其他行銷或電子報訂閱。</li>
+          <li>類別：九題答案、結果、填寫時間、品牌名稱（選填）、LINE 帳號識別資料、同意時間與告知版本。</li>
+          <li>期間：每筆答案、結果、帳號關聯與同意紀錄自提交日起保存 30 天，期滿刪除或去識別化；新作答不延長舊紀錄的期限。依法或具體爭議需保存者，僅保留必要範圍與期間。</li>
+          <li>地區、對象、方式：本公司及實際提供通訊、主機與儲存的受託服務商（LY Corporation／LINE、Google LLC／Google Workspace、GitHub, Inc.），在必要範圍以電子方式處理，地區包括臺灣及服務商實際配置的境外地區。本模式不使用 AI，不將答案送交 AI 模型。除必要服務、依法提供或其他合法依據外，不供其他第三人使用。</li>
+          <li>權利：您可依法查詢、閱覽、取得複製本、補充、更正、停止蒐集／處理／利用或刪除，請透過 LINE 官方帳號 https://lin.ee/p3WMg1M 提出；必要核身後依法處理。</li>
+          <li>自由提供：未提供必要答案或不同意必要處理，無法完成本次有留存的自評；品牌名稱選填，不填仍可取得結果。</li>
+          <li>LINE 副本：您透過 LINE 傳送的訊息依 LINE 平台功能及政策保存；自評紀錄到期清除，不代表聊天室訊息同步消失。</li>
+        </ol></details>
+      </div>
+      <label class="consent2" id="sConsentRow"><input type="checkbox" id="sConsent"><span>我已閱讀「個人資料蒐集告知」，並同意速傑企業股份有限公司（FireBirdUSP）於上述目的及範圍內蒐集、處理及利用我的資料。</span></label>
+      <p class="cMsg" id="sConsentMsg">請先勾選同意，才能留存並產生結果。</p>
+      <button type="button" id="sStart">開始免費自評</button>
+    </div>
+    <div id="sSteps" hidden>
+      <div class="sStepHead" id="sStepHead" tabindex="-1"></div>
+      <div class="sBar"><i></i><i></i><i></i></div>
+      <div id="sQs"></div>
+      <div class="sNav"><button type="button" class="ghost" id="sPrev">上一步</button><button type="button" id="sNext">下一步</button></div>
+      <p class="cMsg" id="sSendMsg" role="status"></p>
+    </div>
+    <div id="sResult" hidden></div>
+  </section>
   <div id="up" hidden>
     <h2>上傳資料</h2>
     <div id="upSlot"></div>
@@ -149,6 +308,7 @@
     <p id="histMsg" role="status"></p>
     <button type="button" id="histUp" hidden>上傳資料</button>
     <button type="button" id="newBtn"></button>
+    <div class="askBox" id="histAsk" hidden></div>
     <button type="button" class="ghost" id="histBook">預約諮詢</button>
     <button type="button" class="ghost" id="histClose">關閉</button>
   </div>
@@ -156,6 +316,11 @@
     <div class="hello" id="hello">正在連接 LINE…</div>
 
     <div class="notice" id="notice"></div>
+    <div class="aiHead" id="aiHead">
+      <h2>官網 AI 快篩</h2>
+      <p>貼上您的品牌官網，初步檢視品牌差異化的呈現方式。</p>
+      <p class="aiQuota">首次官網 AI 快篩免費。每個 LINE 帳號可免費體驗一次。網站調整後如需再次分析，請透過 LINE 申請，我們會先確認需求及是否適用免費重測。</p>
+    </div>
 
     <div id="pick">
       <label>您目前有參加商會或社團嗎？</label>
@@ -185,9 +350,10 @@
     </div>
 
     <div class="field" data-k="website">
-      <label for="website">您的網址<span class="req">*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
+      <label for="website">您的官網網址<span class="req">*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
       <input id="website" name="website" type="url" inputmode="url" placeholder="https://www.example.com" maxlength="300" autocomplete="url">
-      <div class="hint">官網、FB／IG 粉專或 Google 商家，擇一填寫（沒打 https:// 會自動補）。有官網請優先貼官網。</div>
+      <div class="hint">請提供您本人經營或經授權管理的品牌官網，勿提交未經授權的他人網站。請使用可公開瀏覽、無須登入的頁面（沒打 https:// 會自動補）。</div>
+      <div class="toSelf">只有 FB、IG 或 Google 商家頁面？<button type="button" class="linkBtn toSelfBtn">改用品牌差異化自評</button></div>
       <div class="msg" id="webMsg">請貼上正確的網站網址</div>
       <label class="noSiteChk"><input type="checkbox" id="noSite">我還沒有網站</label>
     <div id="selfBox" hidden>
@@ -305,28 +471,54 @@
     <p class="msg" id="upFieldMsg"></p>
     </div>
 
-    <label class="consent" id="consentRow">
-      <input type="checkbox" id="consent">
-      <span>我同意速傑企業股份有限公司（FireBirdUSP）蒐集我填寫的資料，用於產出測驗報告與後續服務聯繫。資料會透過 LINE、Google、Anthropic（AI 分析）的服務處理，這些服務的主機可能位於台灣以外。除上述處理與法令要求外，不提供給其他第三方。</span>
-    </label>
+    <div id="consentRow">
+    <div class="noticeBox" id="aiNotice">
+      <b>您的資料如何使用？</b>
+      <p>速傑企業股份有限公司（FireBirdUSP）將使用您提供的官網網址、分析所需的公開網站內容及 LINE 帳號識別資料，進行 AI 分析、製作及交付報告，並處理本次服務相關問題。</p>
+      <p>分析所需的網站內容將透過實際使用的 AI 服務商處理，可能涉及境外處理。本公司快篩申請、擷取內容及報告保存 30 天；首次免費資格紀錄另依完整告知所載期間保存，不因報告刪除而恢復資格。</p>
+      <p>本次同意不包含電子報或其他行銷訊息。詳見下方個人資料蒐集告知。</p>
+      <details class="full"><summary>個人資料蒐集告知（官網 AI 快篩）</summary><ol>
+        <li>蒐集單位：速傑企業股份有限公司（FireBirdUSP，以下稱本公司）。</li>
+        <li>目的：提供官網 AI 快篩、製作與交付報告、管理首次免費資格與經核准的重測、處理服務問題及回應您主動提出的諮詢。</li>
+        <li>類別與來源：您提供的官網網址、品牌及選填資訊、LINE 帳號識別資料、申請時間、免費資格與重測授權、報告、同意時間及告知版本。本公司亦從您提供的官網擷取分析所需公開內容，其中可能含個人資料。請勿提交登入頁面、機密或無權提供的他人資料。</li>
+        <li>AI 處理：分析所需內容將交由 AI 服務商處理；本公司人員可於報告製作、確認及問題處理必要範圍內檢視。分析供初步參考，不代表搜尋排名、AI 推薦或成交成效已經驗證。</li>
+        <li>期間：快篩申請、擷取內容及報告自提交日起保存 30 天，期滿刪除或去識別化。首次免費資格的必要帳號識別與使用狀態另保存 12 個月，僅用於資格管理，不保留完整網站內容或報告；期滿刪除。重測授權依核准有效期（14 天）管理。依法或具體爭議需保存者，僅保留必要範圍與期間。</li>
+        <li>地區、對象及方式：本公司及通訊、主機、儲存與 AI 服務商，於上述目的必要範圍以電子方式處理。分析內容會交由 Anthropic（美國公司）處理，處理地點可能在臺灣以外的地區。除服務必要處理、依法提供或另有合法依據外，不供其他第三人使用。
+          <table><tr><th>服務商</th><th>用途</th><th>可能處理地區</th></tr>
+          <tr><td>LY Corporation（LINE）</td><td>身分驗證、訊息與報告傳送</td><td>日本等 LY 公告的國家地區</td></tr>
+          <tr><td>Google LLC（Google Workspace）</td><td>系統執行、資料儲存、通知信</td><td>Google 資料中心，可能位於臺灣以外地區</td></tr>
+          <tr><td>Anthropic PBC（美國公司）</td><td>官網 AI 快篩的 AI 判讀（自評不使用）</td><td>可能在臺灣以外的地區</td></tr>
+          <tr><td>GitHub, Inc.</td><td>網頁存放</td><td>美國</td></tr></table></li>
+        <li>權利：您可依法申請查詢、閱覽、複製、補充、更正、停止蒐集／處理／利用及刪除，請透過 LINE 官方帳號 https://lin.ee/p3WMg1M 提出，本公司得先做必要核身再依法處理。刪除首次免費資格紀錄後，本公司將無法辨識您是否已使用過首次免費快篩；資料權利申請不會自動恢復免費額度。</li>
+        <li>自由提供：您可自由決定是否提供；缺少有效官網、必要帳號資料或本次必要同意，無法完成 AI 快篩，仍可改選品牌差異化自評。選填資訊不影響基本申請。</li>
+        <li>平台與副本：30 天適用於本公司可控制的快篩資料。已傳至 LINE 的訊息、您下載的副本，以及服務商依其條款保存的必要紀錄，不保證同步刪除。</li>
+      </ol></details>
+    </div>
+    <label class="consent2" id="siteAuthRow"><input type="checkbox" id="siteAuth"><span>我確認有權代表此品牌申請快篩，並同意系統擷取該官網公開內容，供本次 AI 分析使用。</span></label>
+    <label class="consent2" id="consentRow2"><input type="checkbox" id="consent"><span>我已閱讀「個人資料蒐集告知」，並同意速傑企業股份有限公司（FireBirdUSP）於上述目的及範圍內處理相關資料，包括將分析所需的網站內容送交 AI 服務處理。</span></label>
+    <p class="cMsg" id="consentMsg">請先確認網站授權與資料使用說明</p>
+    </div>
 
-    <button type="submit" id="btn">送出，開始測驗</button>
+    <button type="submit" id="btn">同意並開始 AI 快篩</button>
+    <p class="aiNote">本報告依本次可讀取的網站內容產生，供初步參考，不代表已驗證實際搜尋排名、AI 推薦結果或成交成效。</p>
     </div>
   </form>
 
   <div class="done" id="done">
     <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="doneTitle">收到您的資料了！</h2>
-    <p id="doneMsg">約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取。</p>
+    <p id="doneMsg">報告完成後會自動傳送至本 LINE 聊天室。</p>
     <div class="info" id="info"></div>
     <div class="promo" id="promo"><b><span id="promoHead">看到分數只是開始</span>，<br>下一步是找出客戶選您的理由</b><small>想先聊聊您的狀況，歡迎預約諮詢</small></div>
     <button type="button" id="upGo" hidden>上傳資料</button>
+    <div class="askBox" id="doneAsk" hidden></div>
+    <button type="button" id="doneSelf" hidden>改做品牌差異化自評</button>
     <button type="button" id="bookBtn" style="display:none">預約諮詢</button>
-    <button type="button" class="ghost" id="closeBtn" style="display:none">關閉</button>
+    <button type="button" class="ghost" id="closeBtn" style="display:none">返回 LINE 聊天室</button>
     <p id="closeHint"></p>
   </div>
 </main>
-<div class="foot">© FireBirdUSP 精準差異化行銷</div>
+<div class="foot">© FireBirdUSP 精準差異化行銷<span id="privacyLink"></span></div>
 
 <script>
 (function(){
@@ -468,7 +660,8 @@
       if (p.pictureUrl){ const img = new Image(); img.src = p.pictureUrl; img.alt = ""; hello.appendChild(img); }
       hello.appendChild(document.createTextNode(p.displayName + "，您好！只要 1 分鐘填寫"));
       prefill();
-      loadHistory();
+      window.__fbReady = true;
+      if (window.__fbMode === "ai") loadHistory();   // v44：選了官網 AI 快篩才看紀錄
     }catch(e){
       hello.textContent = "LINE 連線失敗，請關閉後從 LINE 聊天室的選單重新開啟。";
       console.error(e);
@@ -492,7 +685,7 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   function showHistory(j){
     $("f").style.display = "none"; $("hist").hidden = false;
-    $("histUsed").textContent = "免費測驗已使用 " + Math.min(j.used, j.max) + "／" + j.max + " 次";
+    $("histUsed").textContent = j.retest ? "已核准重測：" + j.retest.domain + "（核准後 14 天內、限這個網站、一次）" : j.used > 0 ? "您已使用首次免費快篩。" : "";
     const ns = $("histNoSite"); ns.textContent = "";
     if (j.noSite){
       const card = el("div", "rec"), top = el("div", "top", "沒有網站的資料"); top.appendChild(el("span", "", j.noSite.date + " 已送出")); card.appendChild(top);
@@ -514,7 +707,8 @@
     $("histUp").textContent = u.done ? "補傳資料" : "上傳資料";
     const can = j.left > 0 && !j.ended;
     $("newBtn").style.display = can ? "block" : "none";
-    $("newBtn").textContent = (j.records.length ? "測另一個網站" : "測我的網站") + "（剩 " + j.left + " 次）";
+    $("newBtn").textContent = j.retest ? "開始重測 " + j.retest.domain : (j.records.length ? "測另一個網站" : "測我的網站");
+    window.__fbAsk && window.__fbAsk($("histAsk"), "retest", !can);
   }
   /* 沒網站的資料上傳 */
   function wantsUpload(){
@@ -603,7 +797,7 @@
   function showInfo(i){
     if (!i) return;
     const box = $("info"); box.textContent = "";
-    [["送出時間", i.at], ["測驗網站", i.site], [i.noSite ? "後續處理" : "收到報告", i.eta], ["剩餘次數", i.left + " 次"]].forEach(a => { const d = el("div"); d.appendChild(el("span", "", a[0])); d.appendChild(el("div", "", a[1])); box.appendChild(d); });
+    [["送出時間", i.at], ["分析網址", i.site], [i.noSite ? "後續處理" : "收到報告", i.eta]].forEach(a => { const d = el("div"); d.appendChild(el("span", "", a[0])); d.appendChild(el("div", "", a[1])); box.appendChild(d); });
     box.style.display = "block"; $("doneMsg").style.display = "none";
   }
 
@@ -626,7 +820,7 @@
     }catch(_){}
     return "";
   }
-  const selfMode = () => $("noSite").checked || !!linkKind();
+  const selfMode = () => false;   // v44：v36 問答版停用，改走「品牌差異化自評」
   function syncSelf(){
     const on = selfMode(), k = linkKind();
     $("selfBox").hidden = !on;
@@ -641,8 +835,8 @@
     const set = (k, bad) => { const el = document.querySelector('.field[data-k="'+k+'"]'); el.classList.toggle("bad", bad); if (bad){ ok = false; first = first || el; } };
     const url = normUrl($("website").value);
     let host = ""; try{ host = url ? new URL(url).hostname : ""; }catch(_){}
-    const social = host && SOCIAL.test(host);
-    $("webMsg").textContent = social ? "這次要測的是官網，請不要貼粉專或社群連結" : "請貼上正確的網站網址（http:// 或 https:// 開頭）";
+    const social = !!linkKind();   // v44：社群或 Google 商家 → 建議改用自評
+    $("webMsg").textContent = social ? "這是社群或商家頁面，改用品牌差異化自評？" : "請貼完整網址，例如 https://www.example.com";
     if (selfMode()){
       set("website", false);
       const miss = selfAnswers().map((a, i) => !a ? i : -1).filter(i => i >= 0);
@@ -658,14 +852,16 @@
     const badEm = !!em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
     if (badEm && isBni()) $("more").open = true;
     set("email", badEm);
-    const c = $("consent").checked; $("consentRow").classList.toggle("bad", !c); if (!c){ ok = false; first = first || $("consentRow"); }
+    const c1 = $("siteAuth").checked, c2 = $("consent").checked;   // v44：兩個勾選都要（不預勾）
+    $("siteAuthRow").classList.toggle("bad", !c1); $("consentRow2").classList.toggle("bad", !c2); $("consentMsg").classList.toggle("show", !(c1 && c2));
+    if (!(c1 && c2)){ ok = false; first = first || $(c1 ? "consentRow2" : "siteAuthRow"); }
     if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
     return ok;
   }
 
   document.querySelectorAll("input,select").forEach(el => el.addEventListener("input", () => {
     const f = el.closest(".field"); if (f) f.classList.remove("bad");
-    if (el.id === "consent") $("consentRow").classList.remove("bad");
+    if (el.id === "consent" || el.id === "siteAuth"){ $(el.id === "consent" ? "consentRow2" : "siteAuthRow").classList.remove("bad"); if ($("consent").checked && $("siteAuth").checked) $("consentMsg").classList.remove("show"); }
   }));
 
   const fromOwnChat = () => /^line_/i.test(entry);
@@ -688,7 +884,7 @@
     $("doneTitle").textContent = title; $("doneMsg").textContent = msg;
   }
 
-  function stayOnDone(){ $("closeBtn").style.display = "block"; $("closeHint").textContent = "看完後按「關閉」，回到 LINE。"; }   // 完成畫面停留，不自動關閉
+  function stayOnDone(){ $("closeBtn").style.display = "block"; $("closeHint").textContent = "您可以先關閉此頁，無須停留等待。"; }   // 完成畫面停留，不自動關閉
   $("bookBtn").addEventListener("click", async () => {
     if (fromOwnChat() || DEMO){ await sendText(CONFIG.BOOKING_TEXT); $("closeHint").textContent = "已送出「預約諮詢」。"; return; }
     const url = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(CONFIG.BOOKING_TEXT);   // 帶到自家官方帳號，預填文字由客戶自己按送出
@@ -708,13 +904,13 @@
     const data = {
       action: "quiz", at: accessToken, website: normUrl($("website").value), brand: $("brand").value.trim(),
       industry: $("industry").value === "其他" ? "其他：" + $("industryOther").value.trim() : $("industry").value, chamber: $("chamber").value, problem: problem(), email: $("email").value.trim(),
-      entry: entry, consent: true, introLen: upText().length
+      entry: entry, consent: $("consent").checked, siteAuth: $("siteAuth").checked, noticeVer: "ai-notice-2026-12-09", introLen: upText().length
     };
     if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
     if (selfMode()) Object.assign(data, { self: true, answers: selfAnswers(), website: $("noSite").checked ? "" : data.website,
       links: [$("selfFb").value.trim(), $("selfMap").value.trim()].map(normUrl).filter(Boolean), brand: $("selfBrand").value.trim() || data.brand });   // v36
     try{
-      let j = { ok: true, code: "accepted", message: "（預覽）收到了！AI 正在讀您的官網 🔍\n約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取報告。" };
+      let j = DEMO && /[?&]demo=(limit|busy)/.test(location.search) ? { ok: true, code: RegExp.$1, message: RegExp.$1 === "busy" ? "目前申請人數較多，暫停受理新的官網分析；您可以先做品牌差異化自評。" : "您已使用首次免費快篩。\n想了解網站調整後的變化，或有其他分析需求？歡迎透過 LINE 申請重測。" } : { ok: true, code: "accepted", message: "（預覽）已收到您的官網快篩申請！\n分析網址：" + (data.website || "https://www.example.com") + "\n報告完成後會自動傳送至本 LINE 聊天室。\n若網站無法讀取，我們會透過 LINE 與您聯繫。您可以先關閉此頁，無須停留等待。" };
       if (!DEMO){
         // text/plain 可避免跨網域預檢，Apps Script 用 JSON.parse(e.postData.contents) 讀取
         const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
@@ -724,12 +920,19 @@
         const k = j.code === "bad_url" ? "website" : "email";
         if (k === "website"){ $("webMsg").textContent = j.message; $("webMsg").style.whiteSpace = "pre-line"; }
         document.querySelector('.field[data-k="'+k+'"]').classList.add("bad");
-        btn.disabled = false; btn.textContent = "送出，開始測驗"; return;
+        btn.disabled = false; btn.textContent = "同意並開始 AI 快篩"; return;
       }
-      if (j.code === "need_self"){ $("noSite").checked = true; syncSelf(); $("selfBox").classList.add("bad"); $("selfBox").scrollIntoView({ behavior: "smooth", block: "start" }); btn.disabled = false; btn.textContent = "送出，開始測驗"; return; }   // v36
+      if (j.code === "need_self"){ $("noSite").checked = true; syncSelf(); $("selfBox").classList.add("bad"); $("selfBox").scrollIntoView({ behavior: "smooth", block: "start" }); btn.disabled = false; btn.textContent = "同意並開始 AI 快篩"; return; }   // v36
       if (!j.ok) throw new Error(j.message || "failed");
-      if (j.code === "limit" || j.code === "full" || j.code === "ended"){
-        showDone(j.code === "full" ? "此網站的檢測名額已滿" : j.code === "ended" ? "免費活動已結束" : "免費次數已用完", j.message);
+      if (j.code === "social" || j.code === "no_site"){   // v44：社群／商家頁面 → 建議改用自評
+        $("webMsg").textContent = j.message; field("website").classList.add("bad");
+        btn.disabled = false; btn.textContent = "同意並開始 AI 快篩"; field("website").scrollIntoView({ behavior: "smooth", block: "center" }); return;
+      }
+      if (j.code === "consent"){ $("consentMsg").classList.add("show"); $("consentMsg").scrollIntoView({ behavior: "smooth", block: "center" }); btn.disabled = false; btn.textContent = "同意並開始 AI 快篩"; return; }
+      if (["limit", "full", "ended", "busy", "running", "fail_max"].includes(j.code)){
+        showDone({ full: "此網站的檢測名額已滿", ended: "免費活動已結束", busy: "目前暫停受理", running: "快篩正在處理中", fail_max: "需要協助確認", limit: "想再分析一次？" }[j.code], j.message);
+        window.__fbAsk && window.__fbAsk($("doneAsk"), j.code === "limit" ? "retest" : "", j.code === "limit" || j.code === "fail_max");
+        $("doneSelf").hidden = !(j.code === "busy" || j.code === "fail_max");
         $("doneMsg").style.whiteSpace = "pre-line";
         $("bookBtn").style.display = "block"; $("closeBtn").style.display = "block";
         return;
@@ -744,10 +947,11 @@
       }
       await sendText([].concat(j.sendText || [], up && up.sendText || []));
       $("doneMsg").style.whiteSpace = "pre-line";
-      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : j.code === "self" ? "決策卡已完成" : "測驗已送出", j.message);
+      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : j.code === "self" ? "決策卡已完成" : "已收到您的官網快篩申請！", j.message);
       if (j.code !== "dup"){
-        const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "約 10 分鐘後，在聊天室按「索取報告」領取", left: 2 }) : j.info;
+        const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "完成後自動傳到 LINE 聊天室", left: 0 }) : j.info;
         showInfo(info);
+        if (j.code === "accepted"){ $("doneMsg").style.display = "block"; $("doneMsg").textContent = "若網站無法讀取，我們會透過 LINE 與您聯繫。"; }   // v44
         if (up && up.warn && up.warn.length) $("doneMsg").textContent += "\n\n提醒：" + up.warn.join("\n");
         $("promoHead").textContent = info && info.noSite ? "資料收到只是開始" : "看到分數只是開始";
         $("upGo").hidden = !(info && info.upload || upFail);
@@ -758,7 +962,6 @@
           $("info").appendChild(d);
           if (up){
             if (info.noSite) $("info").children[2].lastChild.textContent = "資料已收到，同仁會再與您聯繫";
-            if (up.left !== undefined) $("info").children[3].lastChild.textContent = up.left + " 次";
             $("upGo").textContent = "補傳資料";
           }
         }
@@ -768,12 +971,272 @@
       stayOnDone();
     }catch(e){
       console.error(e);
-      btn.disabled = false; btn.textContent = "送出，開始測驗";
+      btn.disabled = false; btn.textContent = "同意並開始 AI 快篩";
       alert(e.message && e.message !== "failed" ? e.message : "送出失敗，請稍後再試一次。若持續失敗，請直接在聊天室留言，專人會協助您。");
     }
   });
 
+  window.__fb = { at: () => accessToken, entry: () => entry, demo: DEMO, ownChat: fromOwnChat, loadHistory: loadHistory };   // v44：給選擇頁與自評用
   start();
+})();
+</script>
+<script>
+/* ===== v44：品牌差異化自評 self-v2（題庫、行動字典、結果規則）=====
+ * 同一份程式放在 Code.gs（後端留底時再算一次，以後端為準）與快篩表單頁（前端即時顯示）。
+ * 不呼叫 AI、不算總分。答案固定值 met／partial／missing／unknown；unknown 不當缺點。
+ */
+var SELF2_VERSION = 'self-v2';
+var SELF2_NOTICE_VER = 'self-notice-2026-12-09';
+var SELF2_VALUES = ['met', 'partial', 'missing', 'unknown'];
+var SELF2_VALUE_NAME = { met: '符合', partial: '部分符合', missing: '尚未具備', unknown: '尚未確認' };
+var SELF2_FACES = [
+  { key: 'found', name: '找得到', qs: ['Q1', 'Q2', 'Q3'] },
+  { key: 'understood', name: '看得懂', qs: ['Q4', 'Q5', 'Q6'] },
+  { key: 'trusted', name: '信得過', qs: ['Q7', 'Q8', 'Q9'] }
+];
+var SELF2_ORDER = ['Q3', 'Q4', 'Q6', 'Q9', 'Q5', 'Q7', 'Q8', 'Q1', 'Q2'];
+var SELF2_QS = {
+  Q1: { label: '品牌搜尋與辨識', q: '客戶搜尋品牌名稱時，能找到並認出您嗎？', hint: '可用 Google 搜尋您的品牌名稱，查看官網、粉專或商家頁面是否容易辨認。',
+    o: { met: ['找得到，也認得出是我們', '找得到官方資訊，也能清楚辨認是我們。'], partial: ['找得到，但容易混淆', '找得到，但名稱相近、資訊分散，容易混淆。'], missing: ['不容易找到官方資訊', '不容易找到可辨認的官方資訊。'], unknown: ['還沒實際搜尋過', '還沒有實際搜尋檢查。'] },
+    act: '統一名稱與官方主入口', done: '搜尋後能辨認官方資訊（注意搜尋結果因人而異）', check: '請先用 Google 搜尋品牌名稱，確認官方資訊是否容易辨認' },
+  Q2: { label: '目標客戶的接觸管道', q: '在目標客戶尋找服務的地方，有您的介紹或引薦入口嗎？', hint: '例如 Google 搜尋、社群、商會、合作夥伴或產業平台。不需要每個管道都有。',
+    o: { met: ['主要管道都有清楚入口', '已確認主要管道，並提供清楚的介紹或引薦資料。'], partial: ['有曝光，但介紹不足', '已有曝光，但介紹不足，或不確定是否接觸到目標客戶。'], missing: ['知道管道，還沒建入口', '知道客戶會使用哪些管道，但尚未建立入口。'], unknown: ['不清楚客戶從哪來', '還不清楚客戶通常從哪裡尋找服務。'] },
+    act: '問近期客戶來源，完善一個主要入口', done: '記錄實際來源並備妥介紹／引薦資料', check: '請先詢問幾位近期客戶是從哪裡知道您的，並記錄下來' },
+  Q3: { label: '資訊與聯絡可用性', q: '您主要公開頁面的資訊正確，聯絡方式也能正常使用嗎？', hint: '請檢查品牌名稱、服務資訊，以及 LINE、電話或表單等聯絡入口。',
+    o: { met: ['資訊正確，聯絡都可用', '主要資訊正確且一致，聯絡入口可正常使用。'], partial: ['部分過期或不一致', '部分資訊過期、不一致，或聯絡入口不清楚。'], missing: ['沒有可用的聯絡入口', '尚無可用的公開聯絡入口，或入口已失效。'], unknown: ['還沒逐一檢查', '還沒有逐一檢查資訊與聯絡方式。'] },
+    act: '檢查資訊及聯絡連結', done: '用手機逐一點擊，都能到達正確的聯絡位置', check: '請先用手機逐一點擊主要頁面的聯絡入口，確認資訊正確、都能使用' },
+  Q4: { label: '客群與問題', q: '第一次接觸的人，能看懂您幫誰、解決什麼問題嗎？', hint: '請從不熟悉品牌的客戶角度，閱讀您的品牌或服務介紹。',
+    o: { met: ['清楚寫出幫誰、解決什麼', '清楚說明服務對象，以及協助解決的問題。'], partial: ['看得出服務，對象不清楚', '看得出服務項目，但適合誰、解決什麼不夠清楚。'], missing: ['多是口號或公司介紹', '主要是口號或公司介紹，缺少具體服務說明。'], unknown: ['還沒請外人讀過', '還沒有檢查，也沒有請不熟悉品牌的人閱讀確認。'] },
+    act: '寫清楚「幫誰、解決什麼問題」', done: '不熟悉品牌的人能正確轉述', check: '請先請一位不熟悉品牌的人讀您的介紹，再請他說說您幫誰、解決什麼' },
+  Q5: { label: '有價值的差異', q: '客戶能看出您與其他選擇的差別，以及對他的好處嗎？', hint: '例如專注特定產業、減少準備時間或提供不同服務方式。「專業、用心、品質好」需要進一步說明。',
+    o: { met: ['差別具體，好處清楚', '有具體差別，也清楚說明對客戶的好處。'], partial: ['有特色，沒說為何重要', '有特色，但沒有說清楚為什麼對客戶重要。'], missing: ['多是一般優點', '主要使用一般優點，尚未說明具體差別。'], unknown: ['還沒整理選我們的理由', '還沒有整理或比較過客戶選擇我們的理由。'] },
+    act: '說明一項具體差別與客戶好處', done: '目標客戶可以轉述（不等於證實購買意願）', check: '請先整理近期客戶選擇您的理由，挑出最常被提到的一項' },
+  Q6: { label: '交付與下一步', q: '有興趣的客戶，能知道會得到什麼、如何開始合作嗎？', hint: '客製服務不一定要公開固定價格，但可以說明交付內容、需求確認與報價流程。',
+    o: { met: ['交付與合作步驟都清楚', '交付內容與開始合作的步驟都有清楚說明。'], partial: ['只說明一部分', '只說明其中一部分，其餘需要另外詢問。'], missing: ['只列服務名稱', '主要只列服務名稱，缺少成果與流程說明。'], unknown: ['還沒從新客角度看過', '還沒有從新客角度檢查。'] },
+    act: '補上成果與合作步驟', done: '新客找得到交付內容與開始方式', check: '請先用新客的角度看一次，找找看「會得到什麼、怎麼開始」寫在哪裡' },
+  Q7: { label: '承諾的證據', q: '您最重要的品牌承諾，有具體證據支持嗎？', hint: '例如主張「熟悉某產業」，可提供相關經驗、作品或案例。證據應與承諾直接相關。',
+    o: { met: ['有直接相關的證據', '有直接相關、可向客戶提供的證據。'], partial: ['有資料，關聯說明不足', '有資料，但與承諾的關聯或說明不足。'], missing: ['目前只有文字宣稱', '目前主要只有文字宣稱，尚未提供佐證。'], unknown: ['還沒對應承諾與證據', '還沒有整理承諾與證據的對應關係。'] },
+    act: '對應主要承諾與證據', done: '能說明證據如何支持承諾，避免誇大', check: '請先寫下最重要的一句承諾，再列出手邊能支持它的資料' },
+  Q8: { label: '相似需求的參考', q: '客戶能看到與自己需求相近的案例、示範或回饋嗎？', hint: '內容應讓客戶理解情境、做法與結果。匿名案例需妥善處理，示範作品應明確標示。',
+    o: { met: ['有案例，含背景與成果', '有相關內容，並說明背景、做法與成果或回饋。'], partial: ['有作品或好評，缺背景', '有作品或好評，但缺少背景，難以判斷是否適合。'], missing: ['還沒有可參考的內容', '尚無可提供給客戶參考的內容。'], unknown: ['還沒整理現有資料', '還沒有整理或檢查現有資料。'] },
+    act: '整理相近需求的案例或標示示範', done: '包含情境、做法及成果／回饋，並取得適當同意', check: '請先盤點手邊的作品、好評與案例，看哪些能說清楚情境與成果' },
+  Q9: { label: '合作風險與安心感', q: '合作前，客戶能確認您的業者身分與重要合作約定嗎？', hint: '例如業者名稱、有效聯絡方式，以及服務範圍、費用、交付時間與修改方式。',
+    o: { met: ['身分清楚，約定先確認', '業者資訊清楚，重要約定會在合作前確認。'], partial: ['部分清楚，仍有缺漏', '部分資訊清楚，但仍有重要事項未說明。'], missing: ['缺業者資訊或約定', '缺少清楚的業者資訊或合作約定。'], unknown: ['還沒整理檢查', '還沒有整理檢查。'] },
+    act: '整理業者資訊與合作確認清單', done: '合作前客戶能取得身分與重要約定', check: '請先列出合作前客戶需要知道的事（身分、範圍、費用、時間、修改方式），逐項確認' }
+};
+
+/** answers：{ Q1:'met', …, Q9:'unknown' }。回傳 { ok, missing, faces, priority, met, unknown, version } */
+function buildSelfV2_(answers) {
+  var a = answers || {};
+  var ids = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9'];
+  var missingQs = ids.filter(function (q) { return SELF2_VALUES.indexOf(a[q]) < 0; });
+  if (missingQs.length) return { ok: false, missing: missingQs, version: SELF2_VERSION };
+  var faces = SELF2_FACES.map(function (f) {
+    var c = { met: 0, partial: 0, missing: 0, unknown: 0 };
+    f.qs.forEach(function (q) { c[a[q]]++; });
+    var gap = c.partial + c.missing > 0;
+    var status = gap ? 'fix' : c.unknown > 0 ? 'check' : 'base';
+    var label = status === 'fix' ? '待補強' + (c.unknown > 0 ? '，另有待確認' : '') : status === 'check' ? '待確認' : '已有基礎';
+    return { key: f.key, name: f.name, counts: c, status: status, label: label };
+  });
+  var pick = function (fn) { for (var i = 0; i < SELF2_ORDER.length; i++) if (fn(a[SELF2_ORDER[i]])) return SELF2_ORDER[i]; return ''; };
+  var gapQ = pick(function (v) { return v === 'partial' || v === 'missing'; });
+  var unkQ = gapQ ? '' : pick(function (v) { return v === 'unknown'; });
+  var priority;
+  if (gapQ) {
+    var d = SELF2_QS[gapQ];
+    priority = { q: gapQ, kind: 'gap', value: a[gapQ], title: d.label,
+      text: '依您的回答，「' + d.label + '」' + (a[gapQ] === 'partial' ? '部分具備' : '尚未具備') + '。建議先做：' + d.act + '。', done: d.done };
+  } else if (unkQ) {
+    var u = SELF2_QS[unkQ];
+    priority = { q: unkQ, kind: 'check', value: 'unknown', title: u.label, text: u.check + '。', done: '確認後回來修改答案，看看下一步' };
+  } else {
+    priority = { q: '', kind: 'verify', value: 'met', title: '請目標客戶驗證',
+      text: '依您的回答，三個面向都已有基礎。建議邀請一位目標客戶讀您的品牌介紹，請他轉述您幫誰、有什麼不同。', done: '對方能正確轉述；這不代表已具市場競爭力或保證成效' };
+  }
+  return {
+    ok: true, version: SELF2_VERSION, faces: faces, priority: priority,
+    met: ids.filter(function (q) { return a[q] === 'met'; }),
+    unknown: ids.filter(function (q) { return a[q] === 'unknown'; }),
+    missing: []
+  };
+}
+/* ===== /v44 self-v2 ===== */
+
+</script>
+<script>
+/* ===== v44：快篩方式選擇頁＋品牌差異化自評（self-v2）＋「透過 LINE」詢問 ===== */
+(function(){
+  const $ = id => document.getElementById(id);
+  const fb = window.__fb || {};
+  const q = new URLSearchParams(location.search);
+  const st = q.get("liff.state") || "";
+  const pick = k => q.get(k) || (new URLSearchParams(st.split("?")[1] || "").get(k)) || "";
+  const IDS = ["Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","Q9"];
+  const VALS = ["met","partial","missing","unknown"];
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  const inLine = () => !fb.demo && window.liff && liff.isInClient && liff.isInClient();
+
+  /* ---------- 透過 LINE（客戶自己按送出；外部瀏覽器給複製文字） ---------- */
+  const MSG = {
+    retest: () => "您好，我已使用首次官網 AI 快篩，想申請再次分析。\n品牌／官網：\n本次希望重測的原因：",
+    aiAsk: () => "您好，我已完成官網 AI 快篩，想了解下一步如何改善。\n品牌名稱：\n目前最想解決的問題：",
+    selfAsk: brand => "您好，我已完成品牌差異化自評，想了解下一步如何改善。\n品牌名稱：" + (brand || "") + "\n我的社群或 Google 商家連結：\n目前最想解決的問題："
+  };
+  async function lineSend(text){
+    if (!inLine() || !(fb.ownChat && fb.ownChat())) return false;
+    try{
+      const ctx = liff.getContext();
+      if (!ctx || !["utou","group","room"].includes(ctx.type)) return false;
+      await liff.sendMessages([{ type: "text", text: text }]);
+      return true;
+    }catch(e){ console.warn("sendMessages", e); return false; }
+  }
+  function copyBox(box, text){
+    box.innerHTML = '<textarea readonly></textarea><div class="row"><button type="button" class="ghost cp">複製文字</button><button type="button" class="op2">開啟 LINE</button></div><p class="tip">請複製文字，到 LINE 官方帳號貼上送出。</p>';
+    box.querySelector("textarea").value = text;
+    box.querySelector(".cp").addEventListener("click", async () => {
+      const ta = box.querySelector("textarea"); ta.focus(); ta.select();
+      let ok = false; try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){ try{ ok = document.execCommand("copy"); }catch(_){} }
+      box.querySelector(".tip").textContent = ok ? "已複製。請到 LINE 官方帳號貼上送出。" : "請長按上方文字複製，再到 LINE 官方帳號貼上送出。";
+    });
+    box.querySelector(".op2").addEventListener("click", () => {
+      const url = (typeof CONFIG !== "undefined" && CONFIG.LINE_URL) || "https://lin.ee/p3WMg1M";
+      if (inLine()) liff.openWindow({ url: url, external: false }); else window.open(url, "_blank", "noopener");
+    });
+  }
+  /** 放一顆「透過 LINE …」按鈕。kind：retest／aiAsk／selfAsk；show=false 就收起來 */
+  function askButton(box, kind, show, brand, label){
+    if (!box) return;
+    box.hidden = !show; box.innerHTML = "";
+    if (!show) return;
+    const text = (MSG[kind] || MSG.retest)(brand);
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = label || (kind === "retest" ? "透過 LINE 申請重測" : "透過 LINE 詢問改善方向");
+    box.appendChild(b);
+    b.addEventListener("click", async () => {
+      if (await lineSend(text)){ box.innerHTML = '<p class="okNote">已傳到聊天室，我們會盡快回覆您。</p>'; if (kind === "selfAsk") ask2(); return; }
+      copyBox(box, text); if (kind === "selfAsk") ask2();
+    });
+  }
+  window.__fbAsk = (box, kind, show) => askButton(box, kind || "aiAsk", show);
+  async function post(body){
+    if (fb.demo) return { ok: true, demo: true };
+    const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ at: fb.at ? fb.at() : "" }, body)) });
+    return r.json().catch(() => ({ ok: false }));
+  }
+  function ask2(){ post({ action: "self2Ask" }).catch(() => {}); }
+
+  /* ---------- 選擇頁 ---------- */
+  let mode = pick("mode");
+  mode = mode === "ai" || mode === "self" ? mode : "";
+  function show(m){
+    mode = m; window.__fbMode = m;
+    $("modeBox").hidden = m !== "";
+    $("backMode").hidden = m === "";
+    $("selfApp").hidden = m !== "self";
+    $("f").style.display = m === "ai" ? "" : "none";
+    $("hist").hidden = true; $("done").style.display = "none"; $("up").hidden = true;
+    if (m === "ai" && window.__fbReady && fb.loadHistory) fb.loadHistory();
+    if (m === "self") selfIntro();
+    window.scrollTo(0, 0);
+  }
+  $("goAi").addEventListener("click", () => show("ai"));
+  $("goSelf").addEventListener("click", () => show("self"));
+  $("backMode").addEventListener("click", () => show(""));
+  document.querySelectorAll(".toSelfBtn").forEach(b => b.addEventListener("click", () => show("self")));
+  $("doneSelf").addEventListener("click", () => show("self"));
+  $("webMsg").addEventListener("click", () => { if (/自評/.test($("webMsg").textContent)) show("self"); });
+  $("webMsg").style.cursor = "pointer";
+  if (typeof CONFIG !== "undefined" && CONFIG.PRIVACY_URL) $("privacyLink").innerHTML = '｜<a href="' + esc(CONFIG.PRIVACY_URL) + '" target="_blank" rel="noopener" style="color:inherit">隱私權政策</a>';
+
+  /* ---------- 自評 ---------- */
+  const answers = {};
+  let step = 0;
+  function selfIntro(){ $("sIntro").hidden = false; $("sSteps").hidden = true; $("sResult").hidden = true; }
+  function opt(qid, v){
+    const o = SELF2_QS[qid].o[v];
+    return '<div class="op"><label><input type="radio" name="' + qid + '" value="' + v + '"' + (answers[qid] === v ? " checked" : "") + '><span>' + esc(o[0]) + '</span></label>' +
+      '<details><summary>看說明</summary>' + esc(o[1]) + '</details></div>';
+  }
+  function renderStep(){
+    const f = SELF2_FACES[step];
+    $("sStepHead").textContent = "第 " + (step + 1) + "／3 步｜" + f.name;
+    document.querySelectorAll(".sBar i").forEach((b, i) => b.classList.toggle("on", i <= step));
+    $("sQs").innerHTML = f.qs.map(qid => {
+      const d = SELF2_QS[qid];
+      return '<fieldset class="sq2" data-q="' + qid + '"><legend><span class="qLabel">' + qid.replace("Q", "第 ") + ' 題｜' + esc(d.label) + '</span>' + esc(d.q) + '</legend>' +
+        '<details class="how"><summary>怎麼檢查？</summary>' + esc(d.hint) + '</details>' +
+        VALS.map(v => opt(qid, v)).join("") + '<p class="qMsg">這題還沒選擇；不確定可選「尚未確認」。</p></fieldset>';
+    }).join("");
+    $("sQs").querySelectorAll("input").forEach(x => x.addEventListener("change", () => { answers[x.name] = x.value; x.closest(".sq2").classList.remove("bad"); }));
+    $("sPrev").textContent = step === 0 ? "回上一頁" : "上一步";
+    $("sNext").textContent = step === 2 ? "看結果" : "下一步";
+    $("sSendMsg").classList.remove("show");
+    $("sStepHead").focus();
+  }
+  function checkStep(qs){
+    const miss = qs.filter(qid => VALS.indexOf(answers[qid]) < 0);
+    $("sQs").querySelectorAll(".sq2").forEach(fs => fs.classList.toggle("bad", miss.includes(fs.dataset.q)));
+    if (miss.length){ const fs = $("sQs").querySelector('.sq2[data-q="' + miss[0] + '"]'); fs.scrollIntoView({ behavior: "smooth", block: "center" }); const i = fs.querySelector("input"); if (i) i.focus({ preventScroll: true }); }
+    return !miss.length;
+  }
+  $("sStart").addEventListener("click", () => {
+    if (!$("sConsent").checked){ $("sConsentRow").classList.add("bad"); $("sConsentMsg").classList.add("show"); $("sConsentRow").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    $("sIntro").hidden = true; $("sSteps").hidden = false; step = 0; renderStep(); window.scrollTo(0, 0);
+  });
+  $("sConsent").addEventListener("change", () => { $("sConsentRow").classList.remove("bad"); $("sConsentMsg").classList.remove("show"); });
+  $("sPrev").addEventListener("click", () => { if (step === 0){ selfIntro(); return; } step--; renderStep(); window.scrollTo(0, 0); });
+  $("sNext").addEventListener("click", async () => {
+    if (!checkStep(SELF2_FACES[step].qs)) return;
+    if (step < 2){ step++; renderStep(); window.scrollTo(0, 0); return; }
+    const local = buildSelfV2_(answers);
+    if (!local.ok){ step = SELF2_FACES.findIndex(f => f.qs.includes(local.missing[0])); renderStep(); checkStep(SELF2_FACES[step].qs); return; }
+    const btn = $("sNext"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>整理中…';
+    let res = local, saved = true;
+    try{
+      const j = await post({ action: "self2", answers: Object.assign({}, answers), consent: true, noticeVer: SELF2_NOTICE_VER, brand: $("sBrand").value.trim(), entry: fb.entry ? fb.entry() : "" });
+      if (j && j.ok && j.result) res = j.result;          // 以後端計算為準
+      else if (j && j.code === "slow"){ $("sSendMsg").textContent = j.message; $("sSendMsg").classList.add("show"); btn.disabled = false; btn.textContent = "看結果"; return; }
+      else if (!j || !j.ok) saved = !!(j && j.demo);
+    }catch(e){ console.warn(e); saved = false; }
+    btn.disabled = false; btn.textContent = "看結果";
+    renderResult(res, saved);
+  });
+  function renderResult(res, saved){
+    const brand = $("sBrand").value.trim();
+    const icon = { fix: "▲", check: "？", base: "✓" };
+    const faces = res.faces.map(f => '<div class="rFace ' + f.status + '"><b>' + esc(f.name) + '</b><span class="st">' + icon[f.status] + ' ' + esc(f.label) + '</span>' +
+      '<small>符合 ' + f.counts.met + '｜部分 ' + f.counts.partial + '｜尚未具備 ' + f.counts.missing + '｜尚未確認 ' + f.counts.unknown + '</small></div>').join("");
+    const p = res.priority;
+    const metList = res.met.map(qid => '<li>依您的回答，' + esc(SELF2_QS[qid].label) + '已有基礎</li>').join("");
+    const unkList = res.unknown.map(qid => '<li>' + esc(SELF2_QS[qid].check) + '</li>').join("");
+    const detail = IDS.map(qid => '<li>' + qid.replace("Q", "第 ") + ' 題 ' + esc(SELF2_QS[qid].label) + '：' + esc(SELF2_QS[qid].o[answers[qid]][0]) + '（' + SELF2_VALUE_NAME[answers[qid]] + '）</li>').join("");
+    $("sResult").innerHTML =
+      '<h2 class="sTitle">您的品牌差異化自評已完成</h2>' +
+      (brand ? '<p class="sText"><b>' + esc(brand) + '</b></p>' : '') +
+      '<p class="sText">以下依您本次回答整理，協助您找到可優先改善的方向。</p>' +
+      '<div class="rFaces">' + faces + '</div>' +
+      (res.met.length ? '' : '<p class="sText" style="margin-top:12px">目前尚未有自評符合的項目，可先從以下一項開始。</p>') +
+      '<div class="rPri"><small>' + (p.kind === "gap" ? "優先行動" : p.kind === "check" ? "先確認這一項" : "下一步") + '</small><h3>' + esc(p.title) + '</h3><p>' + esc(p.text) + '</p><p class="done2">完成標準：' + esc(p.done) + '</p></div>' +
+      (metList ? '<div class="rSec"><h4>已有基礎</h4><ul>' + metList + '</ul></div>' : '') +
+      (unkList ? '<div class="rSec"><h4>待確認</h4><ul>' + unkList + '</ul></div>' : '') +
+      '<div class="rSec"><details><summary>我的答案明細</summary><ul>' + detail + '</ul></details></div>' +
+      '<p class="rNote">本結果屬於自我評估，未經外部資料查核；與官網 AI 快篩報告的評估方式不同。' + (saved ? '紀錄保存 30 天。' : '這次結果沒有成功留存，畫面內容仍可參考。') + '</p>' +
+      '<div class="askBox" id="sAsk"></div>' +
+      '<button type="button" class="ghost" id="sEdit">修改我的答案</button>' +
+      '<button type="button" class="ghost" id="sToAi">我有官網，改做 AI 快篩</button>';
+    askButton($("sAsk"), "selfAsk", true, brand);
+    $("sEdit").addEventListener("click", () => { $("sResult").hidden = true; $("sSteps").hidden = false; step = 0; renderStep(); window.scrollTo(0, 0); });
+    $("sToAi").addEventListener("click", () => show("ai"));
+    $("sSteps").hidden = true; $("sResult").hidden = false; window.scrollTo(0, 0);
+    $("sResult").querySelector("h2").setAttribute("tabindex", "-1"); $("sResult").querySelector("h2").focus();
+  }
+  // 預覽：?demo&mode=self&r=1 直接看結果頁
+  if (fb.demo && pick("r") === "1"){ IDS.forEach((k, i) => answers[k] = ["met","partial","met","unknown","missing","met","partial","unknown","met"][i]); }
+  show(mode);
+  if (fb.demo && pick("r") === "1" && mode === "self"){ $("sBrand").value = "山嵐茶行"; renderResult(buildSelfV2_(answers), true); $("sIntro").hidden = true; }
+  if (fb.demo && pick("step") && mode === "self"){ $("sIntro").hidden = true; $("sSteps").hidden = false; step = Number(pick("step")) - 1; renderStep(); }
 })();
 </script>
 </body>
