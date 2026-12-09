@@ -7,7 +7,7 @@
 <script>
   /* ====== 設定區：部署前請改這三個 ====== */
   const CONFIG = {
-    LIFF_ID: "請填入測試帳號預約頁LIFF_ID",           // LINE Developers > LINE Login channel > LIFF 分頁，新增一個指向 booking.html 的 LIFF
+    LIFF_ID: "2012903098-vDQuwEDz",           // LINE Developers > LINE Login channel > LIFF 分頁，新增一個指向 booking.html 的 LIFF
     ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",         // 和快篩表單同一個 Apps Script 網址（…/exec）
     OA_ID: "@228ixasd"                  // 例如 @firebirdusp
   };
@@ -260,7 +260,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
   <aside class="side">
    <div class="inv">
     <h2>一對一怎麼進行</h2>
-    <div class="gi"><span class="ic">1</span><div><b>選一個時間</b><span>線上或約在分會附近都可以。</span></div></div>
+    <div class="gi"><span class="ic">1</span><div><b>選一個時間</b><span>線上會議，Google Meet 或 LINE 視訊。</span></div></div>
     <div class="gi"><span class="ic">2</span><div><b>互相介紹產品</b><span>我們也會分享 FireBirdUSP 適合引薦給誰。</span></div></div>
     <div class="gi"><span class="ic">3</span><div><b>取得您的差異化引薦測驗</b><span>沒有官網也能做，結果傳到您的 LINE。</span></div></div>
    </div>
@@ -293,8 +293,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     <div class="fld" style="margin-top:10px"><label>一句話說說理想的引薦 <small>選填</small></label><input name="want" maxlength="100" placeholder="例如：正在換會務系統的公會秘書長"></div>
     <div class="step"><i>3</i>選一對一的時間</div>
     <div class="svc" style="margin-bottom:10px">
-     <label class="opt"><input type="radio" name="how" value="線上" checked><span class="box"><b>線上</b><span>Google Meet 或 LINE 視訊</span></span></label>
-     <label class="opt"><input type="radio" name="how" value="實體"><span class="box"><b>實體</b><span>約在分會附近，地點再確認</span></span></label>
+     <label class="opt"><input type="radio" name="how" value="線上會議" checked><span class="box"><b>預約線上會議</b><span>Google Meet 或 LINE 視訊</span></span></label>
     </div>
     <div class="slots"></div>
     <div class="step"><i>4</i>留下聯絡方式</div>
@@ -439,7 +438,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
   }
   function updSticky(){
     const f = type === "bni" ? $("fb") : $("fa"), key = sel[f.id];
-    const how = type === "bni" ? (f.querySelector('[name="how"]:checked') || {}).value + "一對一" : "線上會談";
+    const how = type === "bni" ? "線上會議一對一" : "線上會談";
     f.querySelector(".goSub").textContent = key ? label(key) + " " + how : "請先選時段";
     const svc = type === "ai" ? (f.querySelector('[name="svc"]:checked') || {}).value : "";
     $("stTitle").textContent = type === "bni" ? "BNI 一對一" : (svc && svc !== "還不確定" ? svc + "諮詢" : "預約諮詢");
