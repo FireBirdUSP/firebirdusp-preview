@@ -2,7 +2,9 @@
 <!-- 預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>預約諮詢｜FireBirdUSP</title><meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@600;800&display=swap" rel="stylesheet">
+<style>/* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1），不連 Google Fonts */
+@font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-400-sub.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-700-sub.woff2") format("woff2");font-weight:700;font-display:swap}</style>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
   /* ====== 設定區：部署前請改這三個 ====== */
@@ -15,9 +17,9 @@
 <style>
 :root{--bg:#FFF4F7;--panel:#fff;--ink:#3A0F24;--mute:#7A6470;--rule:#F0D6E2;--brick:#EC3665;--deep:#A51052;--no:#D81F3A;--ok:#1E9E5A;--part:#B87A00;--soft:#FCE8EF;--grad:linear-gradient(120deg,#EC3665,#A51052)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 520px at 0 0,#FFE3EC,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:radial-gradient(1200px 520px at 0 0,#FFE3EC,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 "FB Noto TC","PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
 .in{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px) 120px}
-.num{font-family:"Schibsted Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.num{font-family:"FB Noto TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums}
 p{margin:0 0 10px}
 /* brand bar */
 .bbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;background:var(--grad);color:#fff;border-radius:14px;padding:12px 18px;margin:0 0 22px}
@@ -50,7 +52,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
 .get h2,.formCard h2{font-size:20px;font-weight:900;margin:0 0 12px}
 .gi{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px dashed var(--rule)}
 .gi:first-of-type{border-top:0}
-.gi .ic{width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-family:"Schibsted Grotesk",sans-serif;font-weight:800;font-size:18px}
+.gi .ic{width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-family:"FB Noto TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px}
 .gi b{display:block;font-size:16px}.gi span{font-size:14px;color:var(--mute)}
 .flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
 .flow b{background:var(--soft);color:var(--deep);border-radius:999px;padding:2px 10px;font-weight:700}
@@ -59,7 +61,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
 .formCard{background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:clamp(18px,3vw,30px)}
 .step{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-weight:900;font-size:17px}
 .step:first-of-type{margin-top:0}
-.step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:"Schibsted Grotesk",sans-serif;font-size:14px;flex:none}
+.step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:"FB Noto TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-size:14px;flex:none}
 .step small{font-weight:500;color:var(--mute);font-size:13px}
 .svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{position:relative;display:block;cursor:pointer}
@@ -78,11 +80,11 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
 .chip input:focus-visible+span{outline:3px solid var(--deep);outline-offset:2px}
 .days{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/5);gap:8px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x mandatory}.days .opt{scroll-snap-align:start}
 .day .box{text-align:center;padding:8px 4px}
-.day .box b{font-family:"Schibsted Grotesk",sans-serif;font-size:20px}
+.day .box b{font-family:"FB Noto TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-size:20px}
 .day .box em{display:block;font-style:normal;font-size:11px;color:var(--ok);font-weight:700}
 .day .box em.few{color:var(--no)}
 .times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
-.times .box{text-align:center;padding:9px 4px;font-family:"Schibsted Grotesk",sans-serif;font-weight:700}
+.times .box{text-align:center;padding:9px 4px;font-family:"FB Noto TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-weight:700}
 .times .full .box{background:#F7F1F4;color:#C8B6C0;text-decoration:line-through;cursor:not-allowed;border-style:dashed}
 .slotNote{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--no);font-weight:700;margin-top:10px}
 .slotNote:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--no);box-shadow:0 0 0 4px rgba(216,31,58,.15)}
@@ -188,7 +190,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     <div class="gapBox" id="gapBox"><b>您目前最大的缺口</b><p id="gap"></p></div>
    </div>
    <div class="inv nt">
-    <div class="invTop"><div id="ringQ"></div><div><h2>還沒做過快篩？<br>先免費測一次</h2><p class="small" style="margin:0">輸入官網網址，約 10 分鐘後可在 LINE 索取決策卡。</p></div></div>
+    <div class="invTop"><div id="ringQ"></div><div><h2>還沒做過快篩？<br>先免費測一次</h2><p class="small" style="margin:0">有官網做 AI 快篩，沒有官網做 9 題自評，都免費。</p></div></div>
     <ul><li>您的品牌分數和三面向燈號</li><li>目前最大的 1 個缺口</li><li>這週可以先做的 1 件事</li></ul>
     <a class="btn main" id="quizBtn" href="#">先做免費差異化AI快篩測驗</a>
     <p class="or">或直接往下選時段預約，諮詢時再一起看</p>
@@ -359,8 +361,8 @@ body.untested span.nt,body.untested em.nt{display:inline}
     let s = '<svg viewBox="0 0 200 200" aria-label="' + (total === null ? "尚未檢測" : "快篩分數 " + total + " 分") + '">';
     for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10; s += '<circle cx="' + (100 + 84 * Math.sin(a)).toFixed(1) + '" cy="' + (100 - 84 * Math.cos(a)).toFixed(1) + '" r="9" fill="' + (i < on ? color : "#F0D6E2") + '"/>'; }
     s += '<circle cx="100" cy="100" r="64" fill="#FFF4F7"/>';
-    s += total === null ? '<text x="100" y="118" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="60" fill="#EC3665">?</text>'
-      : '<text x="100" y="108" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="54" fill="#3A0F24">' + total + '</text><text x="100" y="132" text-anchor="middle" font-size="13" fill="#7A6470">/ 100</text>';
+    s += total === null ? '<text x="100" y="118" text-anchor="middle" font-family="FB Noto TC,Noto Sans TC,sans-serif" font-weight="800" font-size="60" fill="#EC3665">?</text>'
+      : '<text x="100" y="108" text-anchor="middle" font-family="FB Noto TC,Noto Sans TC,sans-serif" font-weight="800" font-size="54" fill="#3A0F24">' + total + '</text><text x="100" y="132" text-anchor="middle" font-size="13" fill="#7A6470">/ 100</text>';
     return s + "</svg>";
   }
   (function mini(){ let s = ""; for (let i = 0; i < 12; i++){ const a = i * Math.PI / 6; s += '<circle cx="' + (20 + 15 * Math.sin(a)).toFixed(1) + '" cy="' + (20 - 15 * Math.cos(a)).toFixed(1) + '" r="3.2" fill="#fff" opacity="' + (i < 9 ? 1 : .4) + '"/>'; } $("mini").innerHTML = s; })();
