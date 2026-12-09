@@ -1,0 +1,780 @@
+<!doctype html>
+<!-- 表單版本 v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>差異化AI快篩測驗｜FireBirdUSP</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+  /* ====== 設定區：部署前請改 LIFF_ID 與 ENDPOINT ====== */
+  const CONFIG = {
+    LIFF_ID: "2012903098-J5HCImRY",                 // LINE Developers > LINE Login channel > LIFF 分頁的 LIFF ID
+    ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",         // Apps Script 部署後的網址（…/exec）
+    // 入口來源：網址加 ?src=代碼，完整代碼存進試算表「進入點」欄（例如 ?src=web、?src=event_1120）。
+    // bni／chamber 會順便預填商會身分（客人可改）；之前在聊天室點過商會四格的人，以點選的為準。
+    SRC_CHAMBER: { bni: "目前是BNI會員", chamber: "其他商會或社團" },
+    BOOKING_TEXT: "預約諮詢",                  // 次數用完時的按鈕，送出這個字（OA Plus 貼標籤＋轉真人）
+    OA_ID: "@228ixasd"                  // 例如 @firebirdusp；不是從自家聊天室打開時，用它帶客戶到官方帳號
+  };
+
+</script>
+<style>
+  :root{
+    --grad: linear-gradient(135deg,#EC3665,#A51052);       /* 按鈕：與邀請頁相同的桃紅 */
+    --hero: linear-gradient(160deg,#8A2680,#4A1245);       /* 頁首與完成圖示：與邀請卡相同的紫 */
+    --pink:#d6336c; --purple:#9b3fa0; --ink:#2b1630; --muted:#7a6470;
+    --line:#f0d6e2; --bg:#fff7fa; --err:#d81f3a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .hero{background:var(--hero);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;left:-120px;top:-160px;width:420px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,240,.55),rgba(255,225,240,0))}
+  /* v24：「加好友禮」改成和圖文選單一樣的「免費｜檢測」票券圖 */
+  .ticket{display:inline-flex;align-items:stretch;position:relative;filter:drop-shadow(0 4px 10px rgba(40,0,30,.35))}
+  .ticket .l{display:flex;align-items:center;padding:4px 12px 5px 14px;background:linear-gradient(135deg,#9b3fa0,#dd3a6c);border-radius:9px 0 0 9px;font-weight:900;font-size:20px;color:#fff;letter-spacing:3px;line-height:1.2}
+  .ticket .r{display:flex;align-items:center;padding:4px 14px 5px 11px;background:#fff0f6;border:2px solid #e9a3c6;border-left:3px dashed #dd3a6c;border-radius:0 9px 9px 0;font-weight:900;font-size:20px;color:#c93a86;letter-spacing:3px;line-height:1.2}
+  .ticket svg{position:absolute;right:-34px;top:-8px;width:30px;height:30px}
+  .hero h1{font-size:30px;font-weight:900;letter-spacing:1px;margin-top:14px;position:relative}
+  .hero p{font-size:15px;line-height:1.7;margin-top:8px;opacity:.92;position:relative}
+  .card{background:#fff;margin:-40px 16px 24px;border-radius:24px;padding:22px 18px 26px;box-shadow:0 14px 40px rgba(150,40,90,.14);position:relative}
+  .hello{font-size:14px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px;min-height:36px}
+  .hello img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+  label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+  label .req{color:var(--pink);margin-left:2px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+  textarea{resize:vertical;line-height:1.6}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--pink) 50%),linear-gradient(135deg,var(--pink) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(214,51,108,.15)}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  .bad input,.bad select{border-color:var(--err)}
+  .msg{font-size:12px;color:var(--err);margin-top:5px;display:none}
+  .bad .msg{display:block}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:20px;font-size:13px;line-height:1.6;color:var(--muted)}
+  .consent input{width:20px;height:20px;flex:0 0 20px;margin-top:2px;appearance:auto;-webkit-appearance:auto;accent-color:var(--pink)}
+  .consent.bad{color:var(--err)}
+  button{width:100%;margin-top:22px;border:0;border-radius:99px;padding:16px;font:inherit;font-size:18px;font-weight:900;letter-spacing:2px;color:#fff;background:var(--grad);box-shadow:0 10px 24px rgba(214,51,108,.35);cursor:pointer}
+  button:disabled{opacity:.6}
+  .done{text-align:center;padding:36px 8px 10px;display:none}
+  .done .ok{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--hero);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(214,51,108,.35)}
+  .done h2{font-size:22px;font-weight:900}
+  .done p{font-size:15px;line-height:1.8;color:var(--muted);margin-top:10px}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;font-weight:500;margin:0}
+  .opt input{width:18px;height:18px;flex:0 0 18px;appearance:auto;-webkit-appearance:auto;accent-color:var(--pink)}
+  .opt:has(input:checked){border-color:var(--pink);background:#fff0f5}
+  .bad .opt{border-color:var(--err)}
+  .notice{background:#fff3cd;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;margin-bottom:6px;display:none}
+  .opt-label{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+  button.ghost{background:#eee4e9;color:var(--ink);box-shadow:none;margin-top:10px}
+  .done p{white-space:pre-line}
+  .foot{text-align:center;font-size:12px;color:var(--muted);padding:0 16px 32px}
+  .spinner{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #pick{display:grid;gap:12px}
+  .pick{margin:0;background:#fff;color:var(--ink);border:2px solid #e3c3dc;box-shadow:none;border-radius:18px;text-align:left;letter-spacing:0;font-size:18px;padding:18px}
+  .pick.on{border-color:var(--pink);background:#fff0f5}
+  .back{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2.5px solid #EC3665;border-radius:16px;padding:10px 12px;margin-bottom:12px;cursor:pointer;background:#fff}
+  .back .cur{font-size:13px;color:var(--muted);line-height:1.5}.back .cur b{display:block;font-size:17px;color:var(--ink)}
+  .back .go{flex:none;background:#EC3665;color:#fff;border-radius:99px;padding:9px 16px;font-size:15px;font-weight:900}
+  #hist h2{font-size:22px;font-weight:900}
+  #hist .used{font-size:14px;color:var(--muted)}
+  .rec{border:1.5px solid #ead7ea;border-radius:16px;padding:14px 16px;margin-top:12px;background:#fff}
+  .rec .top{display:flex;justify-content:space-between;gap:8px;font-weight:900;word-break:break-all}.rec .top span{font-weight:400;font-size:13px;color:var(--muted);flex:none}
+  .rec .bar{display:flex;align-items:center;gap:10px;margin-top:8px}.rec .track{flex:1;height:12px;border-radius:9px;background:#efe3ef;overflow:hidden}.rec .track i{display:block;height:12px;background:linear-gradient(90deg,#8A2680,#EC3665)}
+  .rec .bar b{font-size:20px;color:#8A2680}
+  .rec button{margin-top:10px;padding:12px;font-size:15px;letter-spacing:0}
+  #histMsg{font-size:14px;color:#1E9E5A;font-weight:700;margin-top:10px;line-height:1.6}
+  .info{display:none;text-align:left;border:1.5px solid #ead7ea;border-radius:16px;padding:12px 16px;margin-top:14px;font-size:15px;line-height:1.9}
+  .info div{display:flex;gap:12px}.info span{flex:none;width:4.5em;color:var(--muted)}
+  .promo{display:none;border-radius:16px;margin-top:12px;padding:16px;background:linear-gradient(160deg,#8A2680,#4A1245);color:#fff}
+  .done .promo b{display:block;font-size:18px;color:#FFE24A;line-height:1.5}.done .promo small{display:block;font-size:14px;margin-top:6px}
+  details.more{margin-top:16px;border:1.5px dashed #c58bbd;border-radius:14px;padding:11px 14px}
+  details.more summary{font-weight:700;color:#8A2680;font-size:14px;cursor:pointer}
+  #up h2{font-size:22px;font-weight:900}
+  #up .used{font-size:14px;color:var(--muted);margin-top:6px}
+  #up .warn{background:#fff3cd;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:8px}
+  #up input[type=file]{font-size:14px;padding:10px}
+  #upMoreBtn{margin-top:12px;font-size:14px;padding:10px}
+  .upHead{font-size:16px;font-weight:900;margin-top:20px;border-top:1.5px dashed #c58bbd;padding-top:16px}
+  #upFields .warn{background:#fff3cd;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:8px}
+  #upFields .used{font-size:14px;color:var(--muted);margin-top:6px}
+  #upFields input[type=file]{font-size:14px;padding:10px}
+  #upFieldMsg.show{display:block}
+  #upMsg{font-size:14px;color:var(--err);margin-top:10px;line-height:1.6}
+  [hidden]{display:none!important}
+  /* v36：沒有網站的問答版 */
+  .noSiteChk{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;color:#A51052;font-size:15px}
+  .noSiteChk input{width:20px;height:20px;accent-color:#A51052}
+  #selfBox{margin-top:16px}
+  .selfHead{font-weight:900;font-size:17px;color:#3A0F24}
+  .selfNote{font-size:13px;color:#7A6470;margin:4px 0 10px}
+  .sbx{margin:10px 0}.sbx label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}.sbx .opt-label{font-weight:400;color:#7A6470;font-size:12px}
+  .sbx input{width:100%;box-sizing:border-box}
+  .sq{background:#fff;border:1px solid #F1D6E0;border-radius:14px;padding:10px 12px;margin:10px 0}
+  .sq .sf{font-size:12px;color:#A51052;font-weight:700}.sq p{margin:2px 0 8px;font-size:15px}
+  .sq.bad{border-color:#D93A3A;background:#FFF5F5}
+  .so{display:flex;gap:6px}.so label{flex:1}.so input{position:absolute;opacity:0;pointer-events:none}
+  .so span{display:block;text-align:center;border:1.5px solid #E7C9D6;border-radius:999px;padding:7px 0;font-size:14px;cursor:pointer}
+  .so input:checked + span{background:#A51052;border-color:#A51052;color:#fff;font-weight:700}
+  #selfMsg{display:none;color:#D93A3A;font-size:14px}#selfBox.bad #selfMsg{display:block}
+  #website:disabled{background:#F4EEF1;color:#B9A6AF}
+  /* v20：只收網址；身分選擇與其他欄位不顯示 */
+  #pick,#back,#more,.field:not([data-k="website"]){display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="ticket" role="img" aria-label="免費檢測"><span class="l">免費</span><span class="r">檢測</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M42 8 C45 34 50 39 76 42 C50 45 45 50 42 76 C39 50 34 45 8 42 C34 39 39 34 42 8 Z" fill="#FFE24A"/><path d="M80 62 C81.5 73 83 74.5 94 76 C83 77.5 81.5 79 80 90 C78.5 79 77 77.5 66 76 C77 74.5 78.5 73 80 62 Z" fill="#f0507a"/></svg></span>
+  <h1>差異化AI快篩測驗</h1>
+  <p>不是幫您挑毛病，是看 AI 和客戶能不能找到您、記住您。<br>貼上網址，報告在 LINE 聊天室領取。<br>每個好友帳號可免費測驗 3 次。</p>
+</header>
+
+<main class="card">
+  <div id="up" hidden>
+    <h2>上傳資料</h2>
+    <div id="upSlot"></div>
+    <p id="upMsg" role="status"></p>
+    <button type="button" id="upBtn">上傳送出</button>
+    <button type="button" class="ghost" id="upLater">稍後再傳</button>
+  </div>
+  <div id="hist" hidden>
+    <h2>您的測驗紀錄</h2>
+    <div class="used" id="histUsed"></div>
+    <div id="histNoSite"></div>
+    <div id="histList"></div>
+    <p id="histMsg" role="status"></p>
+    <button type="button" id="histUp" hidden>上傳資料</button>
+    <button type="button" id="newBtn"></button>
+    <button type="button" class="ghost" id="histBook">預約諮詢</button>
+    <button type="button" class="ghost" id="histClose">關閉</button>
+  </div>
+  <form id="f" novalidate>
+    <div class="hello" id="hello">正在連接 LINE…</div>
+
+    <div class="notice" id="notice"></div>
+
+    <div id="pick">
+      <label>您目前有參加商會或社團嗎？</label>
+      <button type="button" class="pick" data-c="目前是BNI會員">目前是BNI會員</button>
+      <button type="button" class="pick" data-c="曾經是BNI會員">曾經是BNI會員</button>
+      <button type="button" class="pick" data-c="其他商會或社團">其他商會或社團</button>
+      <button type="button" class="pick" data-c="以上皆不是">以上皆不是</button>
+    </div>
+
+    <div id="body">
+    <a class="back" id="back" role="button"><span class="cur">目前身分<b id="curId"></b></span><span class="go">⇄ 重選身分</span></a>
+
+    <div class="field" data-k="name" data-bni hidden>
+      <label for="pname">名字<span class="opt-label">（選填）</span></label>
+      <input id="pname" autocomplete="name" maxlength="30">
+      <div class="msg">請填寫名字</div>
+    </div>
+    <div class="field" data-k="chapter" data-bni hidden>
+      <label for="chapter">分會<span class="opt-label">（選填）</span></label>
+      <input id="chapter" maxlength="30">
+      <div class="msg">請填寫分會</div>
+    </div>
+    <div class="field" data-k="bniIndustry" data-bni hidden>
+      <label for="bniIndustry">行業別<span class="opt-label">（選填）</span></label>
+      <input id="bniIndustry" maxlength="30" placeholder="您在分會的行業別名稱">
+      <div class="msg">請填寫行業別</div>
+    </div>
+
+    <div class="field" data-k="website">
+      <label for="website">您的網址<span class="req">*</span><span class="opt-label" data-bni hidden>（選填）</span></label>
+      <input id="website" name="website" type="url" inputmode="url" placeholder="https://www.example.com" maxlength="300" autocomplete="url">
+      <div class="hint">官網、FB／IG 粉專或 Google 商家，擇一填寫（沒打 https:// 會自動補）。有官網請優先貼官網。</div>
+      <div class="msg" id="webMsg">請貼上正確的網站網址</div>
+      <label class="noSiteChk"><input type="checkbox" id="noSite">我還沒有網站</label>
+    <div id="selfBox" hidden>
+      <div class="selfHead">沒有官網也能測：回答 9 題，馬上拿到決策卡</div>
+      <p class="selfNote" id="selfNote">照實選就好，分數只給您自己看。</p>
+      <div class="sbx"><label for="selfBrand">品牌或公司名<span class="opt-label">（選填，會印在決策卡上）</span></label><input id="selfBrand" maxlength="60" autocomplete="organization"></div>
+      <div class="sbx"><label for="selfFb">粉專連結<span class="opt-label">（選填，給同仁參考，不影響分數）</span></label><input id="selfFb" type="url" inputmode="url" placeholder="https://www.facebook.com/…" maxlength="300"></div>
+      <div class="sbx"><label for="selfMap">Google 商家（地圖）連結<span class="opt-label">（選填）</span></label><input id="selfMap" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/…" maxlength="300"></div>
+        <div class="sq" data-i="0"><div class="sf">找得到 1/3</div><p>在 Google 搜尋您的品牌名稱，第一頁找得到您嗎？</p><div class="so"><label><input type="radio" name="sq0" value="有"><span>有</span></label><label><input type="radio" name="sq0" value="部分"><span>部分</span></label><label><input type="radio" name="sq0" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="1"><div class="sf">找得到 2/3</div><p>有 Google 商家（地圖上有營業時間、電話）嗎？</p><div class="so"><label><input type="radio" name="sq1" value="有"><span>有</span></label><label><input type="radio" name="sq1" value="部分"><span>部分</span></label><label><input type="radio" name="sq1" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="2"><div class="sf">找得到 3/3</div><p>粉專或社群最近 30 天有更新嗎？</p><div class="so"><label><input type="radio" name="sq2" value="有"><span>有</span></label><label><input type="radio" name="sq2" value="部分"><span>部分</span></label><label><input type="radio" name="sq2" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="3"><div class="sf">看得懂 1/3</div><p>能用一句話說出您賣什麼、賣給誰嗎？</p><div class="so"><label><input type="radio" name="sq3" value="有"><span>有</span></label><label><input type="radio" name="sq3" value="部分"><span>部分</span></label><label><input type="radio" name="sq3" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="4"><div class="sf">看得懂 2/3</div><p>粉專或商家簡介有寫清楚服務項目和方案嗎？</p><div class="so"><label><input type="radio" name="sq4" value="有"><span>有</span></label><label><input type="radio" name="sq4" value="部分"><span>部分</span></label><label><input type="radio" name="sq4" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="5"><div class="sf">看得懂 3/3</div><p>客戶看完知道怎麼聯絡或下單（LINE、電話、表單）嗎？</p><div class="so"><label><input type="radio" name="sq5" value="有"><span>有</span></label><label><input type="radio" name="sq5" value="部分"><span>部分</span></label><label><input type="radio" name="sq5" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="6"><div class="sf">信得過 1/3</div><p>有客戶評價或推薦（Google 評論、粉專評論）嗎？</p><div class="so"><label><input type="radio" name="sq6" value="有"><span>有</span></label><label><input type="radio" name="sq6" value="部分"><span>部分</span></label><label><input type="radio" name="sq6" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="7"><div class="sf">信得過 2/3</div><p>有作品、案例或前後對比照片嗎？</p><div class="so"><label><input type="radio" name="sq7" value="有"><span>有</span></label><label><input type="radio" name="sq7" value="部分"><span>部分</span></label><label><input type="radio" name="sq7" value="還沒有"><span>還沒有</span></label></div></div>
+        <div class="sq" data-i="8"><div class="sf">信得過 3/3</div><p>有公司名稱、地址或統編這類查得到的資訊嗎？</p><div class="so"><label><input type="radio" name="sq8" value="有"><span>有</span></label><label><input type="radio" name="sq8" value="部分"><span>部分</span></label><label><input type="radio" name="sq8" value="還沒有"><span>還沒有</span></label></div></div>
+      <div class="msg" id="selfMsg">請回答全部 9 題</div>
+    </div>
+    </div>
+
+    <div class="field" data-k="brand">
+      <label for="brand">品牌或公司名<span class="opt-label">（選填）</span></label>
+      <input id="brand" name="brand" autocomplete="organization" maxlength="60">
+    </div>
+
+    <div class="field" data-k="industry">
+      <label for="industry">產業<span class="req rq2">*</span><span class="opt-label" data-past hidden>（選填）</span></label>
+      <select id="industry" name="industry">
+        <option value="">請選擇</option>
+        <option>餐飲食品</option><option>零售電商</option><option>美容美髮／健康醫療</option>
+        <option>教育培訓／顧問</option><option>專業服務（法律、會計、保險、金融、地產）</option>
+        <option>製造工業／貿易</option><option>營造裝修／設計</option><option>科技軟體／數位服務</option>
+        <option>行銷廣告／媒體</option><option>旅遊住宿／活動</option><option>農業／生活用品</option>
+        <option value="其他">其他（請說明）</option>
+      </select>
+      <input id="industryOther" maxlength="30" placeholder="請簡單說明您的產業" style="display:none;margin-top:8px">
+      <div class="msg">請選擇產業（選「其他」請簡單說明）</div>
+    </div>
+
+    <!-- 商會身分：系統自動帶入（聊天室點過商會四格、或 ?src=bni／chamber），帶得到就隱藏；帶不到才顯示，選填 -->
+    <div class="field" data-k="chamber" id="chamberField" style="display:none">
+      <label for="chamber">商會身分<span class="opt-label">（選填）</span></label>
+      <select id="chamber" name="chamber">
+        <option value="">請選擇</option>
+        <option>目前是BNI會員</option><option>曾經是BNI會員</option><option>其他商會或社團</option><option>以上皆不是</option>
+      </select>
+    </div>
+
+    <div class="field" data-k="problem">
+      <label>最想改善的問題<span class="req rq2">*</span><span class="opt-label" data-past hidden>（選填）</span></label>
+      <div class="opts" id="problem">
+        <label class="opt"><input type="radio" name="problem" value="AI 或 Google 找不到我">AI 或 Google 找不到我</label>
+        <label class="opt"><input type="radio" name="problem" value="客戶看不懂我在做什麼">客戶看不懂我在做什麼</label>
+        <label class="opt"><input type="radio" name="problem" value="跟同業看起來差不多">跟同業看起來差不多</label>
+        <label class="opt"><input type="radio" name="problem" value="有人看但沒人詢問">有人看但沒人詢問</label>
+        <label class="opt"><input type="radio" name="problem" value="還不確定，想先看看">還不確定，想先看看</label>
+      </div>
+      <div class="msg">請選擇一項</div>
+    </div>
+
+    <div class="field" data-k="bniProblem" data-bni hidden>
+      <label>最想改善的問題<span class="opt-label">（選填）</span></label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="bniProblem" value="夥伴不知道怎麼引薦我">夥伴不知道怎麼引薦我</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="我講不清楚在做什麼">我講不清楚在做什麼</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="跟同業聽起來差不多">跟同業聽起來差不多</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="引薦來的對象不太對">引薦來的對象不太對</label>
+        <label class="opt"><input type="radio" name="bniProblem" value="還不確定，想先看看">還不確定，想先看看</label>
+      </div>
+      <div class="msg">請選擇一項</div>
+    </div>
+
+    <details class="more" id="more" data-bni hidden>
+      <summary>更多（選填）：綽號、品牌或公司名、E-mail</summary>
+      <div class="field" data-k="nickname">
+        <label for="nickname">綽號<span class="opt-label">（選填）</span></label>
+        <input id="nickname" maxlength="30">
+      </div>
+    </details>
+
+    <div class="field" data-k="email">
+      <label for="email">E-mail<span class="opt-label">（選填，LINE 訊息送不到時改寄這裡）</span></label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="100">
+      <div class="msg">請填寫正確的 e-mail，或留空</div>
+    </div>
+
+    <div id="upFields" hidden>
+    <div class="upHead" id="upHead">上傳資料<span class="opt-label">（手邊沒有檔案，可之後再上傳）</span></div>
+    <label for="up_text">貼上您的自我介紹<span class="req" id="introStar">*</span><span class="opt-label" id="introReq">（必填，100～2000 字）</span></label>
+    <textarea id="up_text" rows="6" maxlength="2000" placeholder="把平常分享給 BNI 夥伴的自我介紹直接貼上"></textarea>
+    <p class="hint">請先刪除電話、Email、住址等個人資料；網址可以保留。文字裡的 Google Drive 連結，系統會一併檢查；其他網址只記錄，不會自動開啟。</p>
+    <p class="hint" id="introDiff"></p>
+    <p class="msg" id="upTextWarn"></p>
+    <p class="warn">請勿上傳含身分證字號、銀行帳號等資料的檔案。上傳的檔案，以及同仁從您的 Drive 連結下載的檔案，都保存 7 天後刪除。</p>
+    <button type="button" class="ghost" id="upMoreBtn">＋ 我還有檔案要補充（選填）</button>
+    <div id="upMore" hidden>
+    <p class="hint" id="upRule"></p>
+    <p class="used">支援 PDF、Word、PPT、圖片，每個檔案 10MB 以內。</p>
+    <label for="up_gains">GAINS 表<span class="req" data-cur>*</span></label>
+    <input type="file" id="up_gains" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
+    <label for="up_deck">主題簡報<span class="req" data-cur>*</span></label>
+    <input type="file" id="up_deck" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
+    <label for="up_kit">Sales Kit<span class="opt-label">（選填）</span></label>
+    <input type="file" id="up_kit" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic">
+    <label for="up_link">或貼上 Google Drive 連結<span class="opt-label">（手機不方便選檔案時用）</span></label>
+    <input type="url" id="up_link" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://drive.google.com/…">
+    <p class="hint">只收 Google Drive 或 Google 文件的連結，檔案格式限：PDF、Word（.doc／.docx）、PPT（.ppt／.pptx）、圖片（JPG／PNG／HEIC）、Google 文件、Google 簡報。可貼單一檔案或資料夾（最多 12 個檔案，每個 25MB 以內）。</p>
+    <p class="hint">請到 Google Drive 對檔案或資料夾按「共用」，改為「知道連結的任何人」、角色「檢視者」，再複製連結。同仁看完後，您可以關閉共用。我們不複製檔案。</p>
+    </div>
+    <label class="consent" id="upConsentRow">
+      <input type="checkbox" id="upConsent">
+      <span>我同意上傳的 GAINS 表、主題簡報與 Sales Kit，僅用於為我產出差異化AI快篩測驗分析。檔案會由 AI（Anthropic）協助分析，並由公司管理階層及經授權的承辦同仁查看，保存 7 天（自上傳日起），期滿刪除；若以 Google Drive 連結提供，檔案原本仍在我的 Drive；我同意公司承辦同仁為處理分析而下載該檔案，下載的檔案保存 7 天（自下載日起），期滿刪除，連結記錄 7 天後移除。我了解須將共用設為「知道連結的任何人可檢視」，處理完我可自行關閉共用。我貼上的自我介紹文字，同樣僅用於為我產出差異化AI快篩測驗分析，保存 7 天後從記錄移除。分析結果與我填寫的基本資料另行保存。我確認有權提供檔案內容；檔案中如有他人個資或機密，我會先遮蔽。如需提前刪除，可在 LINE 官方帳號留言。</span>
+    </label>
+    <p class="msg" id="upFieldMsg"></p>
+    </div>
+
+    <label class="consent" id="consentRow">
+      <input type="checkbox" id="consent">
+      <span>我同意速傑企業股份有限公司（FireBirdUSP）蒐集我填寫的資料，用於產出測驗報告與後續服務聯繫。資料會透過 LINE、Google、Anthropic（AI 分析）的服務處理，這些服務的主機可能位於台灣以外。除上述處理與法令要求外，不提供給其他第三方。</span>
+    </label>
+
+    <button type="submit" id="btn">送出，開始測驗</button>
+    </div>
+  </form>
+
+  <div class="done" id="done">
+    <div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="doneTitle">收到您的資料了！</h2>
+    <p id="doneMsg">約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取。</p>
+    <div class="info" id="info"></div>
+    <div class="promo" id="promo"><b><span id="promoHead">看到分數只是開始</span>，<br>下一步是找出客戶選您的理由</b><small>想先聊聊您的狀況，歡迎預約諮詢</small></div>
+    <button type="button" id="upGo" hidden>上傳資料</button>
+    <button type="button" id="bookBtn" style="display:none">預約諮詢</button>
+    <button type="button" class="ghost" id="closeBtn" style="display:none">關閉</button>
+    <p id="closeHint"></p>
+  </div>
+</main>
+<div class="foot">© FireBirdUSP 精準差異化行銷</div>
+
+<script>
+(function(){
+  const DEMO = new URLSearchParams(location.search).has("demo"); // 加 ?demo 可在一般瀏覽器預覽，不連 LINE
+  const noSiteDemo = new URLSearchParams(location.search).has("nosite");
+  const $ = id => document.getElementById(id);
+  const hello = $("hello");
+  let entry = "", accessToken = "";
+
+  function readSrc(){
+    // LIFF 第一次開啟時參數可能放在 liff.state，所以在 liff.init 之後再讀
+    const q = new URLSearchParams(location.search);
+    let src = q.get("src") || "";
+    const st = q.get("liff.state");
+    if (!src && st){ try{ src = new URLSearchParams(st.split("?")[1] || "").get("src") || ""; }catch(e){} }
+    entry = src.slice(0, 40);
+    const ch = CONFIG.SRC_CHAMBER[entry.split(/[_-]/)[0].toLowerCase()];
+    /* v20：不分身分 */
+  }
+
+  function showChamberIfUnknown(){ $("chamberField").style.display = "none"; markPick(); }   // v2：身分在第一個畫面選
+  const isBni = () => $("chamber").value === "目前是BNI會員";
+  const isPast = () => $("chamber").value === "曾經是BNI會員";   // 曾經是會員：一般版，網站選填
+  function markPick(){ document.querySelectorAll(".pick").forEach(b => b.classList.toggle("on", b.dataset.c === $("chamber").value)); }
+  const field = k => document.querySelector('.field[data-k="'+k+'"]');
+  function layout(){
+    const bni = isBni(), body = $("body"), consent = $("consentRow"), more = $("more");
+    document.querySelectorAll("[data-bni]").forEach(el => el.hidden = !bni);
+    document.querySelectorAll("[data-gen]").forEach(el => el.hidden = bni);
+    document.querySelectorAll("[data-past]").forEach(el => el.hidden = !isPast());
+    document.querySelectorAll(".rq2").forEach(el => el.hidden = isPast());
+    ["industry","problem"].forEach(k => field(k).hidden = bni);
+    const optSite = bni || isPast();
+    field("website").querySelector(".req").hidden = optSite;
+    field("website").querySelector(".opt-label").hidden = !optSite;
+    // 欄位順序：BNI 版＝名字、分會、行業別、最想改善、網站、更多；一般版維持原順序
+    if (bni){
+      body.insertBefore(field("website"), more);
+      more.appendChild(field("brand")); more.appendChild(field("email"));
+    } else {
+      const first = field("name");
+      body.insertBefore(field("website"), first); body.insertBefore(field("brand"), first);
+      body.insertBefore(field("email"), consent);
+    }
+    placeUpload();
+  }
+  /* 上傳欄位：填表頁（目前／曾經是BNI會員）與補傳頁共用同一組 */
+  let upInfo = { on: DEMO, past: false };
+  const upLink = () => $("up_link").value.trim();
+  const upText = () => $("up_text").value.trim();
+  const hasUp = () => upFiles().length > 0 || !!upLink() || !!upText();
+  const upFiles = () => ["gains", "deck", "kit"].map(k => ({ k: k, f: $("up_" + k).files[0] })).filter(x => x.f);
+  function upRule(past){
+    document.querySelectorAll("[data-cur]").forEach(el => el.hidden = past);
+    $("upRule").textContent = past ? "曾經是會員：手邊有哪一份就傳哪一份，或改貼下方 Google Drive 連結。" : "要上傳時，GAINS 表和主題簡報兩份一起傳，或改貼下方 Google Drive 連結。";
+  }
+  function upFileError(past){
+    const pick = upFiles(), has = k => pick.some(x => x.k === k);
+    if (upText() && upText().length < 100) return "自我介紹至少 100 字，請多貼一些內容，或清空文字框";
+    if (upText() && !upLink()){
+      if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
+      return "";
+    }
+    if (upLink()){
+      if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(upLink())) return "只收 Google Drive 連結（drive.google.com 或 docs.google.com 開頭）";
+      if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
+      return "";
+    }
+    if (past ? !pick.length : (!has("gains") || !has("deck"))) return past ? "請至少選一個檔案" : "GAINS 表和主題簡報都要選";
+    if (pick.some(x => x.f.size > 10 * 1048576)) return "單一檔案上限 10MB，請壓縮後再傳";
+    return "";
+  }
+  function introMode(req){ $("introStar").hidden = !req; $("introReq").textContent = req ? "（必填，100～2000 字）" : "（選填，100～2000 字）"; }
+  function updateDiff(){
+    const n = upText().length, extra = !!upLink() || upFiles().length > 0;
+    $("introDiff").textContent = n < 100 ? "只要貼上自我介紹就能送出，其他欄位都可以不填。" :
+      extra ? "已附上補充資料，報告會結合內容，建議會比較具體。" :
+      "目前只有自我介紹：報告會是大方向的初步看法。想要更具體，可補上檔案或 Google Drive 連結（選填）。";
+  }
+  function setMore(open){ $("upMore").hidden = !open; $("upMoreBtn").textContent = open ? "收起檔案區" : "＋ 我還有檔案要補充（選填）"; }
+  $("upMoreBtn").addEventListener("click", () => setMore($("upMore").hidden));
+  function placeUpload(){
+    const box = $("upFields"), show = upInfo.on && (isBni() || isPast());
+    if (!$("up").hidden) return;
+    $("body").insertBefore(box, $("consentRow"));
+    box.hidden = !show; $("upHead").hidden = false; upRule(isPast()); $("upMoreBtn").hidden = false; setMore(upFiles().length > 0 || !!upLink());
+    introMode(true); syncUpConsent();
+  }
+  /* 填表頁：有選檔案才出現上傳同意；補傳頁：一直顯示 */
+  function syncUpConsent(){
+    updateDiff();
+    const row = $("upConsentRow"), inForm = $("up").hidden;
+    if (inForm){ $("body").insertBefore(row, $("consentRow").nextSibling); row.hidden = $("upFields").hidden || !hasUp(); $("upFieldMsg").classList.remove("show"); }
+    else { $("up").insertBefore(row, $("upMsg")); row.hidden = false; }
+  }
+  ["gains", "deck", "kit"].forEach(k => $("up_" + k).addEventListener("change", syncUpConsent));
+  $("up_link").addEventListener("input", syncUpConsent);
+  $("up_text").addEventListener("input", syncUpConsent);
+  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => {
+    $("chamber").value = b.dataset.c; markPick(); layout();
+    $("curId").textContent = $("chamber").value; $("pick").hidden = true; $("body").hidden = false; window.scrollTo(0, 0);
+  }));
+  $("back").addEventListener("click", () => { $("body").hidden = true; $("pick").hidden = false; window.scrollTo(0, 0); });
+  $("industry").addEventListener("change", () => { const o = $("industry").value === "其他"; $("industryOther").style.display = o ? "block" : "none"; if (o) $("industryOther").focus(); });
+
+  async function prefill(){
+    // 之前在聊天室點過商會四格 → 預填；測過的人顯示提示
+    try{
+      const r = await fetch(CONFIG.ENDPOINT + "?action=prefill&at=" + encodeURIComponent(accessToken));
+      const j = await r.json();
+      /* v20：不分身分 */
+      showChamberIfUnknown();
+      if (j.notice){ $("notice").textContent = j.notice; $("notice").style.display = "block"; }
+    }catch(e){ console.warn("prefill", e); showChamberIfUnknown(); }
+  }
+
+  function sayHello(){   // v35：網址有 aud=brand／bni 時告訴程式「這個人從官網／BNI QR 來」，加好友歡迎訊息就不用再問
+    let q = new URLSearchParams(location.search); const st = q.get("liff.state");
+    if (!q.get("aud") && st){ try{ q = new URLSearchParams(st.split("?")[1] || ""); }catch(e){} }
+    const aud = q.get("aud") || "";
+    if (aud !== "brand" && aud !== "bni") return;
+    fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "hello", at: accessToken, aud: aud, src: entry }) }).catch(function(){});
+  }
+
+  $("noSite").addEventListener("change", syncSelf);   // v36
+  $("website").addEventListener("input", syncSelf);
+  document.querySelectorAll(".so input").forEach(x => x.addEventListener("change", () => { x.closest(".sq").classList.remove("bad"); if (!selfAnswers().includes("")) $("selfBox").classList.remove("bad"); }));
+
+  async function start(){
+    if (DEMO){ readSrc(); showChamberIfUnknown(); hello.textContent = "預覽模式（未連接 LINE）"; return; }
+    try{
+      await liff.init({ liffId: CONFIG.LIFF_ID });
+      readSrc();
+      if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+      accessToken = liff.getAccessToken() || "";
+      sayHello();   // v35：官網入口（?aud=brand）回報來源
+      const p = await liff.getProfile();
+      hello.innerHTML = "";
+      if (p.pictureUrl){ const img = new Image(); img.src = p.pictureUrl; img.alt = ""; hello.appendChild(img); }
+      hello.appendChild(document.createTextNode(p.displayName + "，您好！只要 1 分鐘填寫"));
+      prefill();
+      loadHistory();
+    }catch(e){
+      hello.textContent = "LINE 連線失敗，請關閉後從 LINE 聊天室的選單重新開啟。";
+      console.error(e);
+    }
+  }
+
+  /* 測過的人：先看紀錄，不出現表單 */
+  async function loadHistory(){
+    try{
+      let j = noSiteDemo ? { ok: true, records: [], used: 1, max: 3, left: 2, upload: { on: true, need: true, done: "12/05 22:16" }, noSite: { date: "12/05", files: 2, counted: true } } : { ok: true, records: [{ domain: "example.com", date: "12/06", ready: true, score: 72 }, { domain: "my-brand.tw", date: "11/28", ready: false }], used: 2, max: 3, left: 1 };
+      if (!DEMO){
+        const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) });
+        j = await r.json();
+      }
+      if (j.ok && j.upload){ upInfo = { on: DEMO || !!j.upload.on, past: !!j.upload.past }; if ($("chamber").value) layout(); }
+      const need = !!(j.ok && j.upload && j.upload.need);
+      if (j.ok && ((j.records && j.records.length) || need || j.noSite)) showHistory(j);
+      if (need && !j.upload.done && wantsUpload()) showUpload();
+    }catch(e){ console.warn("history", e); }   // 拿不到紀錄就照常顯示表單
+  }
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  function showHistory(j){
+    $("f").style.display = "none"; $("hist").hidden = false;
+    $("histUsed").textContent = "免費測驗已使用 " + Math.min(j.used, j.max) + "／" + j.max + " 次";
+    const ns = $("histNoSite"); ns.textContent = "";
+    if (j.noSite){
+      const card = el("div", "rec"), top = el("div", "top", "沒有網站的資料"); top.appendChild(el("span", "", j.noSite.date + " 已送出")); card.appendChild(top);
+      card.appendChild(el("div", "used", (j.noSite.files ? "已收到 " + j.noSite.files + " 個檔案，" : "") + "同仁會與您聯繫" + (j.noSite.counted ? "（已算 1 次）" : "（未傳檔案，不算次數）")));
+      ns.appendChild(card);
+    }
+    const list = $("histList"); list.textContent = "";
+    j.records.forEach(r => {
+      const card = el("div", "rec"), top = el("div", "top", r.domain); top.appendChild(el("span", "", r.date)); card.appendChild(top);
+      if (r.ready){
+        const bar = el("div", "bar"), track = el("div", "track"), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, r.score)) + "%";
+        track.appendChild(fill); bar.appendChild(track); bar.appendChild(el("b", "", r.score + " 分")); card.appendChild(bar);
+      } else card.appendChild(el("div", "used", "報告準備中"));
+      const b = el("button", "ghost", "把這份報告傳給我"); b.type = "button";
+      b.addEventListener("click", () => askReport(r.domain)); card.appendChild(b); list.appendChild(card);
+    });
+    const u = j.upload || {};
+    $("histUp").hidden = !u.need;
+    $("histUp").textContent = u.done ? "補傳資料" : "上傳資料";
+    const can = j.left > 0 && !j.ended;
+    $("newBtn").style.display = can ? "block" : "none";
+    $("newBtn").textContent = (j.records.length ? "測另一個網站" : "測我的網站") + "（剩 " + j.left + " 次）";
+  }
+  /* 沒網站的資料上傳 */
+  function wantsUpload(){
+    const q = new URLSearchParams(location.search);
+    return q.get("up") === "1" || /[?&]up=1/.test(q.get("liff.state") || "");
+  }
+  function showUpload(){
+    $("f").style.display = "none"; $("hist").hidden = true; $("done").style.display = "none"; $("up").hidden = false;
+    $("upSlot").appendChild($("upFields")); $("upFields").hidden = false; $("upHead").hidden = true; upRule(upInfo.past); $("upMoreBtn").hidden = true; setMore(true); introMode(false); syncUpConsent(); window.scrollTo(0, 0);
+  }
+  const closePage = msg => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else $(msg).textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; };
+  const readB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(new Error("讀不到檔案")); r.readAsDataURL(f); });
+  async function post(body){
+    const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ ok: false }));
+    if (!j.ok) throw new Error(j.message || "上傳失敗，請稍後再試一次。");
+    return j;
+  }
+  const upSent = {};   // 傳成功的檔不重傳（中途失敗再按一次用）
+  async function doUpload(progress){
+    const pick = upFiles();
+    if (DEMO) return { ok: true, at: "12/06 14:30", count: pick.length + (upLink() ? 1 : 0) + (upText() ? 1 : 0), warn: [] };
+    for (let i = 0; i < pick.length; i++){
+      const x = pick[i], id = [x.k, x.f.name, x.f.size].join("|");
+      progress("上傳中 " + (i + 1) + "／" + pick.length);
+      if (upSent[id]) continue;
+      await post({ action: "upload", at: accessToken, kind: x.k, name: x.f.name, mime: x.f.type, data: await readB64(x.f), consent: true });
+      upSent[id] = true;
+    }
+    const warn = [];
+    if (upText() && !upSent["text|" + upText()]){
+      progress("送出自我介紹");
+      const t = await post({ action: "uploadText", at: accessToken, text: upText(), consent: true });
+      (t.warn || []).forEach(w => warn.push(w));
+      upSent["text|" + upText()] = true;
+    }
+    if (upLink() && !upSent["link|" + upLink()]){
+      progress("檢查連結中");
+      await post({ action: "uploadLink", at: accessToken, url: upLink(), consent: true });
+      upSent["link|" + upLink()] = true;
+    }
+    const done = await post({ action: "uploadDone", at: accessToken });
+    done.warn = warn;
+    return done;
+  }
+  $("upBtn").addEventListener("click", async () => {
+    const msg = $("upMsg"), btn = $("upBtn");
+    const bad = upFileError(upInfo.past) || ($("upConsent").checked ? "" : "請先勾選同意事項");
+    if (bad){ msg.textContent = bad; return; }
+    btn.disabled = true; msg.textContent = "";
+    try{
+      const j = await doUpload(t => { btn.innerHTML = '<span class="spinner"></span>' + t; });
+      await sendText(j.sendText);
+      $("up").hidden = true; showDone("資料已收到", "共 " + j.count + " 項資料（" + j.at + "）。\n同仁會再與您聯繫。檔案（含同仁從連結下載的）保存 7 天後刪除；處理完可關閉共用。" + (j.warn && j.warn.length ? "\n\n提醒：" + j.warn.join("\n") : ""));
+      $("info").style.display = "none"; $("doneMsg").style.display = ""; $("doneMsg").style.whiteSpace = "pre-line";
+      $("upGo").hidden = true; $("promoHead").textContent = "資料收到只是開始"; $("promo").style.display = "block"; $("bookBtn").style.display = "block";
+      window.scrollTo(0, 0); stayOnDone();
+    }catch(e){
+      console.error(e);
+      msg.textContent = e.message || "上傳失敗，請稍後再試一次。";
+      btn.disabled = false; btn.textContent = "上傳送出";
+    }
+  });
+  $("upLater").addEventListener("click", () => closePage("upMsg"));
+  $("upGo").addEventListener("click", showUpload);
+  $("histUp").addEventListener("click", showUpload);
+  const inChat = () => { const c = !DEMO && liff.getContext(); return fromOwnChat() && !!c && liff.isInClient() && ["utou","group","room"].includes(c.type); };
+  function openOa(text){
+    const url = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(text);   // 帶到自家官方帳號，由客戶自己按送出
+    if (liff.isInClient()) liff.openWindow({ url: url, external: false }); else location.href = url;
+  }
+  async function askReport(domain){
+    const text = "索取報告｜" + domain;
+    if (DEMO){ $("histMsg").textContent = "（預覽）已送出：" + text; return; }
+    if (!inChat()){ openOa(text); return; }
+    try{ await liff.sendMessages([{ type: "text", text: text }]); $("histMsg").textContent = "已送出，報告會傳到聊天室。按「關閉」查看。"; }
+    catch(e){ console.warn("sendMessages", e); openOa(text); }
+  }
+  $("newBtn").addEventListener("click", () => { $("hist").hidden = true; $("f").style.display = ""; window.scrollTo(0, 0); });
+  $("histClose").addEventListener("click", () => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else $("histMsg").textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; });
+  $("histBook").addEventListener("click", async () => {
+    if (DEMO){ $("histMsg").textContent = "（預覽）已送出「預約諮詢」。"; return; }
+    if (!inChat()){ openOa(CONFIG.BOOKING_TEXT); return; }
+    await sendText(CONFIG.BOOKING_TEXT); $("histMsg").textContent = "已送出「預約諮詢」。";
+  });
+  function showInfo(i){
+    if (!i) return;
+    const box = $("info"); box.textContent = "";
+    [["送出時間", i.at], ["測驗網站", i.site], [i.noSite ? "後續處理" : "收到報告", i.eta], ["剩餘次數", i.left + " 次"]].forEach(a => { const d = el("div"); d.appendChild(el("span", "", a[0])); d.appendChild(el("div", "", a[1])); box.appendChild(d); });
+    box.style.display = "block"; $("doneMsg").style.display = "none";
+  }
+
+  function normUrl(v){
+    v = v.trim(); if (!v) return "";
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = "https://" + v;    // 沒打 http(s):// 自動補 https://
+    if (!/^https?:\/\//i.test(v)) return "";                          // 只收 http／https
+    try{ const u = new URL(v); return (u.hostname.includes(".") && !/^[\d.]+$/.test(u.hostname)) ? u.href : ""; }catch(_){ return ""; }
+  }
+  const SOCIAL = /(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com|threads\.net|line\.me|lin\.ee|tiktok\.com|youtube\.com|youtu\.be|linktr\.ee|x\.com|twitter\.com)$/i;
+  const problem = () => (document.querySelector('input[name="' + (isBni() ? "bniProblem" : "problem") + '"]:checked') || {}).value || "";
+
+  /* v36：沒有網站 → 問答版。勾「我還沒有網站」，或貼的是粉專／Google 商家，就顯示 9 題 */
+  const MAPS = /^(maps\.app\.goo\.gl|goo\.gl|g\.page|g\.co|business\.google\.com|maps\.google\.[a-z.]+)$/i;
+  function linkKind(){
+    const url = normUrl($("website").value); if (!url) return "";
+    try{ const u = new URL(url), h = u.hostname.toLowerCase().replace(/^www\./, "");
+      if (SOCIAL.test(h)) return "social";
+      if (MAPS.test(h) || (/^google\.[a-z.]+$/.test(h) && /^\/maps\b/i.test(u.pathname))) return "maps";
+    }catch(_){}
+    return "";
+  }
+  const selfMode = () => $("noSite").checked || !!linkKind();
+  function syncSelf(){
+    const on = selfMode(), k = linkKind();
+    $("selfBox").hidden = !on;
+    $("website").disabled = $("noSite").checked;
+    $("selfNote").textContent = k ? (k === "maps" ? "Google 商家" : "粉專") + "沒辦法自動評分，改回答下面 9 題（約 1 分鐘），一樣馬上拿到決策卡。" : "照實選就好，分數只給您自己看。";
+    if (on) field("website").classList.remove("bad");
+  }
+  const selfAnswers = () => Array.from({ length: 9 }, (_, i) => (document.querySelector('input[name="sq' + i + '"]:checked') || {}).value || "");
+
+  function validate(){
+    let ok = true, first = null;
+    const set = (k, bad) => { const el = document.querySelector('.field[data-k="'+k+'"]'); el.classList.toggle("bad", bad); if (bad){ ok = false; first = first || el; } };
+    const url = normUrl($("website").value);
+    let host = ""; try{ host = url ? new URL(url).hostname : ""; }catch(_){}
+    const social = host && SOCIAL.test(host);
+    $("webMsg").textContent = social ? "這次要測的是官網，請不要貼粉專或社群連結" : "請貼上正確的網站網址（http:// 或 https:// 開頭）";
+    if (selfMode()){
+      set("website", false);
+      const miss = selfAnswers().map((a, i) => !a ? i : -1).filter(i => i >= 0);
+      document.querySelectorAll(".sq").forEach(q => q.classList.toggle("bad", miss.includes(Number(q.dataset.i))));
+      $("selfBox").classList.toggle("bad", miss.length > 0);
+      if (miss.length){ ok = false; first = first || document.querySelector('.sq[data-i="' + miss[0] + '"]'); }
+    } else set("website", !url || !!social);
+    const needIntro = !$("upFields").hidden && upText().length < 100;
+    $("upTextWarn").textContent = needIntro ? (upText() ? "自我介紹至少 100 字，請多貼一些內容" : "請貼上您的自我介紹（100 字以上）") : "";
+    $("upTextWarn").style.display = needIntro ? "block" : "";
+    if (needIntro){ ok = false; first = first || $("up_text"); }
+    const em = $("email").value.trim();
+    const badEm = !!em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+    if (badEm && isBni()) $("more").open = true;
+    set("email", badEm);
+    const c = $("consent").checked; $("consentRow").classList.toggle("bad", !c); if (!c){ ok = false; first = first || $("consentRow"); }
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+    return ok;
+  }
+
+  document.querySelectorAll("input,select").forEach(el => el.addEventListener("input", () => {
+    const f = el.closest(".field"); if (f) f.classList.remove("bad");
+    if (el.id === "consent") $("consentRow").classList.remove("bad");
+  }));
+
+  const fromOwnChat = () => /^line_/i.test(entry);
+  // 代客人在聊天室傳一句話（只有從 LINE 聊天室打開時才能用）
+  // t 可以是一句話，或多句（陣列，一次最多 5 句）
+  async function sendText(t){
+    if (DEMO || !t || !fromOwnChat()) return;   // 只有從自家官方帳號的連結（?src=line_…）打開才代傳，避免傳到別人的聊天室
+    const list = (Array.isArray(t) ? t : [t]).filter(Boolean).slice(0, 5);
+    const ctx = liff.getContext();
+    if (list.length && liff.isInClient() && ctx && ["utou","group","room"].includes(ctx.type)){
+      try{ await liff.sendMessages(list.map(x => ({ type: "text", text: x }))); }catch(e){ console.warn("sendMessages", e); }
+    }
+  }
+  function closeSoon(){
+    if (!DEMO && liff.isInClient()){ $("closeHint").textContent = "視窗即將關閉…"; setTimeout(() => liff.closeWindow(), 3500); }
+    else { $("closeHint").textContent = "可以關閉這個頁面，回到 LINE 聊天室。"; }
+  }
+  function showDone(title, msg){
+    $("f").style.display = "none"; $("done").style.display = "block";
+    $("doneTitle").textContent = title; $("doneMsg").textContent = msg;
+  }
+
+  function stayOnDone(){ $("closeBtn").style.display = "block"; $("closeHint").textContent = "看完後按「關閉」，回到 LINE。"; }   // 完成畫面停留，不自動關閉
+  $("bookBtn").addEventListener("click", async () => {
+    if (fromOwnChat() || DEMO){ await sendText(CONFIG.BOOKING_TEXT); $("closeHint").textContent = "已送出「預約諮詢」。"; return; }
+    const url = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(CONFIG.BOOKING_TEXT);   // 帶到自家官方帳號，預填文字由客戶自己按送出
+    if (liff.isInClient()) liff.openWindow({ url: url, external: false }); else location.href = url;
+  });
+  $("closeBtn").addEventListener("click", () => { if (!DEMO && liff.isInClient()) liff.closeWindow(); else closeSoon(); });
+
+  $("f").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (!validate()) return;
+    const withFiles = !$("upFields").hidden && hasUp();
+    if (withFiles){
+      const bad = upFileError(isPast()) || ($("upConsent").checked ? "" : "有附檔案，請勾選下方的上傳同意事項");
+      if (bad){ if (upFiles().length || upLink()) setMore(true); $("upFieldMsg").textContent = bad; $("upFieldMsg").classList.add("show"); $("upFields").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    }
+    const btn = $("btn"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>送出中…';
+    const data = {
+      action: "quiz", at: accessToken, website: normUrl($("website").value), brand: $("brand").value.trim(),
+      industry: $("industry").value === "其他" ? "其他：" + $("industryOther").value.trim() : $("industry").value, chamber: $("chamber").value, problem: problem(), email: $("email").value.trim(),
+      entry: entry, consent: true, introLen: upText().length
+    };
+    if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
+    if (selfMode()) Object.assign(data, { self: true, answers: selfAnswers(), website: $("noSite").checked ? "" : data.website,
+      links: [$("selfFb").value.trim(), $("selfMap").value.trim()].map(normUrl).filter(Boolean), brand: $("selfBrand").value.trim() || data.brand });   // v36
+    try{
+      let j = { ok: true, code: "accepted", message: "（預覽）收到了！AI 正在讀您的官網 🔍\n約 10 分鐘後，請在 LINE 聊天室按「索取報告」領取報告。" };
+      if (!DEMO){
+        // text/plain 可避免跨網域預檢，Apps Script 用 JSON.parse(e.postData.contents) 讀取
+        const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+        j = await r.json().catch(() => ({ ok: false }));
+      }
+      if (j.code === "bad_url" || j.code === "bad_email"){
+        const k = j.code === "bad_url" ? "website" : "email";
+        if (k === "website"){ $("webMsg").textContent = j.message; $("webMsg").style.whiteSpace = "pre-line"; }
+        document.querySelector('.field[data-k="'+k+'"]').classList.add("bad");
+        btn.disabled = false; btn.textContent = "送出，開始測驗"; return;
+      }
+      if (j.code === "need_self"){ $("noSite").checked = true; syncSelf(); $("selfBox").classList.add("bad"); $("selfBox").scrollIntoView({ behavior: "smooth", block: "start" }); btn.disabled = false; btn.textContent = "送出，開始測驗"; return; }   // v36
+      if (!j.ok) throw new Error(j.message || "failed");
+      if (j.code === "limit" || j.code === "full" || j.code === "ended"){
+        showDone(j.code === "full" ? "此網站的檢測名額已滿" : j.code === "ended" ? "免費活動已結束" : "免費次數已用完", j.message);
+        $("doneMsg").style.whiteSpace = "pre-line";
+        $("bookBtn").style.display = "block"; $("closeBtn").style.display = "block";
+        return;
+      }
+      // accepted／queued：代傳「已完成測驗」（OA Plus 貼標籤）；dup：代傳「索取報告」（程式回上次的報告）
+      // reuse：代傳「已完成測驗」＋「索取報告」（沿用同網站近期的報告；報告還在產生時只傳「已完成測驗」，好了客戶按「索取報告」領取）
+      // 有附檔案：表單收下後接著傳；檔案失敗不影響表單，之後可補傳
+      let up = null, upFail = "";
+      if (withFiles){
+        try{ up = await doUpload(t => { btn.innerHTML = '<span class="spinner"></span>' + t; }); }
+        catch(e){ console.error(e); upFail = e.message || "上傳失敗"; }
+      }
+      await sendText([].concat(j.sendText || [], up && up.sendText || []));
+      $("doneMsg").style.whiteSpace = "pre-line";
+      showDone(j.code === "dup" ? "這個網站您測過囉" : j.code === "reuse" ? "這個網站近期已有檢測" : j.code === "self" ? "決策卡已完成" : "測驗已送出", j.message);
+      if (j.code !== "dup"){
+        const info = DEMO ? (noSiteDemo ? { at: "12/06 14:30", site: "（沒有網站）", eta: "請點「上傳資料」送出 GAINS 表與主題簡報", left: 3, noSite: true, upload: true } : { at: "12/06 14:30", site: "example.com", eta: "約 10 分鐘後，在聊天室按「索取報告」領取", left: 2 }) : j.info;
+        showInfo(info);
+        if (up && up.warn && up.warn.length) $("doneMsg").textContent += "\n\n提醒：" + up.warn.join("\n");
+        $("promoHead").textContent = info && info.noSite ? "資料收到只是開始" : "看到分數只是開始";
+        $("upGo").hidden = !(info && info.upload || upFail);
+        if (info) upInfo.past = isPast();
+        if (info && (up || upFail)){
+          const d = el("div"); d.appendChild(el("span", "", "上傳資料"));
+          d.appendChild(el("div", "", up ? "已收到 " + up.count + " 項資料" : "檔案沒傳成功：" + upFail + "（可按「上傳資料」補傳）"));
+          $("info").appendChild(d);
+          if (up){
+            if (info.noSite) $("info").children[2].lastChild.textContent = "資料已收到，同仁會再與您聯繫";
+            if (up.left !== undefined) $("info").children[3].lastChild.textContent = up.left + " 次";
+            $("upGo").textContent = "補傳資料";
+          }
+        }
+        $("promo").style.display = "block"; $("bookBtn").style.display = "block";
+      }
+      window.scrollTo(0, 0);
+      stayOnDone();
+    }catch(e){
+      console.error(e);
+      btn.disabled = false; btn.textContent = "送出，開始測驗";
+      alert(e.message && e.message !== "failed" ? e.message : "送出失敗，請稍後再試一次。若持續失敗，請直接在聊天室留言，專人會協助您。");
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
