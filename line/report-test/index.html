@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>差異化AI快篩測驗｜FireBirdUSP</title>
+<!-- v35：完整報告頁（放在臨時官網底下）。網址 …/report/#r=報告代碼
+     只放 Apps Script 網址（不是金鑰）；報告內容用私密長碼向 Apps Script 讀取，金鑰都留在 Apps Script 指令碼屬性。 -->
+<script>
+  const CONFIG = {
+    ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec"   // 和快篩表單同一個 Apps Script 網址（…/exec）
+  };
+</script>
+<style>
+  body{margin:0;background:#FFF4F7;color:#2B1630;font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+  #wait{max-width:520px;margin:18vh auto 0;text-align:center;padding:0 20px;color:#7A6470}
+  #wait .dot{width:46px;height:46px;border-radius:50%;border:5px solid #F6D3E0;border-top-color:#EC3665;margin:0 auto 14px;animation:s 1s linear infinite}
+  #wait img{width:96px;display:block;margin:0 auto 16px;background:linear-gradient(120deg,#EC3665,#A51052);border-radius:10px;padding:8px 10px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="wait"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><div class="dot"></div><div id="msg">報告載入中…</div></div>
+<div id="report" hidden></div>
+<script>
+(function(){
+  function token(){
+    const h = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    return (h.get("r") || new URLSearchParams(location.search).get("r") || "").slice(0, 200);
+  }
+  function fail(t){ document.getElementById("msg").textContent = t; document.querySelector("#wait .dot").remove(); }
+  async function go(){
+    const t = token();
+    if (!t){ fail("找不到報告代碼，請回 LINE 傳「索取報告」重新取得連結。"); return; }
+    try{
+      const r = await fetch(CONFIG.ENDPOINT + "?action=reportData&r=" + encodeURIComponent(t), { cache: "no-store", credentials: "omit" });
+      const d = await r.json();
+      if (!d.ok) throw new Error("not ok");
+      const box = document.getElementById("report");
+      box.innerHTML = d.html;
+      // 報告裡的防複製小程式（同一個 Apps Script 產生）要重新放進頁面才會執行
+      box.querySelectorAll("script").forEach(function(old){ const s = document.createElement("script"); s.textContent = old.textContent; old.replaceWith(s); });
+      document.title = (d.title || "差異化AI快篩測驗") + "｜FireBirdUSP";
+      document.getElementById("wait").remove();
+      box.hidden = false;
+    }catch(e){
+      console.error(e);
+      fail("系統暫時忙碌，請稍後重新整理。若持續打不開，請回 LINE 傳「索取報告」。");
+    }
+  }
+  go();
+})();
+</script>
+</body>
+</html>
