@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
+<!-- v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>預約諮詢｜FireBirdUSP</title><meta name="robots" content="noindex">
 <style>/* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1），不連 Google Fonts */
@@ -94,6 +94,14 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
 .fld input,.fld textarea{width:100%;font:inherit;font-size:16px;border:2px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
 .fld input:focus,.fld textarea:focus{outline:none;border-color:var(--brick)}
 .fld.full{grid-column:1/-1}
+.bhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#FF8A1F,#EC3665);border-radius:16px;padding:14px 18px;color:#fff;margin:0 0 14px}
+.bhead img{height:40px;width:auto;display:block}
+.bhead span{font-weight:900;font-size:15px;letter-spacing:.5px;border-left:2px solid rgba(255,255,255,.6);padding-left:14px}
+.dnote{margin:10px 0 14px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--deep);font-weight:700;font-size:15px;text-align:left}
+.req{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--deep);font-size:12px;font-weight:700}
+.q{font-size:14px;font-weight:700;margin:14px 0 6px}
+.intro{background:#fff;border:2px solid var(--rule);border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:15px}
+.intro ol{margin:6px 0;padding-left:0;list-style:none}.intro li{margin:2px 0}
 .prefill{font-size:11px;color:var(--ok);font-weight:700;margin-left:6px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:16px;padding:12px;background:var(--soft);border-radius:10px}
 .consent input{width:20px;height:20px;accent-color:var(--brick);flex:none;margin-top:2px}
@@ -255,62 +263,53 @@ body.untested span.nt,body.untested em.nt{display:inline}
 
  <!-- ===== BNI 夥伴：預約一對一 ===== -->
  <section class="bni" id="secBni" hidden>
- <span class="eyebrow" style="background:linear-gradient(120deg,#FF8A1F,#EC3665)">BNI 夥伴專屬｜預約一對一</span>
- <h1>約一次一對一，<br>讓夥伴<em>說得清楚</em>您</h1>
- <p class="lead">夥伴想引薦您，也要說得清楚。先互相了解彼此的產品，再為您做差異化引薦測驗。</p>
+ <div class="bhead"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><span>BNI 夥伴專屬｜預約一對一</span></div>
+ <h1>BNI 一對一<br><em>引薦交流小卡</em></h1>
+ <p class="lead">謝謝您願意和 FireBirdUSP 進行一對一交流。先花約 2 分鐘介紹您的服務，讓我們在會議前就先認識您。</p>
  <div class="grid">
   <aside class="side">
    <div class="inv">
-    <h2>一對一怎麼進行</h2>
-    <div class="gi"><span class="ic">1</span><div><b>選一個時間</b><span>線上會議，Google Meet 或 LINE 視訊。</span></div></div>
-    <div class="gi"><span class="ic">2</span><div><b>互相介紹產品</b><span>我們也會分享 FireBirdUSP 適合引薦給誰。</span></div></div>
-    <div class="gi"><span class="ic">3</span><div><b>取得您的差異化引薦測驗</b><span>沒有官網也能做，結果傳到您的 LINE。</span></div></div>
+    <h2>這場一對一，我們會</h2>
+    <div class="gi"><span class="ic">①</span><div><b>了解彼此的服務</b><span>您做什麼、擅長幫誰；我們也介紹 FireBirdUSP。</span></div></div>
+    <div class="gi"><span class="ic">②</span><div><b>看看合作的機會</b><span>彼此的客戶有沒有重疊、能不能一起服務。</span></div></div>
+    <div class="gi"><span class="ic">③</span><div><b>互相引薦</b><span>把合適的客戶與夥伴介紹給對方。</span></div></div>
+    <p class="small" style="margin:10px 0 0">小卡寫得越具體，我們越容易幫您找到合適的引薦對象。</p>
    </div>
    <div class="get">
-    <h2>適合這樣的您</h2>
-    <div class="gi"><span class="ic">✓</span><div><b>沒有官網，主要靠夥伴引薦</b></div></div>
-    <div class="gi"><span class="ic">✓</span><div><b>夥伴想幫忙，但說不清楚您在做什麼</b></div></div>
-    <div class="gi"><span class="ic">✓</span><div><b>想讓口碑變成可以重複使用的行銷說法</b></div></div>
-    <p class="small" style="margin:10px 0 0">夥伴怎麼介紹您，客戶就怎麼認識您。說法一致、好記、講得出差異，引薦才傳得出去。</p>
+    <h2>一對一怎麼進行</h2>
+    <div class="gi"><span class="ic">1</span><div><b>填小卡＋選時間</b><span>約 2 分鐘，同一頁完成。</span></div></div>
+    <div class="gi"><span class="ic">2</span><div><b>線上會議約 1 小時</b><span>使用 Google Meet。</span></div></div>
+    <div class="gi"><span class="ic">3</span><div><b>會後互相引薦</b><span>正式介紹任何人之前，雙方都會再確認一次。</span></div></div>
    </div>
   </aside>
   <main>
    <form class="formCard" id="fb" novalidate>
     <div class="body">
-    <div class="step"><i>1</i>您在哪個分會？</div>
+    <div class="step"><i>1</i>介紹您的服務 <small>約 2 分鐘</small></div>
     <div class="fields">
-     <div class="fld"><label>分會名稱</label><input name="chapter" placeholder="例如：○○分會" maxlength="30"></div>
-     <div class="fld"><label>專業類別 <small>您在分會的代表行業</small></label><input name="industry" placeholder="例如：會計記帳" maxlength="30"></div>
-     <div class="fld full"><label>是誰介紹您來的 <small>選填</small></label><input name="via" placeholder="夥伴姓名" maxlength="30"></div>
+     <div class="fld"><label>您的姓名<span class="req">必填</span></label><input name="name" autocomplete="name" placeholder="王小明" maxlength="30" required></div>
+     <div class="fld"><label>公司／品牌名稱<span class="req">必填</span></label><input name="company" placeholder="公司或品牌名稱" maxlength="60" required></div>
+     <div class="fld full"><label>分會名稱<span class="req">必填</span></label><input name="chapter" placeholder="例如：○○分會" maxlength="30" required></div>
+     <div class="fld full"><label>您的行業別<span class="req">必填</span></label><input name="industry" placeholder="例如：會計記帳" maxlength="30" required></div>
+     <div class="fld full"><label>您的主要服務是什麼？擅長幫客戶解決哪些問題？<span class="req">必填</span></label><textarea name="help" rows="3" maxlength="300" required placeholder="例如：中小企業記帳、報稅，幫剛創業的老闆把帳一次理清楚"></textarea></div>
+     <div class="fld full"><label>您最希望被引薦給哪一類客戶或夥伴？<span class="req">必填</span> <small>請寫「類型」就好，不必寫任何人的姓名或聯絡方式</small></label><textarea name="meet" rows="3" maxlength="300" required placeholder="例如：剛成立 1–3 年的公司負責人"></textarea></div>
+     <div class="fld full"><label>聽到客戶說什麼話時，最適合把您引薦出去？<span class="req">必填</span></label><textarea name="signal" rows="2" maxlength="300" required placeholder="例如：「我想換一家記帳事務所」"></textarea></div>
     </div>
-    <div class="step"><i>2</i>最希望被引薦給誰？ <small>可複選</small></div>
-    <div class="chips">
-     <label class="chip"><input type="checkbox" name="targets" value="中小企業老闆"><span>中小企業老闆</span></label>
-     <label class="chip"><input type="checkbox" name="targets" value="公協學會"><span>公協學會</span></label>
-     <label class="chip"><input type="checkbox" name="targets" value="店家與餐飲"><span>店家與餐飲</span></label>
-     <label class="chip"><input type="checkbox" name="targets" value="專業人士"><span>專業人士</span></label>
-     <label class="chip"><input type="checkbox" name="targets" value="一般家庭"><span>一般家庭</span></label>
-     <label class="chip"><input type="checkbox" name="targets" value="其他"><span>其他</span></label>
+    <p class="q">這次一對一，您最期待什麼？<span class="req">必填</span> <small style="font-weight:500;color:var(--mute)">可複選</small></p>
+    <div class="chips" id="goals">
+     <label class="chip"><input type="checkbox" name="goals" value="了解彼此服務"><span>了解彼此服務</span></label>
+     <label class="chip"><input type="checkbox" name="goals" value="異業合作"><span>異業合作</span></label>
+     <label class="chip"><input type="checkbox" name="goals" value="交換引薦"><span>交換引薦</span></label>
+     <label class="chip"><input type="checkbox" name="goals" value="其他"><span>其他</span></label>
     </div>
-    <div class="fld" style="margin-top:10px"><label>一句話說說理想的引薦 <small>選填</small></label><input name="want" maxlength="100" placeholder="例如：正在換會務系統的公會秘書長"></div>
-    <div class="step"><i>3</i>選一對一的時間</div>
-    <div class="svc" style="margin-bottom:10px">
-     <label class="opt"><input type="radio" name="how" value="線上會議" checked><span class="box"><b>預約線上會議</b><span>Google Meet 或 LINE 視訊</span></span></label>
-    </div>
+    <div class="fld full" style="margin-top:12px"><label>其他想先讓我們知道的事 <small>選填</small></label><textarea name="note" rows="2" maxlength="500"></textarea></div>
+    <div class="step"><i>2</i>選線上會議時間 <small>約 1 小時</small></div>
     <div class="slots"></div>
-    <div class="step"><i>4</i>留下聯絡方式</div>
-    <div class="fields">
-     <div class="fld"><label>姓名</label><input name="name" autocomplete="name" placeholder="王小明" maxlength="30"></div>
-     <div class="fld"><label>手機</label><input name="phone" type="tel" inputmode="tel" placeholder="0912-345-678" maxlength="20"></div>
-     <div class="fld full"><label>公司或品牌</label><input name="company" placeholder="公司或品牌名稱" maxlength="60"></div>
+    <div class="fields" style="margin-top:12px">
+     <div class="fld"><label>手機 <small>選填，我們主要用 LINE 和您聯絡</small></label><input name="phone" type="tel" inputmode="tel" placeholder="0912-345-678" maxlength="20"></div>
     </div>
-    <p style="font-size:14px;font-weight:700;margin:14px 0 6px">有官網嗎？</p>
-    <div class="chips">
-     <label class="chip"><input type="radio" name="site" value="沒有" checked><span>沒有</span></label>
-     <label class="chip"><input type="radio" name="site" value="有"><span>有</span></label>
-    </div>
-    <div class="fld" id="burlW" style="margin-top:10px" hidden><label>官網網址 <small>一對一時可順便看 AI 快篩結果</small></label><input name="url" type="url" placeholder="https://" maxlength="200"></div>
     <label class="consent"><input type="checkbox" name="mkt" checked><span>我願意收到 BNI 夥伴相關的引薦活動與分享通知（隨時可在 LINE 取消）</span></label>
+    <p class="small">請勿填寫身分證、金融帳號、信用卡、密碼等敏感資料，也不必提供尚未同意被介紹者的聯絡資料。</p>
     <p class="err"></p>
     <button class="submit" type="submit">預約一對一<small class="goSub">請先選時間</small></button>
     <p class="small" style="text-align:center;margin-top:8px">送出後會在 LINE 收到確認訊息，時間以確認訊息為準。</p>
@@ -326,6 +325,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
    <div class="tick">✓</div>
    <h2 id="doneTitle">預約已送出</h2>
    <p class="small" id="doneSub">我們會在服務時段內，用 LINE 和您確認。</p>
+   <p class="dnote" id="doneNote" hidden></p>
    <div class="sum" id="sum"></div>
    <p style="text-align:left;font-weight:900;margin:0" id="prepTitle">會談前可以先準備</p>
    <ul class="prep" id="prep"></ul>
@@ -342,7 +342,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.has("demo"), DEMO_K = Q.get("demo") || "";
   const $ = id => document.getElementById(id);
-  let accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false;
+  let accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};
   const sel = { fa: null, fb: null };   // 每張表單選到的時段 'yyyy-MM-dd HH:mm'
 
   function readParams(){   // LIFF 第一次開啟時參數可能放在 liff.state
@@ -353,6 +353,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     src = (q.get("src") || "").slice(0, 40);
     aud = q.get("aud") || "";                    // v35：入口（BNI QR）回報來源
     bniFlag = q.get("bni") === "1";              // v35：從 BNI 卡「預約下午場諮詢」進來，自動勾我是 BNI 夥伴
+    track = {}; ["source", "segment", "campaign", "entry", "entry_version"].forEach(k => { const v = (q.get(k) || "").slice(0, 40); if (/^[\w.\-]*$/.test(v)) track[k] = v; });   // v46：追蹤參數
   }
 
   /* 20 點分數圓環（和報告同款）；total=null 畫問號 */
@@ -372,8 +373,8 @@ body.untested span.nt,body.untested em.nt{display:inline}
   function render(){
     const f = type === "bni" ? $("fb") : $("fa");
     $("secAi").hidden = type === "bni"; $("secBni").hidden = type !== "bni";
-    $("ftTitle").textContent = type === "bni" ? "差異化引薦測驗" : "差異化AI快篩測驗";
-    document.title = (type === "bni" ? "BNI 夥伴預約一對一" : "預約諮詢") + "｜FireBirdUSP";
+    $("ftTitle").textContent = type === "bni" ? "BNI 一對一引薦交流" : "差異化AI快篩測驗";
+    document.title = (type === "bni" ? "BNI 一對一引薦交流小卡" : "預約諮詢") + "｜FireBirdUSP";
     const p = data.prefill || {};
     ["name", "company", "url", "chapter"].forEach(k => { if (p[k] && f[k] && !f[k].value) f[k].value = p[k]; });
     if (type === "ai"){
@@ -453,13 +454,17 @@ body.untested span.nt,body.untested em.nt{display:inline}
     showErr(f, "");
     const v = n => (f[n] && f[n].value || "").trim();
     const checks = n => Array.from(f.querySelectorAll('[name="' + n + '"]:checked')).map(x => x.value);
-    if (!v("name")){ showErr(f, "請填姓名。"); f.name.focus(); return; }
-    if (v("phone").replace(/\D/g, "").length < 8){ showErr(f, "請填正確的手機號碼。"); f.phone.focus(); return; }
+    if (!v("name")){ showErr(f, type === "bni" ? "請填寫「您的姓名」。" : "請填姓名。"); f.name.focus(); return; }
+    if (type === "bni"){   // v46：引薦交流小卡必填
+      const need = [["company", "公司／品牌名稱"], ["chapter", "分會名稱"], ["industry", "您的行業別"], ["help", "您的主要服務是什麼？擅長幫客戶解決哪些問題？"], ["meet", "您最希望被引薦給哪一類客戶或夥伴？"], ["signal", "聽到客戶說什麼話時，最適合把您引薦出去？"]];
+      for (const [k, t] of need) if (!v(k)){ showErr(f, "請填寫「" + t + "」。"); f[k].focus(); return; }
+      if (!checks("goals").length){ showErr(f, "請勾選「這次一對一，您最期待什麼？」"); $("goals").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    }
+    if ((type !== "bni" || v("phone")) && v("phone").replace(/\D/g, "").length < 8){ showErr(f, "請填正確的手機號碼。"); f.phone.focus(); return; }
     if (!sel[f.id]){ showErr(f, "請選一個時段。"); return; }
     const body = { action: "book", at: accessToken, type: type, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked) };
     if (type === "ai") Object.assign(body, { svc: (f.querySelector('[name="svc"]:checked') || {}).value, pains: checks("pains"), note: v("note") });
-    else Object.assign(body, { chapter: v("chapter"), industry: v("industry"), via: v("via"), targets: checks("targets"), want: v("want"),
-      site: (f.querySelector('[name="site"]:checked') || {}).value, how: (f.querySelector('[name="how"]:checked') || {}).value });
+    else Object.assign(body, { chapter: v("chapter"), industry: v("industry"), help: v("help"), meet: v("meet"), signal: v("signal"), goals: checks("goals"), note: v("note"), how: "線上會議" }, track);   // v46
     const btn = f.querySelector(".submit"); btn.disabled = true; btn.firstChild.textContent = "送出中…";
     let res;
     if (DEMO) res = { ok: true, slot: label(sel[f.id]) };
@@ -472,6 +477,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     btn.disabled = false; btn.firstChild.textContent = type === "bni" ? "預約一對一" : "送出預約";
     if (!res.ok){
       showErr(f, res.message || "系統暫時忙碌，請稍後再試。");
+      if (res.field && f[res.field] && f[res.field].focus) f[res.field].focus();   // v46
       if (res.code === "taken") reload();
       return;
     }
@@ -482,14 +488,15 @@ body.untested span.nt,body.untested em.nt{display:inline}
   async function done(f, body, res){
     $("secAi").hidden = $("secBni").hidden = true; $("sticky").hidden = true; $("done").hidden = false;
     const rows = type === "bni"
-      ? [["分會", body.chapter || "—"], ["方式", body.how], ["時間", res.slot], ["聯絡", body.name + "｜" + body.phone]]
+      ? [["公司", body.company || "—"], ["方式", "線上會議（約 1 小時）"], ["時間", res.slot], ["姓名", body.name]]
       : [["公司", body.company || "—"], ["想談", body.svc], ["時段", res.slot + " 線上會談"], ["聯絡", body.name + "｜" + body.phone]];
     $("doneTitle").textContent = type === "bni" ? "一對一已預約" : "預約已送出";
     $("doneSub").textContent = "我們會在服務時段內，用 LINE 和您確認" + (type === "bni" ? "時間與方式。" : "。");
+    $("doneNote").hidden = type !== "bni"; $("doneNote").textContent = "✓ 預約完成，將會同步透過 LINE 通知您這次一對一的預約時間。";   // v46b
     $("sum").innerHTML = rows.map(r => "<div><span>" + r[0] + "</span><b>" + esc(r[1]) + "</b></div>").join("");
     $("prepTitle").textContent = type === "bni" ? "見面前可以先想想" : "會談前可以先準備";
     $("prep").innerHTML = (type === "bni"
-      ? ["您最常被夥伴怎麼介紹？", "最近一位客戶為什麼選您？", "您最想認識的 1 種人"]
+      ? ["您最想讓夥伴認識的 1 項服務", "最近一位滿意的客戶是什麼樣的人", "您最想被引薦的 1 種客戶或夥伴"]
       : ["最想主打的產品或服務，和它的主要客戶是誰", "最近一次客戶說「選你們的原因」", "官網後台或負責窗口（有的話）"]).map(x => "<li>" + esc(x) + "</li>").join("");
     window.scrollTo(0, 0);
     if (DEMO) return;
@@ -503,20 +510,20 @@ body.untested span.nt,body.untested em.nt{display:inline}
   ["fa", "fb"].forEach(id => {
     const f = $(id);
     f.addEventListener("submit", e => { e.preventDefault(); submit(f); });
-    f.addEventListener("change", () => { if (id === "fb") $("burlW").hidden = (f.querySelector('[name="site"]:checked') || {}).value !== "有"; updSticky(); });
+    f.addEventListener("change", () => updSticky());
   });
   $("stGo").addEventListener("click", e => {
     e.preventDefault(); const f = type === "bni" ? $("fb") : $("fa");
-    if (f.name.value.trim() && f.phone.value.trim()) submit(f); else { f.name.scrollIntoView({ behavior: "smooth", block: "center" }); f.name.focus(); }
+    if (type === "bni" || (f.name.value.trim() && f.phone.value.trim())) submit(f); else { f.name.scrollIntoView({ behavior: "smooth", block: "center" }); f.name.focus(); }
   });
 
   async function init(){
-    const r = await fetch(CONFIG.ENDPOINT + "?action=bookInit&type=" + type + "&at=" + encodeURIComponent(accessToken));
+    const r = await fetch(CONFIG.ENDPOINT + "?action=bookInit&type=" + type + "&at=" + encodeURIComponent(accessToken) + (type === "bni" ? "&" + new URLSearchParams(track).toString() : ""));   // v46
     return r.json();
   }
   function demoData(){
     const days = [], base = new Date(); let i = 1;
-    const times = type === "bni" ? ["10:30", "14:00", "16:00"] : ["10:00", "11:00", "14:00", "15:30", "16:30"];
+    const times = type === "bni" ? ["09:30", "11:00"] : ["14:00", "16:00"];   // v46
     while (days.length < 8){
       const d = new Date(base); d.setDate(base.getDate() + i++); if (d.getDay() === 0 || d.getDay() === 6) continue;
       const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -546,7 +553,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
       document.querySelectorAll('input[name="bni"]').forEach(function(x){ x.checked = bniFlag; });
       data = await init();
       if (!data.ok){ $("hello").textContent = data.message || "系統暫時忙碌，請稍後再試。"; return; }
-      $("hello").textContent = (data.name ? data.name + "，您好！" : "") + "選好時間，1 分鐘完成預約";
+      $("hello").textContent = (data.name ? data.name + "，您好！" : "") + (type === "bni" ? "填好小卡、選好時間，約 2 分鐘完成" : "選好時間，1 分鐘完成預約");
       render();
     }catch(e){
       console.error(e);
