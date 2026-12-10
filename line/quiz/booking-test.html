@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
+<!-- v46g（2026-12-10）：載入失敗顯示原因。v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>預約諮詢｜FireBirdUSP</title><meta name="robots" content="noindex">
 <style>/* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1），不連 Google Fonts */
@@ -342,7 +342,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.has("demo"), DEMO_K = Q.get("demo") || "";
   const $ = id => document.getElementById(id);
-  let accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};
+  let stage = "", accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};
   const sel = { fa: null, fb: null };   // 每張表單選到的時段 'yyyy-MM-dd HH:mm'
 
   function readParams(){   // LIFF 第一次開啟時參數可能放在 liff.state
@@ -518,8 +518,10 @@ body.untested span.nt,body.untested em.nt{display:inline}
   });
 
   async function init(){
+    stage = "讀取可約時段";
     const r = await fetch(CONFIG.ENDPOINT + "?action=bookInit&type=" + type + "&at=" + encodeURIComponent(accessToken) + (type === "bni" ? "&" + new URLSearchParams(track).toString() : ""));   // v46
-    return r.json();
+    const txt = await r.text();
+    try{ return JSON.parse(txt); }catch(e){ throw new Error("伺服器沒有回傳資料（HTTP " + r.status + "）"); }   // v46g：Apps Script 回 HTML／登入頁時
   }
   function demoData(){
     const days = [], base = new Date(); let i = 1;
@@ -544,20 +546,27 @@ body.untested span.nt,body.untested em.nt{display:inline}
       $("hello").textContent = "預覽模式（未連接 LINE，送出不會寫入）";
       data = demoData(); render(); return;
     }
+    const MANUAL = "請關閉後從 LINE 聊天室重新開啟；若仍無法使用，請直接在聊天室留言「預約一對一」，同仁會和您確認時間。";
+    const slow = setTimeout(() => { if (!data) $("hello").textContent = "仍在載入（" + stage + "）… 超過 30 秒還沒出現，" + MANUAL; }, 15000);   // v46g
     try{
+      stage = "LINE 初始化";
+      if (typeof liff === "undefined") throw new Error("LINE 元件沒有載入");
       await liff.init({ liffId: CONFIG.LIFF_ID });
       readParams();
+      stage = "LINE 登入";
       if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
       accessToken = liff.getAccessToken() || "";
       if (aud === "bni" || aud === "brand") fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "hello", at: accessToken, aud: aud, src: src }) }).catch(function(){});   // v35
       document.querySelectorAll('input[name="bni"]').forEach(function(x){ x.checked = bniFlag; });
       data = await init();
-      if (!data.ok){ $("hello").textContent = data.message || "系統暫時忙碌，請稍後再試。"; return; }
+      clearTimeout(slow);
+      if (!data.ok){ $("hello").textContent = (data.message || "系統暫時忙碌，請稍後再試。") + (data.code === "error" ? "（" + MANUAL + "）" : ""); return; }
       $("hello").textContent = (data.name ? data.name + "，您好！" : "") + (type === "bni" ? "填好小卡、選好時間，約 2 分鐘完成" : "選好時間，1 分鐘完成預約");
       render();
     }catch(e){
       console.error(e);
-      $("hello").textContent = "LINE 連線失敗，請關閉後從 LINE 聊天室重新開啟。";
+      clearTimeout(slow);
+      $("hello").textContent = "無法載入（" + stage + "：" + ((e && e.message) || e) + "）。" + MANUAL;   // v46g：顯示卡在哪一步
     }
   }
   start();
