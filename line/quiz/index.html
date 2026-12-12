@@ -11,6 +11,7 @@
   @font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-400-sub.woff2") format("woff2");font-weight:400;font-display:swap}
   @font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-700-sub.woff2") format("woff2");font-weight:700;font-display:swap}
 </style>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://api.line.me"><link rel="dns-prefetch" href="https://static.line-scdn.net">
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
   /* ====== 設定區：部署前請改 LIFF_ID 與 ENDPOINT ====== */
@@ -25,6 +26,9 @@
     PRIVACY_URL: "",                          // v44：隱私權政策網址（有填才在頁尾顯示連結）
     OA_ID: "@228ixasd"                  // 例如 @firebirdusp；不是從自家聊天室打開時，用它帶客戶到官方帳號
   };
+  /* v47：頁面一打開就先叫醒 Apps Script（和 LINE 初始化同時進行，不等結果） */
+  try{ if (!new URLSearchParams(location.search).has("demo")) fetch(CONFIG.ENDPOINT + "?action=ping", { cache: "no-store" }).catch(function(){}); }catch(e){}
+
 
 </script>
 <style>
@@ -313,7 +317,7 @@
     <button type="button" class="ghost" id="histClose">關閉</button>
   </div>
   <form id="f" novalidate>
-    <div class="hello" id="hello">正在連接 LINE…</div>
+    <div class="hello" id="hello">正在連接 LINE…（表單可以先填）</div>
 
     <div class="notice" id="notice"></div>
     <div class="aiHead" id="aiHead">
@@ -655,11 +659,12 @@
       if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
       accessToken = liff.getAccessToken() || "";
       sayHello();   // v35：官網入口（?aud=brand）回報來源
+      window.__histP = fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) }).then(r => r.json()).catch(() => null);   // v47：紀錄先在背景抓，選「官網 AI 快篩」時不用再等
+      prefill();   // v47：預填不用等大頭貼
       const p = await liff.getProfile();
       hello.innerHTML = "";
       if (p.pictureUrl){ const img = new Image(); img.src = p.pictureUrl; img.alt = ""; hello.appendChild(img); }
       hello.appendChild(document.createTextNode(p.displayName + "，您好！只要 1 分鐘填寫"));
-      prefill();
       window.__fbReady = true;
       if (window.__fbMode === "ai") loadHistory();   // v44：選了官網 AI 快篩才看紀錄
     }catch(e){
@@ -673,8 +678,8 @@
     try{
       let j = noSiteDemo ? { ok: true, records: [], used: 1, max: 3, left: 2, upload: { on: true, need: true, done: "12/05 22:16" }, noSite: { date: "12/05", files: 2, counted: true } } : { ok: true, records: [{ domain: "example.com", date: "12/06", ready: true, score: 72 }, { domain: "my-brand.tw", date: "11/28", ready: false }], used: 2, max: 3, left: 1 };
       if (!DEMO){
-        const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) });
-        j = await r.json();
+        const pre = window.__histP; window.__histP = null;   // v47：用背景先抓好的（只用一次，之後再開就重抓）
+        j = (pre && await pre) || await (await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "history", at: accessToken }) })).json();
       }
       if (j.ok && j.upload){ upInfo = { on: DEMO || !!j.upload.on, past: !!j.upload.past }; if ($("chamber").value) layout(); }
       const need = !!(j.ok && j.upload && j.upload.need);

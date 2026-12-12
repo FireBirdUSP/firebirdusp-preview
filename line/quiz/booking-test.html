@@ -5,6 +5,7 @@
 <style>/* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1），不連 Google Fonts */
 @font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-400-sub.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"FB Noto TC";src:url("/firebirdusp-preview/line/fonts/NotoSansTC-700-sub.woff2") format("woff2");font-weight:700;font-display:swap}</style>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://api.line.me"><link rel="dns-prefetch" href="https://static.line-scdn.net">
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
   /* ====== 設定區：部署前請改這三個 ====== */
@@ -13,6 +14,9 @@
     ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",         // 和快篩表單同一個 Apps Script 網址（…/exec）
     OA_ID: "@228ixasd"                  // 例如 @firebirdusp
   };
+  /* v47：頁面一打開就先叫醒 Apps Script（和 LINE 初始化同時進行，不等結果） */
+  try{ if (!new URLSearchParams(location.search).has("demo")) fetch(CONFIG.ENDPOINT + "?action=ping", { cache: "no-store" }).catch(function(){}); }catch(e){}
+
 </script>
 <style>
 :root{--bg:#FFF4F7;--panel:#fff;--ink:#3A0F24;--mute:#7A6470;--rule:#F0D6E2;--brick:#EC3665;--deep:#A51052;--no:#D81F3A;--ok:#1E9E5A;--part:#B87A00;--soft:#FCE8EF;--grad:linear-gradient(120deg,#EC3665,#A51052)}
@@ -176,12 +180,14 @@ body.untested span.nt,body.untested em.nt{display:inline}
  .times{grid-template-columns:repeat(3,minmax(0,1fr))}
  .day .box b{font-size:17px}
 }
+.skel{max-width:560px;margin:6px 0 14px}.skel i{display:block;height:16px;border-radius:10px;margin:10px 0;background:linear-gradient(90deg,#f6dbe5 25%,#fdeef3 50%,#f6dbe5 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}.skel i.h{height:34px;width:70%}.skel i.c{height:150px;border-radius:18px}.skel i.s{width:55%}.skel .tm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.skel .tm i{height:44px;margin:0}@keyframes sk{to{background-position:-200% 0}}
 </style></head>
 <body>
 <div class="in">
  <div class="bbar"><span class="bl"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><i>精準差異化行銷</i></span><span class="bs">先找到客戶選你的理由，再決定錢花在哪。</span></div>
  <div class="pv" id="pv" hidden>預覽：<a href="?demo" data-k="t">AI快篩・已檢測</a><a href="?demo=none" data-k="n">AI快篩・未檢測</a><a href="?demo=bni" data-k="b">BNI 一對一</a><span style="opacity:.7">（只在 ?demo 出現，不連 LINE）</span></div>
- <p class="small" id="hello" style="margin:0 0 8px">載入中…</p>
+ <p class="small" id="hello" style="margin:0 0 8px">正在讀取您的資料與可約時段…</p>
+ <div class="skel" id="skel" aria-hidden="true"><i class="h"></i><i class="s"></i><i class="c"></i><div class="tm"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>   <!-- v47：讀取中先顯示骨架 -->
 
  <!-- ===== AI 快篩：預約諮詢 ===== -->
  <section class="ai" id="secAi" hidden>
@@ -544,10 +550,10 @@ body.untested span.nt,body.untested em.nt{display:inline}
       $("pv").hidden = false;
       document.querySelectorAll("#pv a").forEach(a => a.classList.toggle("on", a.dataset.k === (DEMO_K === "bni" ? "b" : DEMO_K === "none" ? "n" : "t")));
       $("hello").textContent = "預覽模式（未連接 LINE，送出不會寫入）";
-      data = demoData(); render(); return;
+      $("skel") && $("skel").remove(); data = demoData(); render(); return;
     }
     const MANUAL = "請關閉後從 LINE 聊天室重新開啟；若仍無法使用，請直接在聊天室留言「預約一對一」，同仁會和您確認時間。";
-    const slow = setTimeout(() => { if (!data) $("hello").textContent = "仍在載入（" + stage + "）… 超過 30 秒還沒出現，" + MANUAL; }, 15000);   // v46g
+    const slow = setTimeout(() => { if (!data) $("hello").textContent = "仍在載入（" + stage + "），第一次開啟會比較久… 超過 30 秒還沒出現，" + MANUAL; }, 12000);   // v46g
     try{
       stage = "LINE 初始化";
       if (typeof liff === "undefined") throw new Error("LINE 元件沒有載入");
@@ -558,14 +564,18 @@ body.untested span.nt,body.untested em.nt{display:inline}
       accessToken = liff.getAccessToken() || "";
       if (aud === "bni" || aud === "brand") fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "hello", at: accessToken, aud: aud, src: src }) }).catch(function(){});   // v35
       document.querySelectorAll('input[name="bni"]').forEach(function(x){ x.checked = bniFlag; });
+      stage = "讀取可約時段";
+      $("hello").textContent = "正在讀取可約時段…";
       data = await init();
       clearTimeout(slow);
+      $("skel") && $("skel").remove();   // v47
       if (!data.ok){ $("hello").textContent = (data.message || "系統暫時忙碌，請稍後再試。") + (data.code === "error" ? "（" + MANUAL + "）" : ""); return; }
       $("hello").textContent = (data.name ? data.name + "，您好！" : "") + (type === "bni" ? "填好小卡、選好時間，約 2 分鐘完成" : "選好時間，1 分鐘完成預約");
       render();
     }catch(e){
       console.error(e);
       clearTimeout(slow);
+      $("skel") && $("skel").remove();   // v47
       $("hello").textContent = "無法載入（" + stage + "：" + ((e && e.message) || e) + "）。" + MANUAL;   // v46g：顯示卡在哪一步
     }
   }
