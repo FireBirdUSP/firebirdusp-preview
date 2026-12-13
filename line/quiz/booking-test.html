@@ -75,6 +75,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
 .opt .box span{display:block;font-size:13px;color:var(--mute);line-height:1.45}
 .opt input:checked+.box{border-color:var(--brick);background:#FFF0F5;box-shadow:0 0 0 3px rgba(236,54,101,.15)}
 .opt input:focus-visible+.box{outline:3px solid var(--deep);outline-offset:2px}
+.svcNote{margin:-8px 0 22px;padding:12px 14px;border-radius:12px;background:#FFF0F5;border:1px solid #F6C9DA;max-width:60ch}.svcNote b{display:block;font-size:15px;color:var(--deep)}.svcNote span{display:block;font-size:13px;color:var(--mute);margin-top:2px}   /* v48 */
 .rec{position:absolute;top:-9px;right:10px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{cursor:pointer}
@@ -197,6 +198,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
  <p class="who t" id="who"></p>
  <p class="lead t">選一個方便的時段，我們會帶著您的快篩結果一起看：先補哪裡、怎麼補、哪些可以先不花錢。</p>
  <p class="lead nt">選一個方便的時段，帶著您的官網一起聊：客戶現在看得到什麼、看不到什麼、錢該先花在哪。</p>
+ <p class="svcNote" id="svcNote" hidden><b>我們會依您的狀況說明適合的方案與費用，諮詢不收費</b><span>諮詢後會提供專屬報價</span></p>   <!-- v48 -->
  <div class="grid">
   <aside class="side">
    <div class="sc t">
@@ -348,6 +350,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.has("demo"), DEMO_K = Q.get("demo") || "";
   const $ = id => document.getElementById(id);
+  let plan = "";   // v48：從「服務與方案」頁帶入的方案
   let stage = "", accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};
   const sel = { fa: null, fb: null };   // 每張表單選到的時段 'yyyy-MM-dd HH:mm'
 
@@ -357,6 +360,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     if (st){ try{ q = new URLSearchParams((st.split("?")[1] || "")); }catch(e){} }
     type = (q.get("type") || new URLSearchParams(location.search).get("type") || "ai") === "bni" ? "bni" : "ai";
     src = (q.get("src") || "").slice(0, 40);
+    plan = (q.get("plan") || "").trim().slice(0, 40);   // v48
     aud = q.get("aud") || "";                    // v35：入口（BNI QR）回報來源
     bniFlag = q.get("bni") === "1";              // v35：從 BNI 卡「預約下午場諮詢」進來，自動勾我是 BNI 夥伴
     track = {}; ["source", "segment", "campaign", "entry", "entry_version"].forEach(k => { const v = (q.get(k) || "").slice(0, 40); if (/^[\w.\-]*$/.test(v)) track[k] = v; });   // v46：追蹤參數
@@ -381,6 +385,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     $("secAi").hidden = type === "bni"; $("secBni").hidden = type !== "bni";
     $("ftTitle").textContent = type === "bni" ? "BNI 一對一引薦交流" : "差異化AI快篩測驗";
     document.title = (type === "bni" ? "BNI 一對一引薦交流小卡" : "預約諮詢") + "｜FireBirdUSP";
+    if (type === "ai" && src === "line_svc") svcMenu(f);   // v48
     const p = data.prefill || {};
     ["name", "company", "url", "chapter"].forEach(k => { if (p[k] && f[k] && !f[k].value) f[k].value = p[k]; });
     if (type === "ai"){
@@ -395,7 +400,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
         $("gap").textContent = r.gap; $("gapBox").hidden = !r.gap;
         $("get1").textContent = r.nGaps > 0 ? "剩下 " + r.nGaps + " 個缺口的先後順序" : "接下來最值得做的事";
         $("get2").textContent = r.red.length ? "「" + r.red.join("」「") + "」" + (r.red.length > 1 ? r.red.length + " 個" : "") + "紅燈的改法" : "黃燈變綠燈的改法";
-        f.querySelectorAll('[name="svc"]').forEach(x => { if (x.value === r.rec){ x.checked = true; x.closest(".opt").querySelector(".rec").hidden = false; } });
+        if (src !== "line_svc") f.querySelectorAll('[name="svc"]').forEach(x => { if (x.value === r.rec){ x.checked = true; x.closest(".opt").querySelector(".rec").hidden = false; } });
         if (r.red.includes("找得到")) f.querySelector('[value="AI 找不到我"]').checked = true;
         if (r.red.includes("看得懂")) f.querySelector('[value="產品頁看不懂"]').checked = true;
         if (r.red.includes("信得過")) f.querySelector('[value="和同業差在哪"]').checked = true;
@@ -408,6 +413,18 @@ body.untested span.nt,body.untested em.nt{display:inline}
     drawSlots(f);
     if (data.has){ showErr(f, "您已經預約了 " + data.has + "，如要改時間，請直接在聊天室留言，同仁會協助您。"); f.querySelector(".submit").disabled = true; }
     $("sticky").hidden = false; updSticky();
+  }
+
+  /* v48：從「服務與方案」頁進來：選項換成四大服務；有帶方案就先勾好（客戶可以改）；從第一層「預約諮詢」進來（沒帶方案）就留空讓客戶自己選 */
+  const SVC_MENU = [["品牌診斷與優化", "讓客戶和 AI 主動找到我"], ["商會引薦力打造", "讓人脈變成長期的引薦力"], ["差異化介面設計", "讓我的網站畫面成為銷售優勢"], ["精準廣告投放", "讓廣告精準找到對的客戶"], ["還不確定", "先聊聊，再幫您判斷"]];
+  function svcMenu(f){
+    if (f.dataset.svcMenu) return; f.dataset.svcMenu = "1";
+    $("svcNote").hidden = false;
+    const list = SVC_MENU.slice();
+    if (plan && !list.some(x => x[0] === plan)) list.unshift([plan, "您剛才在「服務與方案」選的方案"]);
+    $("svcBox").innerHTML = list.map(x => '<label class="opt"><input type="radio" name="svc" value="' + esc(x[0]) + '"' + (x[0] === plan ? " checked" : "") + '><span class="box"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></span>' + (x[0] === plan ? '<span class="rec">您剛才選的</span>' : "") + '</label>').join("");
+    $("svcBox").querySelectorAll("input").forEach(x => x.addEventListener("change", updSticky));
+    const st = f.querySelector(".step"); if (st) st.lastChild.textContent = "想了解的服務";
   }
 
   function drawSlots(f){
@@ -467,6 +484,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
       if (!checks("goals").length){ showErr(f, "請勾選「這次一對一，您最期待什麼？」"); $("goals").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     }
     if ((type !== "bni" || v("phone")) && v("phone").replace(/\D/g, "").length < 8){ showErr(f, "請填正確的手機號碼。"); f.phone.focus(); return; }
+    if (type === "ai" && !f.querySelector('[name="svc"]:checked')){ showErr(f, "請選擇想了解的服務。"); $("svcBox").scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // v48
     if (!sel[f.id]){ showErr(f, "請選一個時段。"); return; }
     const body = { action: "book", at: accessToken, type: type, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked) };
     if (type === "ai") Object.assign(body, { svc: (f.querySelector('[name="svc"]:checked') || {}).value, pains: checks("pains"), note: v("note") });
@@ -546,6 +564,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
 
   async function start(){
     if (DEMO){
+      readParams();   // v48：預覽也讀 src／plan
       type = DEMO_K === "bni" ? "bni" : "ai";
       $("pv").hidden = false;
       document.querySelectorAll("#pv a").forEach(a => a.classList.toggle("on", a.dataset.k === (DEMO_K === "bni" ? "b" : DEMO_K === "none" ? "n" : "t")));
