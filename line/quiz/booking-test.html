@@ -75,6 +75,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFC9D8 62%)}
 .opt .box span{display:block;font-size:13px;color:var(--mute);line-height:1.45}
 .opt input:checked+.box{border-color:var(--brick);background:#FFF0F5;box-shadow:0 0 0 3px rgba(236,54,101,.15)}
 .opt input:focus-visible+.box{outline:3px solid var(--deep);outline-offset:2px}
+h1.sv{display:none}body.svcmode #secAi>h1.sv{display:block}body.svcmode #secAi>h1.t,body.svcmode #secAi>h1.nt,body.svcmode #secAi>.who,body.svcmode #secAi>.lead,body.svcmode #secAi .side{display:none!important}body.svcmode #secAi .grid{grid-template-columns:minmax(0,1fr)}body.svcmode .svcNote{margin:0 0 22px}   /* v48b */
 .svcNote{margin:-8px 0 22px;padding:12px 14px;border-radius:12px;background:#FFF0F5;border:1px solid #F6C9DA;max-width:60ch}.svcNote b{display:block;font-size:15px;color:var(--deep)}.svcNote span{display:block;font-size:13px;color:var(--mute);margin-top:2px}   /* v48 */
 .rec{position:absolute;top:-9px;right:10px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -198,6 +199,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
  <p class="who t" id="who"></p>
  <p class="lead t">選一個方便的時段，我們會帶著您的快篩結果一起看：先補哪裡、怎麼補、哪些可以先不花錢。</p>
  <p class="lead nt">選一個方便的時段，帶著您的官網一起聊：客戶現在看得到什麼、看不到什麼、錢該先花在哪。</p>
+ <h1 class="sv">預約諮詢</h1>   <!-- v48b -->
  <p class="svcNote" id="svcNote" hidden><b>我們會依您的狀況說明適合的方案與費用，諮詢不收費</b><span>諮詢後會提供專屬報價</span></p>   <!-- v48 -->
  <div class="grid">
   <aside class="side">
@@ -401,9 +403,9 @@ body.untested span.nt,body.untested em.nt{display:inline}
         $("get1").textContent = r.nGaps > 0 ? "剩下 " + r.nGaps + " 個缺口的先後順序" : "接下來最值得做的事";
         $("get2").textContent = r.red.length ? "「" + r.red.join("」「") + "」" + (r.red.length > 1 ? r.red.length + " 個" : "") + "紅燈的改法" : "黃燈變綠燈的改法";
         if (src !== "line_svc") f.querySelectorAll('[name="svc"]').forEach(x => { if (x.value === r.rec){ x.checked = true; x.closest(".opt").querySelector(".rec").hidden = false; } });
-        if (r.red.includes("找得到")) f.querySelector('[value="AI 找不到我"]').checked = true;
-        if (r.red.includes("看得懂")) f.querySelector('[value="產品頁看不懂"]').checked = true;
-        if (r.red.includes("信得過")) f.querySelector('[value="和同業差在哪"]').checked = true;
+        if (src !== "line_svc" && r.red.includes("找得到")) f.querySelector('[value="AI 找不到我"]').checked = true;
+        if (src !== "line_svc" && r.red.includes("看得懂")) f.querySelector('[value="產品頁看不懂"]').checked = true;
+        if (src !== "line_svc" && r.red.includes("信得過")) f.querySelector('[value="和同業差在哪"]').checked = true;
         if (!f.company.value) f.company.value = r.brand || "";
       } else {
         $("ringQ").innerHTML = ring(null);
@@ -419,7 +421,8 @@ body.untested span.nt,body.untested em.nt{display:inline}
   const SVC_MENU = [["品牌診斷與優化", "讓客戶和 AI 主動找到我"], ["商會引薦力打造", "讓人脈變成長期的引薦力"], ["差異化介面設計", "讓我的網站畫面成為銷售優勢"], ["精準廣告投放", "讓廣告精準找到對的客戶"], ["還不確定", "先聊聊，再幫您判斷"]];
   function svcMenu(f){
     if (f.dataset.svcMenu) return; f.dataset.svcMenu = "1";
-    $("svcNote").hidden = false;
+    $("svcNote").hidden = false; document.body.classList.add("svcmode");
+    const eb = document.querySelector("#secAi .eyebrow"); if (eb) eb.textContent = "服務與方案｜預約諮詢";   // v48b
     const list = SVC_MENU.slice();
     if (plan && !list.some(x => x[0] === plan)) list.unshift([plan, "您剛才在「服務與方案」選的方案"]);
     $("svcBox").innerHTML = list.map(x => '<label class="opt"><input type="radio" name="svc" value="' + esc(x[0]) + '"' + (x[0] === plan ? " checked" : "") + '><span class="box"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></span>' + (x[0] === plan ? '<span class="rec">您剛才選的</span>' : "") + '</label>').join("");
