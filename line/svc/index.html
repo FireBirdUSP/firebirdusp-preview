@@ -28,7 +28,7 @@ var CONFIG = {
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei','TC',system-ui,sans-serif;background:#F6F3F7;color:var(--ink);display:flex;justify-content:center}
-.phone{position:relative;width:100%;max-width:420px;min-height:100vh;background:#FFF3F9;overflow:hidden;overflow:clip;isolation:isolate}
+.phone{position:relative;width:100%;max-width:420px;min-height:100vh;min-height:100dvh;background:#FFF3F9;overflow:hidden;overflow:clip;isolation:isolate}
 .phone::before,.phone::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(32px);opacity:.55;pointer-events:none}
 .phone::before{width:340px;height:340px;left:-120px;top:-60px;background:radial-gradient(circle,#FF66B3,transparent 65%);animation:drift1 14s ease-in-out infinite alternate}
 .phone::after{width:360px;height:360px;right:-140px;bottom:-80px;background:radial-gradient(circle,#7DB3FF,transparent 65%);animation:drift2 16s ease-in-out infinite alternate}
@@ -52,7 +52,7 @@ body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei','TC',system-u
 .dots i.on{width:26px;background:var(--accent)}
 
 /* screens */
-.screen{position:absolute;inset:56px 0 0 0;overflow-y:auto;padding:6px 22px 190px;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.screen{position:absolute;inset:56px 0 0 0;overflow-y:auto;padding:6px 22px calc(var(--barH,230px) + 28px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
 .screen.on{opacity:1;transform:none;pointer-events:auto}
 .screen.left{transform:translateX(-40px)}
 .screen::-webkit-scrollbar{display:none}
@@ -215,7 +215,8 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
 
 .screen:not(.on) *, .screen:not(.on)::after{animation-play-state:paused!important}
 .phone::before,.phone::after,.blob{will-change:transform}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* v48b：手機開「減少動態」時，只關掉大範圍移動（背景飄移、按鈕呼吸、光澤掃過），羅盤、勾勾、插圖動畫照常 */
+@media (prefers-reduced-motion:reduce){.phone::before,.phone::after,.blob,.hero::after,.btn.pri,.btn.pri::after{animation:none!important}}
 .note{position:fixed;right:16px;bottom:16px;max-width:240px;font-size:12px;color:#6b6f78;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.08);line-height:1.6}
 @media(max-width:900px){.note{display:none}}
 </style>
@@ -310,6 +311,8 @@ SV.forEach((s,k)=>{
      <div class="gbody"><div>${g[1].map((it,ii)=>`<div class="item${s.perPlan?' plan':''}" ${s.perPlan?`data-plan="${s.name}：${it[0]}"`:''}><span class="ck" style="--i:${ii}">${CK}</span><div style="flex:1"><div class="nm">${it[0]}</div><div class="ds">${it[1]}</div></div>${s.perPlan?'<span class="pick">預約這項</span>':''}</div>`).join('')}</div></div></div>${(!s.perPlan&&gi==0)?'<div class="flow rise" style="--d:4"><i></i><b>▼</b><i></i></div>':''}`).join('')}`;
   l2.appendChild(el);
 });
+function fitBar(){const b=document.getElementById('bar');if(b)document.documentElement.style.setProperty('--barH',b.offsetHeight+'px')}
+addEventListener('resize',fitBar);
 let cur=0;const scr=[...document.querySelectorAll('.screen')];const dots=[...document.querySelectorAll('.dots i')];
 const bar=document.getElementById('bar'),back=document.getElementById('back'),phone=document.getElementById('phone');
 function show(n){
@@ -319,7 +322,7 @@ function show(n){
   dots.forEach((d,i)=>d.classList.toggle('on',i===n));
   bar.classList.toggle('on',n>0);back.classList.toggle('on',n>0);document.getElementById('toplogo').classList.toggle('on',n>0);
   if(n>0){bar.style.setProperty('--c',SV[n-1].c)}
-  cur=n;history.replaceState(null,'','#s'+n);
+  cur=n;history.replaceState(null,'','#s'+n);fitBar();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
 back.onclick=()=>show(0);
