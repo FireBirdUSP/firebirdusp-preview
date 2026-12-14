@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>服務與方案｜FireBirdUSP</title>
+<title>四大服務｜FireBirdUSP</title>
 <!--FONTLOCAL-->
 <link rel="preconnect" href="https://liff.line.me">
 <script>
 /* ===== 設定（換帳號只改這裡）=====
-   v48｜2026-12-13｜LINE 圖文選單「服務與方案」頁（文案：服務與方案_文案定稿_v1；視覺：動態引導頁 v5）
+   v48d｜2026-12-14｜中央圓改白底粉紫流光環、標題改四大服務｜底稿 v48b｜LINE 圖文選單「服務與方案」頁（文案：服務與方案_文案定稿_v1；視覺：動態引導頁 v5）
    BOOK＝預約頁 LIFF 網址；QUIZ＝差異化AI快篩表單 LIFF 網址。測試帳號值如下，正式帳號請換成正式帳號的兩個 LIFF 網址。 */
 var CONFIG = {
   BOOK: "https://liff.line.me/2012903098-vDQuwEDz",
@@ -81,8 +81,14 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
 .orbit .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22) 0 55%,rgba(255,255,255,.12) 56% 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
 .orbit .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.45) 50deg,rgba(255,255,255,0) 51deg);animation:spin 6s linear infinite}
 .orbit .hand{position:absolute;left:50%;top:50%;width:3px;height:92px;background:#fff;transform-origin:50% 0;border-radius:2px;animation:spin2 6s linear infinite}
-.orbit .hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;background:#3B2035;animation:glow 2.4s ease-in-out infinite;display:grid;place-items:center;color:#fff;font-weight:900;font-size:11px;white-space:nowrap;letter-spacing:.3px;box-shadow:0 8px 20px rgba(0,0,0,.18);z-index:2}
-.orbit .hub b{color:var(--orange)}
+.orbit .hub{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;display:grid;place-items:center;z-index:2;overflow:hidden}
+.orbit .hub .hl{display:block;width:62px;height:30px;-webkit-mask:url(https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png) center/contain no-repeat;mask:url(https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png) center/contain no-repeat;position:relative;z-index:2}
+.orbit .hub::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:260% 100%;animation:hubShine 3.6s ease-in-out infinite;z-index:3;mix-blend-mode:soft-light}
+@keyframes hubShine{0%,55%{background-position:130% 0}100%{background-position:-30% 0}}
+.orbit .hubwrap{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;z-index:2;background:conic-gradient(#FF3399,#B2489E 30%,#FFD1E8 50%,#D6336C 72%,#FF3399);animation:spin 5s linear infinite;box-shadow:0 0 22px rgba(255,255,255,.75),0 10px 26px rgba(120,20,80,.35)}
+.orbit .hub{background:radial-gradient(circle at 34% 28%,#FFFFFF 0 55%,#FFF6FA 100%);box-shadow:inset 0 -5px 10px rgba(59,32,53,.08);animation:glowB 2.4s ease-in-out infinite}
+.orbit .hub .hl{background:linear-gradient(120deg,#3B2035 0%,#B2489E 45%,#FF3399 100%)}
+@keyframes glowB{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .orbit .tick{position:absolute;left:50%;top:6px;width:1px;height:8px;background:#CFC7BB;transform-origin:50% 109px}
 .orb{position:absolute;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08);animation:bob 3.2s ease-in-out infinite}
 .orb svg{width:26px;height:26px}
@@ -235,7 +241,7 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
       <div class="ring"></div>
       <div class="sweep"></div>
       <div class="hand"></div>
-      <div class="hub"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" style="width:58px"></div>
+      <div class="hubwrap"></div><div class="hub"><span class="hl" role="img" aria-label="FireBirdUSP"></span></div>
       <div class="orb o1" style="--c:var(--blue)"><svg viewBox="0 0 32 32"><circle cx="14" cy="14" r="8" fill="none" stroke="#4C93FF" stroke-width="3.5"/><path d="M20 20l7 7" stroke="#3B2035" stroke-width="3.5" stroke-linecap="round"/></svg></div>
       <div class="orb o2"><svg viewBox="0 0 32 32"><circle cx="11" cy="12" r="5" fill="#E5293F"/><circle cx="22" cy="12" r="5" fill="#F58A98"/><path d="M3 27c1-6 5-8 8-8s7 2 8 8M14 27c1-6 5-8 8-8s6 2 7 8" fill="none" stroke="#E5293F" stroke-width="3" stroke-linecap="round"/></svg></div>
       <div class="orb o3"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="4" fill="none" stroke="#E0A800" stroke-width="3"/><rect x="7" y="13" width="9" height="9" rx="2" fill="#FFC83D"/><rect x="18" y="13" width="7" height="4" rx="2" fill="#FF3399"/></svg></div>
