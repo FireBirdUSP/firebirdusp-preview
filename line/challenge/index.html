@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的挑戰｜FireBirdUSP</title>
+<script>
+  /* ====== 設定區：部署前請確認 ====== */
+  const CONFIG = {
+    LIFF_ID: "請填新 LIFF ID",   // LINE Developers > LINE Login channel > LIFF 新增「我的挑戰」，Endpoint 指向 .../line/challenge/index.html，Size: Full
+    ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",   // 和快篩、預約頁同一個 Apps Script（…/exec）
+    OA_ID: "@228ixasd"
+  };
+  try{ if (!new URLSearchParams(location.search).has("demo")) fetch(CONFIG.ENDPOINT + "?action=ping", { cache: "no-store" }).catch(function(){}); }catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF4F7;--panel:#fff;--ink:#3A0F24;--mute:#7A6470;--rule:#F0D6E2;--soft:#FCE8EF;--pink:#EC3665;--deep:#A51052;--no:#D81F3A;--part:#B87A00;--ok:#1E9E5A;--tc:#4C93FF;--ti:#2457B8;--tf:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.num{font-family:"Schibsted Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+header{background:linear-gradient(120deg,#EC3665,#A51052);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#FFE3EC}
+.top img{height:26px;width:auto}
+h1{font-size:30px;line-height:1.15;margin:16px 0 6px;font-weight:900}
+.hi{margin:0;color:#FFE3EC;font-size:15px}
+.track{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#fff;color:var(--ti);border-radius:999px;padding:4px 14px 4px 6px;font-weight:900;font-size:15px}
+.track i{width:22px;height:22px;border-radius:50%;background:var(--tc)}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 6px 18px rgba(165,16,82,.06)}
+.lift{margin-top:-48px;position:relative}
+.days{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.days svg{width:96px;height:96px}
+.days b{font-size:18px}
+.days p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:8px}
+.bar u{display:block;height:100%;background:var(--tc);text-decoration:none;border-radius:5px}
+h2{font-size:19px;margin:26px 0 4px;font-weight:900;display:flex;align-items:center;gap:8px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tc);color:var(--tf);font:800 15px "Schibsted Grotesk",sans-serif;flex:none}
+.score{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}
+.score svg{width:92px;height:92px}
+.faces{display:flex;flex-direction:column;gap:4px;font-size:15px}
+.faces div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--rule);padding-bottom:3px}
+.faces .weak{font-weight:900;color:var(--ti)}
+.why{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
+.why b{color:var(--ti)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;font:700 16px "Noto Sans TC",sans-serif;text-decoration:none;cursor:pointer;margin-top:12px;padding:10px 16px;text-align:center}
+.btn.main{background:linear-gradient(120deg,#FF5C8A,#EC3665);color:#fff;box-shadow:0 4px 0 #A51052}
+.btn.track{background:var(--tc);color:var(--tf);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn.line{background:#fff;color:var(--deep);border:2px solid var(--deep)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.status{display:flex;gap:10px;align-items:center;background:#EAF8F0;color:#145C36;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
+.wk{border:1px solid var(--rule);border-radius:16px;padding:14px;margin-top:10px;background:var(--panel)}
+.wk.now{border:2px solid var(--tc);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 15%,transparent)}
+.wk.done{background:#F7FBF8;border-color:#CDEBD9}
+.wk .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ti)}
+.wk .h em{font-style:normal;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--tc);color:var(--tf)}
+.wk.done .h em{background:var(--ok);color:#fff}
+.wk b{display:block;font-size:17px;line-height:1.4;margin:4px 0}
+.wk.done b{text-decoration:line-through;color:var(--mute)}
+.wk p{margin:0;font-size:14px;color:var(--mute)}
+.wk .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-top:6px}
+.wk .meta span:last-child{color:var(--ok);font-weight:700}
+.wk label{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;cursor:pointer;font-weight:700;min-height:48px}
+.wk input{width:24px;height:24px;accent-color:var(--ok);flex:none}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;text-align:center}
+.cmp svg{width:100%;max-width:120px;height:auto}
+.cmp .ar{font:800 24px "Schibsted Grotesk",sans-serif;color:var(--pink)}
+.cmp span{display:block;font-size:13px;color:var(--mute)}
+.lock{display:flex;gap:10px;align-items:center;font-size:15px}
+.lock svg{width:36px;height:36px;flex:none}
+.paid a{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--rule);border-radius:12px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:700}
+.now1{border:0;background:var(--tc);color:var(--tf);box-shadow:0 10px 24px rgba(60,0,30,.18)}
+.now1 small{display:block;font-size:13px;opacity:.9;font-weight:700}
+.now1 b{display:block;font-size:21px;line-height:1.35;margin:4px 0 6px}
+.now1 p{margin:0;font-size:15px;opacity:.95}
+.now1 .ex{background:rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}
+.now1 a{display:inline-block;margin-top:10px;color:inherit;font-weight:700;font-size:15px}
+.badges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center;font-size:12px;color:var(--mute)}
+.badges div{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:8px 2px}
+.badges i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--soft);font:800 14px "Schibsted Grotesk",sans-serif;font-style:normal;color:var(--mute)}
+.badges .got i{background:var(--tc);color:var(--tf)}
+.badges .got{color:var(--ink);font-weight:700}
+.wk .ex{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+.load{text-align:center;padding:60px 0;color:var(--mute)}
+.foot{text-align:center;font-size:13px;color:var(--mute);margin-top:28px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><span>FireBirdUSP 精準差異化行銷</span><span id="hdDate"></span></div>
+  <h1>我的挑戰</h1>
+  <p class="hi" id="hi">差異化 30 天挑戰・每週一件小事</p>
+  <span class="track" id="trackTag" hidden><i></i><span id="trackName"></span></span>
+</div></header>
+
+<main class="wrap">
+  <div class="card lift load" id="loading">讀取中…</div>
+  <div class="card lift" id="err" hidden><b>打不開挑戰頁</b><p id="errMsg" class="small"></p><a class="btn line" id="errBack" href="#">回 LINE 聊天室</a></div>
+
+  <!-- 沒有快篩 -->
+  <section id="noscan" hidden>
+    <div class="card lift">
+      <b style="font-size:18px">先做一次免費快篩，挑戰就會開始</b>
+      <p class="small" style="margin:6px 0 0">我們依快篩結果，幫您挑一條最需要補的路線：找得到、看得懂或信得過，每週只做一件事，30 天後免費複測對照。</p>
+      <a class="btn main" id="nsQuiz" href="#">做免費差異化AI快篩測驗</a>
+      <a class="btn line" id="nsConsult" href="#">直接預約 30 分鐘諮詢</a>
+    </div>
+  </section>
+
+  <!-- 挑戰中 -->
+  <section id="on" hidden>
+    <div class="card lift">
+      <div class="days"><svg id="dayRing" viewBox="0 0 120 120"></svg><div><b id="dayTxt"></b><p id="dayLine"></p><div class="bar"><u id="doneBar" style="width:0"></u></div><p id="doneTxt"></p></div></div>
+    </div>
+
+    <div class="card now1" id="nowCard"></div>
+    <div class="badges" id="badges"></div>
+    <h2><span class="n">1</span>您的起點</h2>
+    <div class="card" id="baseCard">
+      <div class="score"><svg id="baseRing" viewBox="0 0 200 200"></svg><div class="faces" id="faces"></div></div>
+      <div class="why" id="why"></div>
+      <a class="btn line" id="repBtn" href="#" target="_blank" rel="noopener">看完整快篩報告</a>
+    </div>
+    <div class="card" id="bniStart" hidden><b>BNI 夥伴路線</b><p class="small" style="margin:4px 0 0">您是 BNI 夥伴，這 30 天專心把「被引薦」這件事做起來。想同時看官網表現，可以另做一次免費快篩。</p></div>
+
+    <h2><span class="n">2</span>每週一件事</h2>
+    <div id="weeks"></div>
+
+    <h2><span class="n">3</span>第 30 天：免費複測對照</h2>
+    <div class="card" id="retestCard"></div>
+
+    <h2><span class="n">4</span><span id="talkTitle">和顧問談 30 分鐘</span></h2>
+    <div class="card">
+      <p class="small" id="talkLine" style="margin:0"></p>
+      <div class="status" id="talkHas" hidden></div>
+      <a class="btn track" id="talkBtn" href="#">預約</a>
+    </div>
+
+    <div id="paidBox" hidden>
+      <h2><span class="n">★</span>我的診斷報告</h2>
+      <div class="card paid" id="paidLinks"></div>
+    </div>
+
+    <div class="card" id="endCard" style="margin-top:22px">
+      <b>挑戰結束後</b>
+      <p class="small" style="margin:4px 0 0" id="endLine"></p>
+      <a class="btn main" id="endBtn" href="#"></a>
+    </div>
+  </section>
+
+  <p class="foot">差異化 30 天挑戰｜FireBirdUSP 精準差異化行銷<br>有問題直接在 LINE 聊天室留言，同仁會協助您</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const q = new URLSearchParams(location.search), DEMO = q.get("demo");
+let at = "", data = null;
+const oaUrl = t => "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(t);
+const LC = { no: "#D81F3A", part: "#B87A00", ok: "#1E9E5A" };
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
+function ring(total, color){
+  const on = Math.round(Math.max(0, Math.min(100, total)) / 5); let s = "";
+  for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10; s += '<circle cx="' + (100 + 82 * Math.sin(a)).toFixed(1) + '" cy="' + (100 - 82 * Math.cos(a)).toFixed(1) + '" r="10" fill="' + (i < on ? color : "#F0D6E2") + '"/>'; }
+  return s + '<text x="100" y="118" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="58" fill="#3A0F24">' + total + '</text>';
+}
+function dayRing(day){
+  const d = Math.min(30, day); let s = "";
+  for (let i = 0; i < 30; i++){ const a = i * Math.PI / 15; s += '<circle cx="' + (60 + 50 * Math.sin(a)).toFixed(1) + '" cy="' + (60 - 50 * Math.cos(a)).toFixed(1) + '" r="4.2" fill="' + (i < d ? "var(--tc)" : "#F0D6E2") + '"/>'; }
+  return s + '<text x="60" y="66" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="26" fill="#3A0F24">' + d + '</text><text x="60" y="84" text-anchor="middle" font-size="11" fill="#7A6470">/ 30 天</text>';
+}
+function link(el, url, fallbackText){ el.href = url || oaUrl(fallbackText); }
+
+function render(){
+  $("loading").hidden = true;
+  $("hdDate").textContent = data.start ? "開始 " + data.start : "";
+  if (data.state === "noscan"){
+    $("noscan").hidden = false; $("hi").textContent = (data.name ? data.name + "，" : "") + "您的挑戰還沒開始";
+    link($("nsQuiz"), data.quizUrl, "開始免費測驗"); link($("nsConsult"), data.consultUrl, "預約諮詢"); return;
+  }
+  const r = document.documentElement.style; r.setProperty("--tc", data.color); r.setProperty("--ti", data.ink); r.setProperty("--tf", data.track === "ui" ? "#4A3000" : "#fff");
+  $("on").hidden = false; $("trackTag").hidden = false; $("trackName").textContent = data.trackName + "挑戰";
+  $("hi").textContent = (data.name ? data.name + "，" : "") + "這是您的差異化 30 天挑戰";
+  $("dayRing").innerHTML = dayRing(data.day);
+  const doneN = data.weeks.filter(w => w.done).length;
+  $("dayTxt").textContent = data.day > 30 ? "挑戰期已滿 30 天" : "第 " + data.day + " 天";
+  $("dayLine").textContent = "複測開放日 " + data.retestDay;
+  $("doneBar").style.width = doneN / 4 * 100 + "%"; $("doneTxt").textContent = "已完成 " + doneN + " / 4 件";
+  // 本週這一件＋徽章
+  const nowIdx = Math.min(4, Math.max(1, Math.ceil(data.day / 7))) - 1, todo = data.weeks.findIndex(w => !w.done), cur = todo < 0 ? -1 : Math.max(todo, 0);
+  $("nowCard").innerHTML = cur < 0 ? "<small>四週都完成了</small><b>太棒了！等第 30 天複測，看看分數變多少</b><p>複測開放日 " + esc(data.retestDay) + "</p>"
+    : "<small>" + (cur === nowIdx ? "本週這一件事" : "下一件事") + "・第 " + (cur + 1) + " 週</small><b>" + esc(data.weeks[cur].title) + "</b><p>" + esc(data.weeks[cur].how) + "</p>" + (data.weeks[cur].ex ? '<div class="ex">' + esc(data.weeks[cur].ex) + "</div>" : "") + '<a href="#w' + (cur + 1) + '">做完了，到下面打勾 ›</a>';
+  $("badges").innerHTML = data.weeks.map((w, i) => '<div class="' + (w.done ? "got" : "") + '"><i>' + (w.done ? "✓" : i + 1) + "</i>第 " + (i + 1) + " 週</div>").join("") + '<div class="' + (data.after ? "got" : "") + '"><i>30</i>複測</div>';
+  // 起點
+  if (data.base){
+    const b = data.base, weak = data.why.split("最弱")[0];
+    $("baseRing").innerHTML = ring(b.score, b.color || LC.no);
+    $("faces").innerHTML = b.faces.map(f => '<div class="' + (f.name === weak ? "weak" : "") + '"><span>' + esc(f.name) + ' <span class="num small">' + f.got + "/" + f.n + '</span></span><b style="color:' + (LC[f.light] || "#7A6470") + '">● ' + ({ no: "紅", part: "黃", ok: "綠" }[f.light] || "") + "</b></div>").join("") + '<span class="small">快篩日 ' + esc(b.date) + "</span>";
+    $("why").innerHTML = data.paid ? "您已選擇<b>" + esc(data.trackName) + "</b>服務，這 30 天就照這條路線走。" : (weak ? "<b>" + esc(weak) + "</b>是三個面向裡最需要補的，所以這 30 天走<b>" + esc(data.trackName) + "挑戰</b>。" : "這 30 天走<b>" + esc(data.trackName) + "挑戰</b>。");
+    if (data.reportUrl) $("repBtn").href = data.reportUrl; else $("repBtn").hidden = true;
+  } else { $("baseCard").hidden = true; $("bniStart").hidden = data.track !== "bni"; }
+  // 對話：付費＝15 分鐘解讀；免費＝30 分鐘一般諮詢（12/15 規則）
+  if (data.paid){
+    $("talkTitle").textContent = "15 分鐘報告解讀通話";
+    $("talkLine").textContent = "顧問用螢幕分享講三件事：您的分數、最大缺口、這週先做什麼。";
+    if (data.reviewHas){ $("talkHas").hidden = false; $("talkHas").textContent = "已預約 " + data.reviewHas + "，屆時以 Google Meet 進行。"; $("talkBtn").hidden = true; }
+    else { $("talkBtn").textContent = "預約 15 分鐘解讀通話"; link($("talkBtn"), data.reviewUrl, "預約解讀通話"); }
+  } else {
+    $("talkTitle").textContent = "和顧問談 30 分鐘";
+    $("talkLine").textContent = "想知道「" + data.trackName + "」可以怎麼做得更快？約 30 分鐘線上諮詢，諮詢後會提供專屬建議。";
+    if (data.consultHas){ $("talkHas").hidden = false; $("talkHas").textContent = "已預約 " + data.consultHas + "，屆時以 Google Meet 進行。"; $("talkBtn").hidden = true; }
+    else { $("talkBtn").textContent = "預約 30 分鐘諮詢"; link($("talkBtn"), data.consultUrl, "預約諮詢"); }
+  }
+  // 每週
+  const nowW = Math.min(4, Math.max(1, Math.ceil(data.day / 7)));
+  $("weeks").innerHTML = data.weeks.map((w, i) => '<div class="wk' + (w.done ? " done" : i + 1 === nowW ? " now" : "") + '"><div class="h"><span>第 ' + (i + 1) + " 週</span><em>" + (w.done ? "已完成" : i + 1 === nowW ? "本週" : i + 1 < nowW ? "補做" : "之後") + "</em></div><b>" + esc(w.title) + "</b><p>" + esc(w.how) + "</p>" + (w.ex ? '<div class="ex">' + esc(w.ex) + "</div>" : "") + '<div class="meta"><span>' + esc(w.time) + "</span><span>幫助：" + esc(w.up) + '</span></div><label for="w' + (i + 1) + '"><input type="checkbox" id="w' + (i + 1) + '" data-w="' + (i + 1) + '"' + (w.done ? " checked" : "") + ">" + (w.done ? "已完成 " + esc(w.doneAt || "") : "做完了，按這裡") + "</label></div>").join("");
+  // 複測
+  const rc = $("retestCard");
+  if (data.after){
+    rc.innerHTML = '<div class="cmp"><div><svg viewBox="0 0 200 200">' + ring(data.base.score, data.base.color) + '</svg><span>開始時 ' + esc(data.base.date) + '</span></div><div class="ar">→</div><div><svg viewBox="0 0 200 200">' + ring(data.after.score, data.after.color) + '</svg><span>複測 ' + esc(data.after.date) + '</span></div></div><p class="small" style="text-align:center;margin:8px 0 0">' + (data.after.score >= data.base.score ? "進步 " + (data.after.score - data.base.score) + " 分" : "這次分數沒有上升，歡迎約同仁一起看原因") + "</p>";
+  } else if (!data.base){
+    rc.innerHTML = '<p class="small" style="margin:0">第 30 天請回報這個月收到幾個引薦，我們幫您和開始時並排對照。</p><a class="btn line" href="' + esc(oaUrl("回報引薦數")) + '">回報引薦數</a>';
+  } else if (data.canRetest){
+    rc.innerHTML = '<p style="margin:0">30 天到了，用同一把尺再量一次，看看哪裡變了。免費 1 次。</p><button class="btn main" id="retestBtn" type="button">' + (data.retestAsked ? "繼續複測" : "開始免費複測") + "</button>";
+  } else {
+    const left = Math.max(0, 28 - data.day + 1);
+    rc.innerHTML = '<div class="lock"><svg viewBox="0 0 40 40"><rect x="8" y="17" width="24" height="18" rx="4" fill="var(--tc)"/><path d="M13 17v-4a7 7 0 0 1 14 0v4" fill="none" stroke="var(--tc)" stroke-width="3.5"/></svg><div><b>' + esc(data.retestDay) + ' 開放</b><br><span class="small">還有 ' + left + " 天。做完四週的事，複測最有感。</span></div></div>";
+  }
+  // 付費報告
+  if (data.paid && data.paidLinks && data.paidLinks.length){ $("paidBox").hidden = false; $("paidLinks").innerHTML = data.paidLinks.map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><span>診斷報告 ' + (data.paidLinks.length > 1 ? i + 1 : "") + "</span><span>開啟 ›</span></a>").join(""); }
+  // 結束後
+  if (data.paid){ $("endLine").textContent = "挑戰期間的問題，都可以直接在聊天室問負責的同仁。"; $("endBtn").textContent = "在聊天室留言"; $("endBtn").href = oaUrl("我的挑戰有問題"); }
+  else { $("endLine").textContent = "想把剩下的缺口一次補齊，可以約顧問談「" + data.trackName + "」。"; $("endBtn").textContent = data.end; link($("endBtn"), data.consultUrl, "預約諮詢"); }
+}
+
+async function post(body){
+  if (DEMO) return Object.assign({ ok: true, doneAt: new Date().toLocaleDateString("sv-SE") }, body.action === "challengeRetest" ? { quizUrl: "#" } : {});
+  const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ at: at }, body)) });
+  return r.json();
+}
+$("weeks").addEventListener("change", async e => {
+  const w = Number(e.target.dataset.w); if (!w) return;
+  const done = e.target.checked; e.target.disabled = true;
+  try{ const res = await post({ action: "challengeDone", week: w, done: done });
+    if (!res.ok) throw new Error(res.message || "");
+    data.weeks[w - 1].done = done; data.weeks[w - 1].doneAt = res.doneAt || ""; render(); toast(done ? "太好了！第 " + w + " 週完成" : "已改回未完成");
+  }catch(err){ e.target.checked = !done; e.target.disabled = false; toast(err.message || "沒有存到，請再試一次"); }
+});
+document.addEventListener("click", async e => {
+  if (e.target.id !== "retestBtn") return;
+  e.target.setAttribute("aria-disabled", "true");
+  try{ const res = await post({ action: "challengeRetest" }); if (!res.ok) throw new Error(res.message || "");
+    data.retestAsked = true; if (res.quizUrl && res.quizUrl !== "#") location.href = res.quizUrl; else toast("已開放複測（預覽）");
+  }catch(err){ toast(err.message || "請稍後再試"); }
+  e.target.removeAttribute("aria-disabled");
+});
+$("errBack").href = "https://line.me/R/ti/p/" + encodeURIComponent(CONFIG.OA_ID);
+function fail(msg){ $("loading").hidden = true; $("err").hidden = false; $("errMsg").textContent = msg; }
+
+/* ---- 預覽資料（?demo=brand|bni|ui|ads|paid|retest|after|none） ---- */
+const EX = {"brand": ["範例：「會員繳費系統：線上繳費、自動對帳、逾期提醒，適合 300 人以上的公協會。」", "範例：「1986 年起，專做公協會的會務系統夥伴。」", "範例：首頁加一排「服務過的單位」：工商協進會、○○公會…", "範例：請工程師貼上 Organization 程式碼（成品頁可複製）。"], "bni": ["範例：「我幫公協會把會費、會員、報表放進一套系統，秘書不用再對 Excel。」", "範例：轉傳時加一句「如果您認識○○，幫我引薦，謝謝！」", "範例：先約同產業上下游，例如會計師、印刷、活動公司。", "範例：「12 月收到 3 個引薦，成交 1 個。」"], "ui": ["範例：把「歡迎光臨」改成「台北在地 20 年的○○專家」。", "範例：按鈕寫「免費預約試用」，比「聯絡我們」更清楚。", "範例：放一張實際操作畫面，比形象照更有說服力。", "範例：「這個月按鈕被點 9 次。」30 天後再看一次。"], "ads": ["範例：「○○公司｜台北公協會會務系統」取代只有「首頁」。", "範例：商家名稱用品牌全名，類別選最貼近的一項。", "範例：「會務系統」「公會管理軟體」「會員繳費系統」。", "範例：找得到從黃燈變綠燈，就是做對了。"]};
+const W = {
+  brand: [["四套大將系統頁各寫 3～5 項功能與導入流程", "首頁與內頁只看到系統名稱，客戶和 AI 讀不出能做什麼。", "約 60 分鐘", "看得懂"], ["首頁加主標題與一句話定位", "首頁第一行寫「為誰解決什麼」，讓第一眼就知道您是誰。", "約 30 分鐘", "找得到・看得懂"], ["把年資與客戶名單放上首頁", "成立年份、代表客戶、合作對象，放在首頁看得到的地方。", "約 30 分鐘", "信得過"], ["貼上結構化資料、刪掉錯誤字樣", "把公司名稱、網址、成立年份寫成 AI 讀得懂的格式。", "約 20 分鐘", "找得到"]],
+  bni: [["寫好 30 秒介紹詞", "一句話說清楚您做什麼、為誰做、和別人哪裡不同，下次例會就用。", "約 30 分鐘", "被記得"], ["轉傳引薦名片卡給 3 位夥伴", "把介紹詞和「想被引薦給誰」傳給最常見面的 3 位夥伴。", "約 15 分鐘", "被想到"], ["約 2 場一對一", "挑和您客戶重疊的夥伴，各約一場一對一。", "約 2 小時", "被引薦"], ["回報這個月收到的引薦", "記下收到幾個引薦、成交幾個，30 天後並排對照。", "約 10 分鐘", "被選擇"]],
+  ui: [["確認首屏那一句話", "打開官網首頁，第一眼看到的字能不能說清楚您賣什麼、給誰。", "約 20 分鐘", "看得懂"], ["首屏放一顆明確的按鈕", "「預約試用」「立即詢價」選一個，放在首屏最顯眼的地方。", "約 30 分鐘", "看得懂"], ["產品頁加實際畫面", "放 2～3 張產品或服務的實際照片、截圖。", "約 40 分鐘", "看得懂・信得過"], ["量一次按鈕點擊", "請負責網站的人看一下這個月按鈕被點了幾次，30 天後對照。", "約 15 分鐘", "被選擇"]],
+  ads: [["補好頁面描述與標題", "每頁的網頁標題都帶品牌名與服務，搜尋時才找得到。", "約 30 分鐘", "找得到"], ["建立 Google 商家檔案", "地址、電話、營業時間、照片補齊，在地搜尋更容易出現。", "約 40 分鐘", "找得到"], ["選 3 個客戶會搜的詞", "寫下客戶最可能搜尋的 3 個詞，檢查網站上有沒有出現。", "約 20 分鐘", "找得到・看得懂"], ["重跑一次快篩看找得到", "30 天快到時重新檢測，對照「找得到」有沒有變綠。", "約 5 分鐘", "找得到"]]
+};
+const T = { brand: ["品牌診斷", "#4C93FF", "#2457B8", "預約基本盤診斷"], bni: ["商會引薦", "#E5293F", "#B81A2E", "預約商會引薦力打造"], ui: ["介面設計", "#FFC83D", "#A36A00", "預約差異化介面設計"], ads: ["廣告投放", "#17B6C8", "#0A7381", "預約精準廣告投放"] };
+function demo(kind){
+  if (kind === "none") return { ok: true, state: "noscan", name: "王小明", quizUrl: "#", consultUrl: "#" };
+  const tk = { paid: "brand", retest: "brand", after: "brand" }[kind] || kind;
+  const faces = { brand: [["找得到", 4, 7, "part"], ["看得懂", 2, 5, "no"], ["信得過", 1.5, 5, "no"]], ui: [["找得到", 5, 7, "part"], ["看得懂", 1.5, 5, "no"], ["信得過", 4, 5, "ok"]], ads: [["找得到", 2, 7, "no"], ["看得懂", 4, 5, "ok"], ["信得過", 4, 5, "ok"]] }[tk];
+  const score = { brand: 44, ui: 62, ads: 59 }[tk];
+  const base = faces ? { score: score, color: score < 50 ? "#D81F3A" : "#B87A00", faces: faces.map(f => ({ name: f[0], got: f[1], n: f[2], light: f[3] })), date: "2026-12-08", token: "x" } : null;
+  const weak = base ? base.faces.slice().sort((a, b) => a.got / a.n - b.got / b.n)[0] : null;
+  const day = { retest: 29, after: 31 }[kind] || 9;
+  const t = T[tk], paid = kind === "paid";
+  const d = { ok: true, state: "on", name: tk === "brand" ? "速傑企業" : "王小明", track: tk, trackName: t[0], color: t[1], ink: t[2], why: paid ? "已購服務" : weak ? weak.name + "最弱（" + weak.got + "/" + weak.n + "）" : "BNI 夥伴",
+    start: "2026-12-15", day: day, retestDay: "2027-01-12", canRetest: kind === "retest", retestAsked: false, base: base,
+    after: kind === "after" ? { score: 65, color: "#B87A00", date: "2027-01-15" } : null,
+    weeks: W[tk].map((w, i) => ({ title: w[0], how: w[1], ex: EX[tk][i], time: w[2], up: w[3], done: i < (day > 28 ? 4 : 1), doneAt: i < (day > 28 ? 4 : 1) ? "2026-12-1" + (6 + i) : "" })),
+    paid: paid, paidLinks: paid ? ["#"] : [], reportUrl: base ? "#" : "", end: t[3], quizUrl: "#" };
+  if (paid) { d.reviewUrl = "#"; } else { d.consultUrl = "#"; if (kind === "ui") d.consultHas = "12/18（四）14:30"; }
+  return d;
+}
+
+async function start(){
+  if (DEMO){ data = demo(DEMO || "brand"); render(); return; }
+  try{
+    await liff.init({ liffId: CONFIG.LIFF_ID });
+    if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+    at = liff.getAccessToken() || "";
+    const r = await fetch(CONFIG.ENDPOINT + "?action=challenge&at=" + encodeURIComponent(at));
+    data = await r.json();
+    if (!data.ok) return fail(data.message || "請稍後再試。");
+    render();
+  }catch(e){ fail("網路不穩或系統忙碌，請關閉視窗後再開一次。"); }
+}
+start();
+}
+</script>
+</body>
+</html>
