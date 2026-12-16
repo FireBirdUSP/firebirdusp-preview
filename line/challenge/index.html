@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>差異化基地｜FireBirdUSP</title>
-<!-- v54（2026-12-16）差異化基地：取代 v52/v53「我的挑戰」頁，沿用同一個 LIFF。預覽：網址加 ?demo=gate|free|none|expired|sub|bni|multi|one|staff -->
+<!-- v54（2026-12-16）差異化基地：取代 v52/v53「我的挑戰」頁，沿用同一個 LIFF。預覽：網址加 ?demo=gate|lockfree|free|none|expired|sub|bni|multi|one|staff -->
 <script>
   /* ====== 設定區：部署前請確認 ====== */
   const CONFIG = {
@@ -142,6 +142,17 @@ details[open].card summary::after{content:"－"}
 .spin{width:36px;height:36px;border:4px solid var(--rule);border-top-color:var(--pink);border-radius:50%;margin:24px auto 8px;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.lock{position:relative;display:block;width:100%;margin-top:-48px;padding:0;border:0;border-radius:18px;overflow:hidden;min-height:460px;background:#fff;cursor:pointer;font:inherit;color:inherit;box-shadow:0 10px 26px rgba(165,16,82,.18)}
+.lock .bg{padding:16px;filter:blur(5px);opacity:.7;pointer-events:none}
+.lock .sk{background:#F3CFDD;border-radius:12px;margin-bottom:12px}
+.lock .sk.r{width:96px;height:96px;border-radius:50%;margin:8px auto 14px;background:conic-gradient(#FF3399 0 60%,#F3CFDD 0)}
+.lock .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 16px;background:linear-gradient(180deg,rgba(178,72,158,.55),rgba(214,51,108,.72) 55%,rgba(227,73,111,.8));color:#fff;text-align:center}
+.lock .ov svg{width:76px;height:76px;filter:drop-shadow(0 4px 10px rgba(58,15,36,.3))}
+.lock .big{font-size:40px;font-weight:900;letter-spacing:4px;line-height:1.2;margin-top:6px;text-shadow:0 3px 12px rgba(58,15,36,.35)}
+.lock .ln{font-size:18px;font-weight:700;line-height:1.5;text-shadow:0 2px 8px rgba(58,15,36,.3)}
+.lock .pill{margin-top:14px;background:#fff;color:#D6336C;border-radius:999px;padding:8px 22px;font-size:15px;font-weight:900;box-shadow:0 4px 0 rgba(58,15,36,.18)}
+.lock:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.lock .pill{animation:lp 2.4s ease-in-out infinite}@keyframes lp{50%{transform:scale(1.05)}}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -166,7 +177,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const q = new URLSearchParams(location.search), DEMO = q.get("demo");
 const oaUrl = t => "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(t);
-let at = "", data = null, tab = "", curSub = "", billOk = false, codeSent = false, gateMem = false;
+let at = "", data = null, tab = "", curSub = "", billOk = false, codeSent = false, gateMem = false, lockOpen = false;
 const SVC = { diag: { name: "品牌診斷與優化", c: "#4C93FF", ink: "#2457B8" }, meet: { name: "商會引薦力打造", c: "#E5293F", ink: "#B81A2E" },
   ui: { name: "差異化介面設計", c: "#FFC83D", ink: "#A36A00" }, ads: { name: "精準廣告投放", c: "#17B6C8", ink: "#0A7381" } };
 const ICON = {
@@ -290,6 +301,15 @@ function paidHtml(d){
 }
 
 /* ===== 確認身分（每支手機第一次） ===== */
+const LOCK_TXT = { paid: ["解鎖本期陪跑進度", "每週一件事・成果一次看"], free: ["解鎖您的快篩燈號", "帶著問題，預約 60 分鐘諮詢"] };
+function lockHtml(kind){
+  const sk = '<div class="sk" style="height:120px"></div><div class="sk r"></div><div class="sk" style="height:22px;width:70%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:90px"></div>';
+  const lockSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="12" y="27" width="40" height="30" rx="7" fill="#fff"/><circle cx="32" cy="40" r="4" fill="#D6336C"/><path d="M32 42v7" stroke="#D6336C" stroke-width="4" stroke-linecap="round"/></svg>';
+  const t = LOCK_TXT[kind];
+  return '<button class="lock" id="unlock" aria-label="立即點我，進入差異化基地"><div class="bg">' + sk + '</div><div class="ov">' + lockSvg +
+    '<div class="big">立即點我</div><div class="ln">✦ ' + esc(t[0]) + ' ✦</div><div class="ln">✦ ' + esc(t[1]) + ' ✦</div><span class="pill">進入差異化基地 ›</span></div></button>';
+}
+const freeKey = d => "fbBase:free:" + (d.name || "");
 const gateKey = d => "fbBase:" + (d.name || "") + "|" + (d.brand || "");
 function gateHtml(d){
   const perm = d.role === "主要聯絡人" ? "<span>可查看：陪跑</span><span>成果</span><span>帳務</span>" : "<span>可查看：陪跑</span><span>成果</span>";
@@ -306,11 +326,12 @@ function render(){
   if (d.state === "paid"){ const n = (d.subs || []).length, k = (d.projects || []).filter(p => !p.isSub).length;
     st = n > 1 ? n + " 個訂閱・各自 30 天陪跑" : n === 1 ? d.subs[0].plan + "｜第 " + d.subs[0].term + " 期・含 30 天陪跑" : "單次方案 " + k + " 項・不含 30 天陪跑"; }
   else st = "尚未合作";
-  let gate = false;
-  if (DEMO) gate = DEMO === "gate" && !gateMem;
-  else try { gate = d.state === "paid" && !gateMem && localStorage.getItem(gateKey(d)) !== "1"; } catch (e) { gate = false; }
-  $("stateTxt").textContent = gate ? "確認身分" : st; $("stateBox").hidden = false;
-  $("main").innerHTML = (gate ? gateHtml(d) : d.state === "paid" ? paidHtml(d) : freeHtml(d)) +
+  let gate = false, lock = false;   // v54：先上鎖，點「立即點我」才進入；付費客戶每支手機第一次要再確認本人
+  const ls = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return true; } };
+  if (d.state === "paid"){ const ok = gateMem || (DEMO ? DEMO !== "gate" : ls(gateKey(d))); gate = !ok && lockOpen; lock = !ok && !lockOpen; }
+  else lock = !lockOpen && (DEMO ? DEMO === "lockfree" : !ls(freeKey(d)));
+  $("stateTxt").textContent = lock ? "差 1 步進入差異化基地" : gate ? "確認身分" : st; $("stateBox").hidden = false;
+  $("main").innerHTML = (lock ? lockHtml(d.state === "paid" ? "paid" : "free") : gate ? gateHtml(d) : d.state === "paid" ? paidHtml(d) : freeHtml(d)) +
     '<p class="foot">差異化基地｜FireBirdUSP 精準差異化行銷<br>有問題直接在 LINE 聊天室留言，專人會協助您</p>';
 }
 
@@ -341,6 +362,7 @@ document.addEventListener("click", e => {
   if (t.classList.contains("tab")){ tab = t.dataset.t; return go(); }
   if (t.classList.contains("chip") || t.classList.contains("goSub")){ curSub = t.dataset.s; tab = "run"; go(); window.scrollTo(0, 0); return; }
   if (t.id === "nextDone"){ e.preventDefault(); return setDone(t.dataset.s, Number(t.dataset.w), true, null); }
+  if (t.id === "unlock"){ lockOpen = true; if (data.state !== "paid") try { localStorage.setItem(freeKey(data), "1"); } catch (x) {} return go(); }
   if (t.id === "gYes"){ gateMem = true; try { localStorage.setItem(gateKey(data), "1"); } catch (x) {} return go(); }
   if (t.id === "gNo"){ e.preventDefault(); $("main").innerHTML = '<div class="card lift"><p class="c-title" style="margin-top:0">請用您自己的 LINE 打開</p><p class="small" style="margin:0">差異化基地只顯示登入者本人的資料。需要協助請在聊天室留言，專人會協助您。</p>' + btn("line", "回到聊天室", "https://line.me/R/ti/p/" + encodeURIComponent(CONFIG.OA_ID)) + "</div>"; return; }
   if (t.id === "vSend"){ codeSent = true; return go(); }
@@ -357,6 +379,7 @@ function demo(k){
     faces: [["找得到", "r", "先把基本盤補起來", "客戶和 AI 搜尋時，找不找得到您"], ["看得懂", "r", "先把基本盤補起來", "打開網站後，看不看得懂您賣什麼、給誰"], ["信得過", "y", "有亮點，還能更亮", "有沒有讓人放心選您的證據（年資、客戶、案例）"]].map(f => ({ name: f[0], light: { key: f[1], label: f[2] }, note: f[3] })) };
   if (k === "free") return { ok: true, state: "free", name: "王小明", scan: scan, consultUrl: "#", quizUrl: "#" };
   if (k === "expired") return { ok: true, state: "free", name: "王小明", scan: { date: "2026-11-01", keepUntil: "2026-12-01", expired: true }, consultUrl: "#", quizUrl: "#" };
+  if (k === "lockfree") return demo("free");
   if (k === "none") return { ok: true, state: "free", name: "王小明", scan: null, consultUrl: "#", quizUrl: "#" };
   const W = (a, n) => a.map((x, i) => ({ title: x[0], how: x[1], time: x[2], tag: x[3], done: i < n, doneAt: i < n ? "2026-12-1" + (2 + i) : "" }));
   const S = {
