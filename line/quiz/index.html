@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v54f（2026-12-17）：?demo 只在本機有效；品牌差異化自評的題目改向後端取得（self2Bank，要先登入 LINE），結果一律由後端計算，網頁不再放題庫與計分規則｜表單版本 v44（2026-12-09：快篩方式選擇頁＋品牌差異化自評 self-v2＋官網 AI 快篩兩個同意勾選；自帶字型）。v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
+<!-- v54h（2026-12-17）：官網 AI 快篩改每帳號免費 3 次、歷史頁顯示剩餘次數、個資告知改版 ai-notice-2026-12-17｜v54f（2026-12-17）：?demo 只在本機有效；品牌差異化自評的題目改向後端取得（self2Bank，要先登入 LINE），結果一律由後端計算，網頁不再放題庫與計分規則｜表單版本 v44（2026-12-09：快篩方式選擇頁＋品牌差異化自評 self-v2＋官網 AI 快篩兩個同意勾選；自帶字型）。v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -241,7 +241,7 @@
         <h3>官網 AI 快篩</h3>
         <p class="mGuide">有官網，讓 AI 協助分析。</p>
         <p>貼上品牌官網網址，取得官網 AI 快篩報告，初步了解官網如何呈現品牌差異與價值。報告完成後，自動傳送至您的 LINE 聊天室。</p>
-        <p class="mSmall">每個 LINE 帳號首次免費一次；再次分析請透過 LINE 申請。</p>
+        <p class="mSmall">每個 LINE 帳號可免費檢測 3 次；用完後再次分析，請透過 LINE 申請。</p>
         <div class="mSpacer"></div>
         <button type="button" id="goAi">貼上官網，開始快篩</button>
       </div>
@@ -479,21 +479,21 @@
     <div class="noticeBox" id="aiNotice">
       <b>您的資料如何使用？</b>
       <p>速傑企業股份有限公司（FireBirdUSP）將使用您提供的官網網址、分析所需的公開網站內容及 LINE 帳號識別資料，進行 AI 分析、製作及交付報告，並處理本次服務相關問題。</p>
-      <p>分析所需的網站內容將透過實際使用的 AI 服務商處理，可能涉及境外處理。本公司快篩申請、擷取內容及報告保存 30 天；首次免費資格紀錄另依完整告知所載期間保存，不因報告刪除而恢復資格。</p>
+      <p>分析所需的網站內容將透過實際使用的 AI 服務商處理，可能涉及境外處理。本公司快篩申請、擷取內容及報告保存 30 天；免費檢測資格紀錄另依完整告知所載期間保存，不因報告刪除而恢復資格。</p>
       <p>本次同意不包含電子報或其他行銷訊息。詳見下方個人資料蒐集告知。</p>
       <details class="full"><summary>個人資料蒐集告知（官網 AI 快篩）</summary><ol>
         <li>蒐集單位：速傑企業股份有限公司（FireBirdUSP，以下稱本公司）。</li>
-        <li>目的：提供官網 AI 快篩、製作與交付報告、管理首次免費資格與經核准的重測、處理服務問題及回應您主動提出的諮詢。</li>
+        <li>目的：提供官網 AI 快篩、製作與交付報告、管理免費檢測次數（每個 LINE 帳號 3 次）與經核准的重測、處理服務問題及回應您主動提出的諮詢。</li>
         <li>類別與來源：您提供的官網網址、品牌及選填資訊、LINE 帳號識別資料、申請時間、免費資格與重測授權、報告、同意時間及告知版本。本公司亦從您提供的官網擷取分析所需公開內容，其中可能含個人資料。請勿提交登入頁面、機密或無權提供的他人資料。</li>
         <li>AI 處理：分析所需內容將交由 AI 服務商處理；本公司人員可於報告製作、確認及問題處理必要範圍內檢視。分析供初步參考，不代表搜尋排名、AI 推薦或成交成效已經驗證。</li>
-        <li>期間：快篩申請、擷取內容及報告自提交日起保存 30 天，期滿刪除或去識別化。首次免費資格的必要帳號識別與使用狀態另保存 12 個月，僅用於資格管理，不保留完整網站內容或報告；期滿刪除。重測授權依核准有效期（14 天）管理。依法或具體爭議需保存者，僅保留必要範圍與期間。</li>
+        <li>期間：快篩申請、擷取內容及報告自提交日起保存 30 天，期滿刪除或去識別化。免費檢測資格的必要帳號識別與使用狀態另保存 12 個月，僅用於資格管理，不保留完整網站內容或報告；期滿刪除。重測授權依核准有效期（14 天）管理。依法或具體爭議需保存者，僅保留必要範圍與期間。</li>
         <li>地區、對象及方式：本公司及通訊、主機、儲存與 AI 服務商，於上述目的必要範圍以電子方式處理。分析內容會交由 Anthropic（美國公司）處理，處理地點可能在臺灣以外的地區。除服務必要處理、依法提供或另有合法依據外，不供其他第三人使用。
           <table><tr><th>服務商</th><th>用途</th><th>可能處理地區</th></tr>
           <tr><td>LY Corporation（LINE）</td><td>身分驗證、訊息與報告傳送</td><td>日本等 LY 公告的國家地區</td></tr>
           <tr><td>Google LLC（Google Workspace）</td><td>系統執行、資料儲存、通知信</td><td>Google 資料中心，可能位於臺灣以外地區</td></tr>
           <tr><td>Anthropic PBC（美國公司）</td><td>官網 AI 快篩的 AI 判讀（自評不使用）</td><td>可能在臺灣以外的地區</td></tr>
           <tr><td>GitHub, Inc.</td><td>網頁存放</td><td>美國</td></tr></table></li>
-        <li>權利：您可依法申請查詢、閱覽、複製、補充、更正、停止蒐集／處理／利用及刪除，請透過 LINE 官方帳號 https://lin.ee/p3WMg1M 提出，本公司得先做必要核身再依法處理。刪除首次免費資格紀錄後，本公司將無法辨識您是否已使用過首次免費快篩；資料權利申請不會自動恢復免費額度。</li>
+        <li>權利：您可依法申請查詢、閱覽、複製、補充、更正、停止蒐集／處理／利用及刪除，請透過 LINE 官方帳號 https://lin.ee/p3WMg1M 提出，本公司得先做必要核身再依法處理。刪除免費檢測資格紀錄後，本公司將無法辨識您是否已用過幾次免費檢測；資料權利申請不會自動恢復免費額度。</li>
         <li>自由提供：您可自由決定是否提供；缺少有效官網、必要帳號資料或本次必要同意，無法完成 AI 快篩，仍可改選品牌差異化自評。選填資訊不影響基本申請。</li>
         <li>平台與副本：30 天適用於本公司可控制的快篩資料。已傳至 LINE 的訊息、您下載的副本，以及服務商依其條款保存的必要紀錄，不保證同步刪除。</li>
       </ol></details>
@@ -691,7 +691,7 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   function showHistory(j){
     $("f").style.display = "none"; $("hist").hidden = false;
-    $("histUsed").textContent = j.retest ? "已核准重測：" + j.retest.domain + "（核准後 14 天內、限這個網站、一次）" : j.used > 0 ? "您已使用首次免費快篩。" : "";
+    $("histUsed").textContent = j.retest ? "已核准重測：" + j.retest.domain + "（核准後 14 天內、限這個網站、一次）" : j.used > 0 ? (j.used >= (j.max || 3) ? "您的 " + (j.max || 3) + " 次免費檢測都用完了。" : "已使用免費檢測 " + j.used + " 次，還可以再測 " + ((j.max || 3) - j.used) + " 次。") : "";
     const ns = $("histNoSite"); ns.textContent = "";
     if (j.noSite){
       const card = el("div", "rec"), top = el("div", "top", "沒有網站的資料"); top.appendChild(el("span", "", j.noSite.date + " 已送出")); card.appendChild(top);
@@ -910,13 +910,13 @@
     const data = {
       action: "quiz", at: accessToken, website: normUrl($("website").value), brand: $("brand").value.trim(),
       industry: $("industry").value === "其他" ? "其他：" + $("industryOther").value.trim() : $("industry").value, chamber: $("chamber").value, problem: problem(), email: $("email").value.trim(),
-      entry: entry, consent: $("consent").checked, siteAuth: $("siteAuth").checked, noticeVer: "ai-notice-2026-12-09", introLen: upText().length
+      entry: entry, consent: $("consent").checked, siteAuth: $("siteAuth").checked, noticeVer: "ai-notice-2026-12-17", introLen: upText().length
     };
     if (isBni()) Object.assign(data, { form: "bni", name: $("pname").value.trim(), chapter: $("chapter").value.trim(), industry: $("bniIndustry").value.trim(), nickname: $("nickname").value.trim() });
     if (selfMode()) Object.assign(data, { self: true, answers: selfAnswers(), website: $("noSite").checked ? "" : data.website,
       links: [$("selfFb").value.trim(), $("selfMap").value.trim()].map(normUrl).filter(Boolean), brand: $("selfBrand").value.trim() || data.brand });   // v36
     try{
-      let j = DEMO && /[?&]demo=(limit|busy)/.test(location.search) ? { ok: true, code: RegExp.$1, message: RegExp.$1 === "busy" ? "目前申請人數較多，暫停受理新的官網分析；您可以先做品牌差異化自評。" : "您已使用首次免費快篩。\n想了解網站調整後的變化，或有其他分析需求？歡迎透過 LINE 申請重測。" } : { ok: true, code: "accepted", message: "（預覽）已收到您的官網快篩申請！\n分析網址：" + (data.website || "https://www.example.com") + "\n報告完成後會自動傳送至本 LINE 聊天室。\n若網站無法讀取，我們會透過 LINE 與您聯繫。您可以先關閉此頁，無須停留等待。" };
+      let j = DEMO && /[?&]demo=(limit|busy)/.test(location.search) ? { ok: true, code: RegExp.$1, message: RegExp.$1 === "busy" ? "目前申請人數較多，暫停受理新的官網分析；您可以先做品牌差異化自評。" : "您已使用免費檢測。\n想了解網站調整後的變化，或有其他分析需求？歡迎透過 LINE 申請重測。" } : { ok: true, code: "accepted", message: "（預覽）已收到您的官網快篩申請！\n分析網址：" + (data.website || "https://www.example.com") + "\n報告完成後會自動傳送至本 LINE 聊天室。\n若網站無法讀取，我們會透過 LINE 與您聯繫。您可以先關閉此頁，無須停留等待。" };
       if (!DEMO){
         // text/plain 可避免跨網域預檢，Apps Script 用 JSON.parse(e.postData.contents) 讀取
         const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
