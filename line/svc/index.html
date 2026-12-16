@@ -225,6 +225,37 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
 @media (prefers-reduced-motion:reduce){.phone::before,.phone::after,.blob,.hero::after,.btn.pri,.btn.pri::after{animation:none!important}}
 .note{position:fixed;right:16px;bottom:16px;max-width:240px;font-size:12px;color:#6b6f78;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.08);line-height:1.6}
 @media(max-width:900px){.note{display:none}}
+/* v2（2026-12-16）：第一屏依手機可用高度縮放，讓四張卡片與底部提示一屏完整顯示（只影響第一屏 #s0） */
+#s0 .orbit{transform-origin:50% 0}
+@media (max-height:900px){
+  #s0 .orbit{transform:scale(.82);margin-bottom:-40px}
+  #s0 .goals{gap:8px}
+  #s0 .hint{margin-top:12px}
+}
+@media (max-height:780px){
+  #s0 .night{padding:10px 0 12px;margin-bottom:12px}
+  #s0 .brandbar{display:none}
+  #s0 .orbit{transform:scale(.7);margin:4px auto -66px}
+  #s0 h1{font-size:22px}
+  #s0 .lead{font-size:13px;margin-top:4px}
+  #s0 .goals{margin-top:12px}
+  #s0 .goal{padding:9px 12px}
+  #s0 .ico{width:40px;height:40px}
+  #s0 .ico svg{width:24px;height:24px}
+  #s0 .goal .t{font-size:15px}
+}
+@media (max-height:680px){
+  #s0 .orbit{transform:scale(.5);margin:2px auto -110px}
+  #s0 .night{padding:6px 0 8px;margin-top:4px;margin-bottom:10px}
+  #s0 .goals{gap:6px;margin-top:10px}
+  #s0 .goal{padding:7px 12px}
+  #s0 .hint{margin-top:10px;line-height:1.6}
+}
+@media (max-height:540px){
+  #s0 .night{display:none}
+  #s0 h1{font-size:21px;margin-top:4px}
+}
+@media (min-width:600px){#s0 .orbit{transform:none;margin:6px auto 0}#s0 .brandbar{display:flex}#s0 .night{display:block}}
 </style>
 </head>
 <body>
