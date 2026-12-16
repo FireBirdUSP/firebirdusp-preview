@@ -362,7 +362,8 @@ body.untested span.nt,body.untested em.nt{display:inline}
 <script>
 (function(){
   const Q = new URLSearchParams(location.search);
-  const DEMO = Q.has("demo"), DEMO_K = Q.get("demo") || "";
+  const LOCAL_ = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(location.href);   // v54f：?demo 只在本機預覽有效，放上 GitHub 加 ?demo 也沒用
+  const DEMO = LOCAL_ && Q.has("demo"), DEMO_K = DEMO ? (Q.get("demo") || "") : "";
   const $ = id => document.getElementById(id);
   let plan = "";   // v48：從「服務與方案」頁帶入的方案
   let stage = "", accessToken = "", type = "ai", kind = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};

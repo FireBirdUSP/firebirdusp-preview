@@ -121,7 +121,8 @@ const CARD = {
   if (st){ try{ new URLSearchParams(decodeURIComponent(st).split("?")[1] || "").forEach((v,k)=>{ if(!params.has(k)) params.set(k,v); }); }catch(e){} }
   const ENV = params.get("oa") === "test" ? "test" : "prod";
   const P = Object.assign({}, COMMON, PROFILES[ENV]);
-  const DEMO = params.has("demo");
+  const LOCAL_ = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(location.href);   // v54f：?demo 只在本機預覽有效，放上 GitHub 加 ?demo 也沒用
+  const DEMO = LOCAL_ && params.has("demo");
   const $ = id => document.getElementById(id);
 
   const clip = s => Array.from(String(s).trim()).slice(0, CARD.maxName).join("");

@@ -207,7 +207,8 @@ details[open].card summary::after{content:"－"}
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const q = new URLSearchParams(location.search), DEMO = q.get("demo");
+const LOCAL_ = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(location.href);   // v54f：?demo 只在本機預覽有效，放上 GitHub 加 ?demo 也沒用
+const q = new URLSearchParams(location.search), DEMO = LOCAL_ ? q.get("demo") : null;
 const oaUrl = t => "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent(t);
 let at = "", data = null, tab = "", curSub = "", billOk = false, codeSent = false, gateMem = false, lockOpen = false;
 const SVC = { diag: { name: "品牌診斷與優化", c: "#4C93FF", ink: "#2457B8" }, meet: { name: "商會引薦力打造", c: "#E5293F", ink: "#B81A2E" },

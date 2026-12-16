@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 表單版本 v44（2026-12-09：快篩方式選擇頁＋品牌差異化自評 self-v2＋官網 AI 快篩兩個同意勾選；自帶字型）。v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
+<!-- v54f（2026-12-17）：?demo 只在本機有效；品牌差異化自評的題目改向後端取得（self2Bank，要先登入 LINE），結果一律由後端計算，網頁不再放題庫與計分規則｜表單版本 v44（2026-12-09：快篩方式選擇頁＋品牌差異化自評 self-v2＋官網 AI 快篩兩個同意勾選；自帶字型）。v2.1（2026-12-04 商會版第 1 批）。v1 原檔在 成品/liff-quickscan/index.html -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -526,7 +526,8 @@
 
 <script>
 (function(){
-  const DEMO = new URLSearchParams(location.search).has("demo"); // 加 ?demo 可在一般瀏覽器預覽，不連 LINE
+  const LOCAL_ = /^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(location.href);   // v54f：?demo 只在本機預覽有效，放上 GitHub 加 ?demo 也沒用
+  const DEMO = LOCAL_ && new URLSearchParams(location.search).has("demo"); // 本機加 ?demo 可在一般瀏覽器預覽，不連 LINE
   const noSiteDemo = new URLSearchParams(location.search).has("nosite");
   const $ = id => document.getElementById(id);
   const hello = $("hello");
@@ -985,90 +986,7 @@
   start();
 })();
 </script>
-<script>
-/* ===== v44：品牌差異化自評 self-v2（題庫、行動字典、結果規則）=====
- * 同一份程式放在 Code.gs（後端留底時再算一次，以後端為準）與快篩表單頁（前端即時顯示）。
- * 不呼叫 AI、不算總分。答案固定值 met／partial／missing／unknown；unknown 不當缺點。
- */
-var SELF2_VERSION = 'self-v2';
-var SELF2_NOTICE_VER = 'self-notice-2026-12-09';
-var SELF2_VALUES = ['met', 'partial', 'missing', 'unknown'];
-var SELF2_VALUE_NAME = { met: '符合', partial: '部分符合', missing: '尚未具備', unknown: '尚未確認' };
-var SELF2_FACES = [
-  { key: 'found', name: '找得到', qs: ['Q1', 'Q2', 'Q3'] },
-  { key: 'understood', name: '看得懂', qs: ['Q4', 'Q5', 'Q6'] },
-  { key: 'trusted', name: '信得過', qs: ['Q7', 'Q8', 'Q9'] }
-];
-var SELF2_ORDER = ['Q3', 'Q4', 'Q6', 'Q9', 'Q5', 'Q7', 'Q8', 'Q1', 'Q2'];
-var SELF2_QS = {
-  Q1: { label: '品牌搜尋與辨識', q: '客戶搜尋品牌名稱時，能找到並認出您嗎？', hint: '可用 Google 搜尋您的品牌名稱，查看官網、粉專或商家頁面是否容易辨認。',
-    o: { met: ['找得到，也認得出是我們', '找得到官方資訊，也能清楚辨認是我們。'], partial: ['找得到，但容易混淆', '找得到，但名稱相近、資訊分散，容易混淆。'], missing: ['不容易找到官方資訊', '不容易找到可辨認的官方資訊。'], unknown: ['還沒實際搜尋過', '還沒有實際搜尋檢查。'] },
-    act: '統一名稱與官方主入口', done: '搜尋後能辨認官方資訊（注意搜尋結果因人而異）', check: '請先用 Google 搜尋品牌名稱，確認官方資訊是否容易辨認' },
-  Q2: { label: '目標客戶的接觸管道', q: '在目標客戶尋找服務的地方，有您的介紹或引薦入口嗎？', hint: '例如 Google 搜尋、社群、商會、合作夥伴或產業平台。不需要每個管道都有。',
-    o: { met: ['主要管道都有清楚入口', '已確認主要管道，並提供清楚的介紹或引薦資料。'], partial: ['有曝光，但介紹不足', '已有曝光，但介紹不足，或不確定是否接觸到目標客戶。'], missing: ['知道管道，還沒建入口', '知道客戶會使用哪些管道，但尚未建立入口。'], unknown: ['不清楚客戶從哪來', '還不清楚客戶通常從哪裡尋找服務。'] },
-    act: '問近期客戶來源，完善一個主要入口', done: '記錄實際來源並備妥介紹／引薦資料', check: '請先詢問幾位近期客戶是從哪裡知道您的，並記錄下來' },
-  Q3: { label: '資訊與聯絡可用性', q: '您主要公開頁面的資訊正確，聯絡方式也能正常使用嗎？', hint: '請檢查品牌名稱、服務資訊，以及 LINE、電話或表單等聯絡入口。',
-    o: { met: ['資訊正確，聯絡都可用', '主要資訊正確且一致，聯絡入口可正常使用。'], partial: ['部分過期或不一致', '部分資訊過期、不一致，或聯絡入口不清楚。'], missing: ['沒有可用的聯絡入口', '尚無可用的公開聯絡入口，或入口已失效。'], unknown: ['還沒逐一檢查', '還沒有逐一檢查資訊與聯絡方式。'] },
-    act: '檢查資訊及聯絡連結', done: '用手機逐一點擊，都能到達正確的聯絡位置', check: '請先用手機逐一點擊主要頁面的聯絡入口，確認資訊正確、都能使用' },
-  Q4: { label: '客群與問題', q: '第一次接觸的人，能看懂您幫誰、解決什麼問題嗎？', hint: '請從不熟悉品牌的客戶角度，閱讀您的品牌或服務介紹。',
-    o: { met: ['清楚寫出幫誰、解決什麼', '清楚說明服務對象，以及協助解決的問題。'], partial: ['看得出服務，對象不清楚', '看得出服務項目，但適合誰、解決什麼不夠清楚。'], missing: ['多是口號或公司介紹', '主要是口號或公司介紹，缺少具體服務說明。'], unknown: ['還沒請外人讀過', '還沒有檢查，也沒有請不熟悉品牌的人閱讀確認。'] },
-    act: '寫清楚「幫誰、解決什麼問題」', done: '不熟悉品牌的人能正確轉述', check: '請先請一位不熟悉品牌的人讀您的介紹，再請他說說您幫誰、解決什麼' },
-  Q5: { label: '有價值的差異', q: '客戶能看出您與其他選擇的差別，以及對他的好處嗎？', hint: '例如專注特定產業、減少準備時間或提供不同服務方式。「專業、用心、品質好」需要進一步說明。',
-    o: { met: ['差別具體，好處清楚', '有具體差別，也清楚說明對客戶的好處。'], partial: ['有特色，沒說為何重要', '有特色，但沒有說清楚為什麼對客戶重要。'], missing: ['多是一般優點', '主要使用一般優點，尚未說明具體差別。'], unknown: ['還沒整理選我們的理由', '還沒有整理或比較過客戶選擇我們的理由。'] },
-    act: '說明一項具體差別與客戶好處', done: '目標客戶可以轉述（不等於證實購買意願）', check: '請先整理近期客戶選擇您的理由，挑出最常被提到的一項' },
-  Q6: { label: '交付與下一步', q: '有興趣的客戶，能知道會得到什麼、如何開始合作嗎？', hint: '客製服務不一定要公開固定價格，但可以說明交付內容、需求確認與報價流程。',
-    o: { met: ['交付與合作步驟都清楚', '交付內容與開始合作的步驟都有清楚說明。'], partial: ['只說明一部分', '只說明其中一部分，其餘需要另外詢問。'], missing: ['只列服務名稱', '主要只列服務名稱，缺少成果與流程說明。'], unknown: ['還沒從新客角度看過', '還沒有從新客角度檢查。'] },
-    act: '補上成果與合作步驟', done: '新客找得到交付內容與開始方式', check: '請先用新客的角度看一次，找找看「會得到什麼、怎麼開始」寫在哪裡' },
-  Q7: { label: '承諾的證據', q: '您最重要的品牌承諾，有具體證據支持嗎？', hint: '例如主張「熟悉某產業」，可提供相關經驗、作品或案例。證據應與承諾直接相關。',
-    o: { met: ['有直接相關的證據', '有直接相關、可向客戶提供的證據。'], partial: ['有資料，關聯說明不足', '有資料，但與承諾的關聯或說明不足。'], missing: ['目前只有文字宣稱', '目前主要只有文字宣稱，尚未提供佐證。'], unknown: ['還沒對應承諾與證據', '還沒有整理承諾與證據的對應關係。'] },
-    act: '對應主要承諾與證據', done: '能說明證據如何支持承諾，避免誇大', check: '請先寫下最重要的一句承諾，再列出手邊能支持它的資料' },
-  Q8: { label: '相似需求的參考', q: '客戶能看到與自己需求相近的案例、示範或回饋嗎？', hint: '內容應讓客戶理解情境、做法與結果。匿名案例需妥善處理，示範作品應明確標示。',
-    o: { met: ['有案例，含背景與成果', '有相關內容，並說明背景、做法與成果或回饋。'], partial: ['有作品或好評，缺背景', '有作品或好評，但缺少背景，難以判斷是否適合。'], missing: ['還沒有可參考的內容', '尚無可提供給客戶參考的內容。'], unknown: ['還沒整理現有資料', '還沒有整理或檢查現有資料。'] },
-    act: '整理相近需求的案例或標示示範', done: '包含情境、做法及成果／回饋，並取得適當同意', check: '請先盤點手邊的作品、好評與案例，看哪些能說清楚情境與成果' },
-  Q9: { label: '合作風險與安心感', q: '合作前，客戶能確認您的業者身分與重要合作約定嗎？', hint: '例如業者名稱、有效聯絡方式，以及服務範圍、費用、交付時間與修改方式。',
-    o: { met: ['身分清楚，約定先確認', '業者資訊清楚，重要約定會在合作前確認。'], partial: ['部分清楚，仍有缺漏', '部分資訊清楚，但仍有重要事項未說明。'], missing: ['缺業者資訊或約定', '缺少清楚的業者資訊或合作約定。'], unknown: ['還沒整理檢查', '還沒有整理檢查。'] },
-    act: '整理業者資訊與合作確認清單', done: '合作前客戶能取得身分與重要約定', check: '請先列出合作前客戶需要知道的事（身分、範圍、費用、時間、修改方式），逐項確認' }
-};
-
-/** answers：{ Q1:'met', …, Q9:'unknown' }。回傳 { ok, missing, faces, priority, met, unknown, version } */
-function buildSelfV2_(answers) {
-  var a = answers || {};
-  var ids = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9'];
-  var missingQs = ids.filter(function (q) { return SELF2_VALUES.indexOf(a[q]) < 0; });
-  if (missingQs.length) return { ok: false, missing: missingQs, version: SELF2_VERSION };
-  var faces = SELF2_FACES.map(function (f) {
-    var c = { met: 0, partial: 0, missing: 0, unknown: 0 };
-    f.qs.forEach(function (q) { c[a[q]]++; });
-    var gap = c.partial + c.missing > 0;
-    var status = gap ? 'fix' : c.unknown > 0 ? 'check' : 'base';
-    var label = status === 'fix' ? '待補強' + (c.unknown > 0 ? '，另有待確認' : '') : status === 'check' ? '待確認' : '已有基礎';
-    return { key: f.key, name: f.name, counts: c, status: status, label: label };
-  });
-  var pick = function (fn) { for (var i = 0; i < SELF2_ORDER.length; i++) if (fn(a[SELF2_ORDER[i]])) return SELF2_ORDER[i]; return ''; };
-  var gapQ = pick(function (v) { return v === 'partial' || v === 'missing'; });
-  var unkQ = gapQ ? '' : pick(function (v) { return v === 'unknown'; });
-  var priority;
-  if (gapQ) {
-    var d = SELF2_QS[gapQ];
-    priority = { q: gapQ, kind: 'gap', value: a[gapQ], title: d.label,
-      text: '依您的回答，「' + d.label + '」' + (a[gapQ] === 'partial' ? '部分具備' : '尚未具備') + '。建議先做：' + d.act + '。', done: d.done };
-  } else if (unkQ) {
-    var u = SELF2_QS[unkQ];
-    priority = { q: unkQ, kind: 'check', value: 'unknown', title: u.label, text: u.check + '。', done: '確認後回來修改答案，看看下一步' };
-  } else {
-    priority = { q: '', kind: 'verify', value: 'met', title: '請目標客戶驗證',
-      text: '依您的回答，三個面向都已有基礎。建議邀請一位目標客戶讀您的品牌介紹，請他轉述您幫誰、有什麼不同。', done: '對方能正確轉述；這不代表已具市場競爭力或保證成效' };
-  }
-  return {
-    ok: true, version: SELF2_VERSION, faces: faces, priority: priority,
-    met: ids.filter(function (q) { return a[q] === 'met'; }),
-    unknown: ids.filter(function (q) { return a[q] === 'unknown'; }),
-    missing: []
-  };
-}
-/* ===== /v44 self-v2 ===== */
-
-</script>
+<!-- v54f：品牌差異化自評的題庫與計分只放在 Apps Script（self2Bank／self2），這裡刻意不放 -->
 <script>
 /* ===== v44：快篩方式選擇頁＋品牌差異化自評（self-v2）＋「透過 LINE」詢問 ===== */
 (function(){
@@ -1155,21 +1073,23 @@ function buildSelfV2_(answers) {
   $("webMsg").style.cursor = "pointer";
   if (typeof CONFIG !== "undefined" && CONFIG.PRIVACY_URL) $("privacyLink").innerHTML = '｜<a href="' + esc(CONFIG.PRIVACY_URL) + '" target="_blank" rel="noopener" style="color:inherit">隱私權政策</a>';
 
-  /* ---------- 自評 ---------- */
+  /* ---------- 自評（v54f：題目向後端取，結果由後端算） ---------- */
+  const NOTICE_VER = "self-notice-2026-12-09";
+  let BANK = fb.demo && window.SELF2_DEMO ? window.SELF2_DEMO.bank : null;
   const answers = {};
   let step = 0;
   function selfIntro(){ $("sIntro").hidden = false; $("sSteps").hidden = true; $("sResult").hidden = true; }
   function opt(qid, v){
-    const o = SELF2_QS[qid].o[v];
+    const o = BANK.qs[qid].o[v];
     return '<div class="op"><label><input type="radio" name="' + qid + '" value="' + v + '"' + (answers[qid] === v ? " checked" : "") + '><span>' + esc(o[0]) + '</span></label>' +
       '<details><summary>看說明</summary>' + esc(o[1]) + '</details></div>';
   }
   function renderStep(){
-    const f = SELF2_FACES[step];
+    const f = BANK.faces[step];
     $("sStepHead").textContent = "第 " + (step + 1) + "／3 步｜" + f.name;
     document.querySelectorAll(".sBar i").forEach((b, i) => b.classList.toggle("on", i <= step));
     $("sQs").innerHTML = f.qs.map(qid => {
-      const d = SELF2_QS[qid];
+      const d = BANK.qs[qid];
       return '<fieldset class="sq2" data-q="' + qid + '"><legend><span class="qLabel">' + qid.replace("Q", "第 ") + ' 題｜' + esc(d.label) + '</span>' + esc(d.q) + '</legend>' +
         '<details class="how"><summary>怎麼檢查？</summary>' + esc(d.hint) + '</details>' +
         VALS.map(v => opt(qid, v)).join("") + '<p class="qMsg">這題還沒選擇；不確定可選「尚未確認」。</p></fieldset>';
@@ -1186,27 +1106,38 @@ function buildSelfV2_(answers) {
     if (miss.length){ const fs = $("sQs").querySelector('.sq2[data-q="' + miss[0] + '"]'); fs.scrollIntoView({ behavior: "smooth", block: "center" }); const i = fs.querySelector("input"); if (i) i.focus({ preventScroll: true }); }
     return !miss.length;
   }
-  $("sStart").addEventListener("click", () => {
-    if (!$("sConsent").checked){ $("sConsentRow").classList.add("bad"); $("sConsentMsg").classList.add("show"); $("sConsentRow").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  const CONSENT_MSG = $("sConsentMsg").textContent;
+  $("sStart").addEventListener("click", async () => {
+    if (!$("sConsent").checked){ $("sConsentMsg").textContent = CONSENT_MSG; $("sConsentRow").classList.add("bad"); $("sConsentMsg").classList.add("show"); $("sConsentRow").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!BANK){
+      const b = $("sStart"), t = b.textContent; b.disabled = true; b.innerHTML = '<span class="spinner"></span>載入題目…';
+      let j = null; try{ j = fb.demo ? null : await post({ action: "self2Bank" }); }catch(e){ console.warn(e); }
+      b.disabled = false; b.textContent = t;
+      if (!j || !j.ok || !j.bank){ $("sConsentMsg").textContent = (j && j.message) || "題目載入失敗，請確認網路後再按一次。"; $("sConsentMsg").classList.add("show"); return; }
+      BANK = j.bank;
+    }
     $("sIntro").hidden = true; $("sSteps").hidden = false; step = 0; renderStep(); window.scrollTo(0, 0);
   });
-  $("sConsent").addEventListener("change", () => { $("sConsentRow").classList.remove("bad"); $("sConsentMsg").classList.remove("show"); });
+  $("sConsent").addEventListener("change", () => { $("sConsentRow").classList.remove("bad"); $("sConsentMsg").classList.remove("show"); $("sConsentMsg").textContent = CONSENT_MSG; });
   $("sPrev").addEventListener("click", () => { if (step === 0){ selfIntro(); return; } step--; renderStep(); window.scrollTo(0, 0); });
   $("sNext").addEventListener("click", async () => {
-    if (!checkStep(SELF2_FACES[step].qs)) return;
+    if (!checkStep(BANK.faces[step].qs)) return;
     if (step < 2){ step++; renderStep(); window.scrollTo(0, 0); return; }
-    const local = buildSelfV2_(answers);
-    if (!local.ok){ step = SELF2_FACES.findIndex(f => f.qs.includes(local.missing[0])); renderStep(); checkStep(SELF2_FACES[step].qs); return; }
+    const miss = IDS.filter(k => VALS.indexOf(answers[k]) < 0);
+    if (miss.length){ step = BANK.faces.findIndex(f => f.qs.includes(miss[0])); renderStep(); checkStep(BANK.faces[step].qs); return; }
     const btn = $("sNext"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>整理中…';
-    let res = local, saved = true;
+    let res = null, msg = "";
     try{
-      const j = await post({ action: "self2", answers: Object.assign({}, answers), consent: true, noticeVer: SELF2_NOTICE_VER, brand: $("sBrand").value.trim(), entry: fb.entry ? fb.entry() : "" });
-      if (j && j.ok && j.result) res = j.result;          // 以後端計算為準
-      else if (j && j.code === "slow"){ $("sSendMsg").textContent = j.message; $("sSendMsg").classList.add("show"); btn.disabled = false; btn.textContent = "看結果"; return; }
-      else if (!j || !j.ok) saved = !!(j && j.demo);
-    }catch(e){ console.warn(e); saved = false; }
+      if (fb.demo) res = window.SELF2_DEMO ? window.SELF2_DEMO.build(answers) : null;
+      else {
+        const j = await post({ action: "self2", answers: Object.assign({}, answers), consent: true, noticeVer: NOTICE_VER, brand: $("sBrand").value.trim(), entry: fb.entry ? fb.entry() : "" });
+        if (j && j.ok && j.result) res = j.result;          // v54f：結果只由後端計算
+        else msg = (j && j.message) || "";
+      }
+    }catch(e){ console.warn(e); }
     btn.disabled = false; btn.textContent = "看結果";
-    renderResult(res, saved);
+    if (!res){ $("sSendMsg").textContent = msg || "連線不穩，結果沒有整理出來，請再按一次「看結果」。"; $("sSendMsg").classList.add("show"); return; }
+    renderResult(res, true);
   });
   function renderResult(res, saved){
     const brand = $("sBrand").value.trim();
@@ -1214,9 +1145,9 @@ function buildSelfV2_(answers) {
     const faces = res.faces.map(f => '<div class="rFace ' + f.status + '"><b>' + esc(f.name) + '</b><span class="st">' + icon[f.status] + ' ' + esc(f.label) + '</span>' +
       '<small>符合 ' + f.counts.met + '｜部分 ' + f.counts.partial + '｜尚未具備 ' + f.counts.missing + '｜尚未確認 ' + f.counts.unknown + '</small></div>').join("");
     const p = res.priority;
-    const metList = res.met.map(qid => '<li>依您的回答，' + esc(SELF2_QS[qid].label) + '已有基礎</li>').join("");
-    const unkList = res.unknown.map(qid => '<li>' + esc(SELF2_QS[qid].check) + '</li>').join("");
-    const detail = IDS.map(qid => '<li>' + qid.replace("Q", "第 ") + ' 題 ' + esc(SELF2_QS[qid].label) + '：' + esc(SELF2_QS[qid].o[answers[qid]][0]) + '（' + SELF2_VALUE_NAME[answers[qid]] + '）</li>').join("");
+    const metList = res.met.map(qid => '<li>依您的回答，' + esc(BANK.qs[qid].label) + '已有基礎</li>').join("");
+    const unkList = res.unknown.map(qid => '<li>' + esc(BANK.qs[qid].check) + '</li>').join("");
+    const detail = IDS.map(qid => '<li>' + qid.replace("Q", "第 ") + ' 題 ' + esc(BANK.qs[qid].label) + '：' + esc(BANK.qs[qid].o[answers[qid]][0]) + '（' + BANK.valueName[answers[qid]] + '）</li>').join("");
     $("sResult").innerHTML =
       '<h2 class="sTitle">您的品牌差異化自評已完成</h2>' +
       (brand ? '<p class="sText"><b>' + esc(brand) + '</b></p>' : '') +
@@ -1240,8 +1171,8 @@ function buildSelfV2_(answers) {
   // 預覽：?demo&mode=self&r=1 直接看結果頁
   if (fb.demo && pick("r") === "1"){ IDS.forEach((k, i) => answers[k] = ["met","partial","met","unknown","missing","met","partial","unknown","met"][i]); }
   show(mode);
-  if (fb.demo && pick("r") === "1" && mode === "self"){ $("sBrand").value = "山嵐茶行"; renderResult(buildSelfV2_(answers), true); $("sIntro").hidden = true; }
-  if (fb.demo && pick("step") && mode === "self"){ $("sIntro").hidden = true; $("sSteps").hidden = false; step = Number(pick("step")) - 1; renderStep(); }
+  if (BANK && fb.demo && pick("r") === "1" && mode === "self"){ $("sBrand").value = "山嵐茶行"; renderResult(window.SELF2_DEMO.build(answers), true); $("sIntro").hidden = true; }
+  if (BANK && fb.demo && pick("step") && mode === "self"){ $("sIntro").hidden = true; $("sSteps").hidden = false; step = Number(pick("step")) - 1; renderStep(); }
 })();
 </script>
 </body>
