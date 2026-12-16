@@ -33,14 +33,15 @@ h1{font-size:30px;line-height:1.15;margin:2px 0 8px;font-weight:900}
 .state i{width:10px;height:10px;border-radius:50%;background:#fff;flex:none}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 6px 18px rgba(165,16,82,.06)}
 .lift{margin-top:-48px;position:relative}
-.next{border:0;background:var(--ink);color:#fff}
-.next small{display:block;font-size:13px;color:#FFC2D6;font-weight:700}
-.next b{display:block;font-size:20px;line-height:1.4;margin:4px 0}
-.next p{margin:0;font-size:14px;color:#F4DCE6}
-.scope{margin-top:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14px;color:#F4DCE6}
-.scope b{display:inline;font-size:14px;color:#FFC2D6;margin:0}
+.next{background:#fff;border:2px solid #F7C6D6;border-top:0;padding-top:20px;overflow:hidden}
+.next::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#B2489E,#D6336C,#E3496F,#FF3399)}
+.next small{display:inline-block;font-size:13px;color:#fff;background:#D6336C;border-radius:999px;padding:1px 10px;font-weight:700}
+.next b{display:block;font-size:20px;line-height:1.4;margin:8px 0 4px;color:var(--ink)}
+.next p{margin:0;font-size:14px;color:#5A3A4A}
+.scope{margin-top:12px;background:#FFF0F5;border:1px solid #F7C6D6;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.scope b{display:inline;font-size:14px;color:var(--deep);margin:0}
 .scope ol,.scope ul{margin:4px 0 0;padding-left:20px}
-.scope a{color:#FFC2D6}
+.scope a{color:var(--deep);font-weight:700}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;font:700 16px "Noto Sans TC",sans-serif;text-decoration:none;cursor:pointer;margin-top:12px;padding:10px 16px;text-align:center}
 .btn.main{background:linear-gradient(120deg,#FF5C8A,#EC3665);color:#fff;box-shadow:0 4px 0 #A51052}
 .btn.line{background:#fff;color:var(--deep);border:2px solid var(--deep)}
@@ -198,7 +199,7 @@ function freeHtml(d){
   const s = d.scan;
   let h = nextCard("帶著您的問題來", "60 分鐘，一起找答案", "適合：想知道品牌該先補哪裡、下一步怎麼走的經營者。",
     '<div class="scope"><b>這 60 分鐘會：</b><ol><li>解答您對快篩結果的疑問</li><li>找出最該先補的 1 件事</li><li>說明適合您的合作方式（單次方案或訂閱陪跑）；需要時，諮詢後提供專屬報價</li></ol></div>' +
-    (d.consultHas ? '<p style="margin:10px 0 0;color:#FFC2D6;font-weight:700">您已預約 ' + esc(d.consultHas) + "</p>" : btn("inv", "預約 60 分鐘諮詢", d.consultUrl)));
+    (d.consultHas ? '<p style="margin:10px 0 0;color:var(--deep);font-weight:700">您已預約 ' + esc(d.consultHas) + "</p>" : btn("main", "預約 60 分鐘諮詢", d.consultUrl)));
   if (s && s.faces){
     h += '<div class="card"><div class="sec" style="margin-top:0">您的差異化AI快篩測驗・' + esc(s.date) + '</div><div class="score"><svg viewBox="0 0 200 200">' + ring(s.score, LCOL[s.light.key]) + "</svg><div>" +
       s.faces.map(f => '<div class="face"><div><span>' + esc(f.name) + '</span><span class="lt ' + f.light.key + '">' + esc(f.light.label) + "</span></div><p>" + esc(f.note) + "</p></div>").join("") + "</div></div>" + LEGEND +
@@ -277,7 +278,7 @@ function paidHtml(d){
   let h;
   if (nx) h = nextCard("本期這一件事・" + nx.plan + "第 " + nx.week + " 週", nx.title, nx.how,
     (others.length ? '<div class="scope"><b>另外還有 ' + others.length + ' 件（點了切換）：</b><ul>' + others.map(o => '<li><a href="#" class="goSub" data-s="' + esc(o.no) + '">' + esc(o.plan) + "・第 " + o.week + " 週：" + esc(o.title) + "</a></li>").join("") + "</ul></div>" : "") +
-    '<a class="btn inv" href="#" id="nextDone" data-s="' + esc(nx.no) + '" data-w="' + nx.week + '">做完了，打勾</a>');
+    '<a class="btn main" href="#" id="nextDone" data-s="' + esc(nx.no) + '" data-w="' + nx.week + '">做完了，打勾</a>');
   else { const w = (d.projects || []).filter(p => p.kind === "wait")[0];
     h = w ? nextCard("輪到您了", (w.plan || w.service) + "：" + w.tag, w.todo) : nextCard("目前沒有待辦", "辛苦了！", "有任何問題，直接在聊天室留言，專人會協助您。"); }
   h += '<div class="tabs" role="tablist" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>").join("") + "</div>";
