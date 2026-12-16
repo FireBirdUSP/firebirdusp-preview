@@ -33,9 +33,30 @@ h1{font-size:30px;line-height:1.15;margin:2px 0 8px;font-weight:900}
 .state i{width:10px;height:10px;border-radius:50%;background:#fff;flex:none}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 6px 18px rgba(165,16,82,.06)}
 .lift{margin-top:-48px;position:relative}
-.next{background:#fff;border:2px solid #F7C6D6;border-top:0;padding-top:20px;overflow:hidden}
+.next{--sc:#D6336C;--sd:#A51052;position:relative;background:#fff;border:2px solid #F7C6D6;border-top:0;padding-top:20px;overflow:hidden}
 .next::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#B2489E,#D6336C,#E3496F,#FF3399)}
 .next small{display:inline-block;font-size:13px;color:#fff;background:#D6336C;border-radius:999px;padding:1px 10px;font-weight:700}
+/* v54c：訂閱卡依服務配色（基本盤＝藍、差異化＝深藍、商會引薦力＝紅），不再整片粉色 */
+.next.svcol{border-color:color-mix(in srgb,var(--sc) 30%,white);background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 10%,white) 0,#fff 55%)}
+.next.svcol::before{height:8px;background:linear-gradient(90deg,var(--sc),var(--sd) 60%,#FF3399)}
+.next.svcol::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sc) 22%,transparent),transparent 70%);pointer-events:none}
+.next.svcol small{background:linear-gradient(120deg,var(--sc),var(--sd))}
+.next.svcol .scope{background:color-mix(in srgb,var(--sc) 7%,white);border-color:color-mix(in srgb,var(--sc) 25%,white)}
+.next.svcol .scope b,.next.svcol .scope a{color:var(--sd)}
+.next.svcol .btn.main{background:linear-gradient(120deg,var(--sc),var(--sd));box-shadow:0 4px 0 color-mix(in srgb,var(--sd) 75%,black)}
+.wk.now{background:color-mix(in srgb,var(--sc,#EC3665) 10%,white)}
+.wk em{color:var(--sd,var(--deep));background:color-mix(in srgb,var(--sc,#EC3665) 12%,white)}
+.bc{display:flex;gap:12px;align-items:center}
+.bc .av{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:linear-gradient(135deg,#B2489E,#D6336C 55%,#FF3399)}
+.bc b{display:block;font-size:19px;line-height:1.3}
+.bc .small{font-size:13px}
+.bsubs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bsubs span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--c) 12%,white);color:color-mix(in srgb,var(--c) 75%,black)}
+.bsubs i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.bstat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}
+.bstat div{background:var(--soft);border-radius:12px;padding:6px 4px;font-size:12px;color:var(--mute);line-height:1.35}
+.bstat b{display:block;font-size:16px;color:var(--ink)}
+.sync{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:20;background:rgba(58,15,36,.86);color:#fff;font-size:12px;border-radius:999px;padding:4px 12px}
 .next b{display:block;font-size:20px;line-height:1.4;margin:8px 0 4px;color:var(--ink)}
 .next p{margin:0;font-size:14px;color:#5A3A4A}
 .scope{margin-top:12px;background:#FFF0F5;border:1px solid #F7C6D6;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
@@ -144,6 +165,7 @@ details[open].card summary::after{content:"－"}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .lock{position:relative;display:block;width:100%;margin-top:-48px;padding:0;border:0;border-radius:18px;overflow:hidden;min-height:460px;background:#fff;cursor:pointer;font:inherit;color:inherit;box-shadow:0 10px 26px rgba(165,16,82,.18)}
 .lock .bg{padding:16px;filter:blur(5px);opacity:.7;pointer-events:none}
+#loading .sk{background:#F6DCE6;border-radius:12px;margin-bottom:12px}
 .lock .sk{background:#F3CFDD;border-radius:12px;margin-bottom:12px}
 .lock .sk.r{width:96px;height:96px;border-radius:50%;margin:8px auto 14px;background:conic-gradient(#FF3399 0 60%,#F3CFDD 0)}
 .lock .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 16px;background:linear-gradient(180deg,rgba(178,72,158,.55),rgba(214,51,108,.72) 55%,rgba(227,73,111,.8));color:#fff;text-align:center}
@@ -165,11 +187,11 @@ details[open].card summary::after{content:"－"}
 </div></header>
 
 <main class="wrap">
-  <div id="loading" class="card lift" style="text-align:center"><div class="spin"></div><p class="small" style="margin:0">正在打開差異化基地…</p></div>
+  <div id="loading" class="card lift"><div class="sk" style="height:56px"></div><div class="sk" style="height:22px;width:70%"></div><div class="sk" style="height:22px;width:85%"></div><div class="sk" style="height:90px"></div><p class="small" style="margin:8px 0 0;text-align:center">正在打開差異化基地…</p></div>
   <div id="err" class="card lift" hidden><p class="c-title" style="margin-top:0">暫時打不開</p><p class="small" id="errMsg" style="margin:0"></p><a class="btn line" id="errBack" href="#">回到聊天室</a></div>
   <div id="main"></div>
 </main>
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div><div class="sync" id="sync" hidden>正在更新最新進度…</div>
 
 <script>
 {
@@ -201,7 +223,9 @@ function dayRing(day, color){
 }
 const svcHead = (s, tag, plan, dot) => { const v = SVC[s] || SVC.diag; return '<div class="svc" style="color:' + v.ink + '"><i style="background:' + (dot || v.c) + '"></i>' + esc(v.name) + (plan ? "：" + esc(plan) : "") + (tag || "") + "</div>"; };
 const btn = (cls, text, url, attrs) => url ? '<a class="btn ' + cls + '" href="' + esc(url) + '"' + (attrs || "") + ">" + esc(text) + "</a>" : "";
-const nextCard = (k, t, p, extra) => '<div class="card lift next"><small>' + esc(k) + "</small><b>" + esc(t) + "</b><p>" + esc(p) + "</p>" + (extra || "") + "</div>";
+const SUBCOL = { basic: ["#4C93FF", "#2457B8"], dif: ["#6E62E8", "#3A2DB0"], bni: ["#E5293F", "#9E1426"] };
+const subCol = s => { const c = s && (SUBCOL[s.key] || (s.color ? [s.color, s.color] : null)); return { col: c }; };
+const nextCard = (k, t, p, extra, o) => '<div class="card next' + (!o ? " lift\"" : (o.col ? ' svcol" style="margin-top:14px;--sc:' + o.col[0] + ';--sd:' + o.col[1] + '"' : '" style="margin-top:14px"')) + '><small>' + esc(k) + "</small><b>" + esc(t) + "</b><p>" + esc(p) + "</p>" + (extra || "") + "</div>";
 function toast(t){ const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2600); }
 
 /* ===== 免費客戶 ===== */
@@ -226,7 +250,7 @@ function freeHtml(d){
   }
   return h + '<div class="card"><p class="c-title" style="margin-top:0">差異化基地：訂閱方案客戶的專屬空間</p><p class="small" style="margin:0">訂閱後 30 天一期，差異化陪跑師陪您一週做好一件事。</p>' +
     '<div class="feat"><div>' + ICON.run + "30 天<br>線上陪跑</div><div>" + ICON.wk + "每週<br>一件事</div><div>" + ICON.talk + "每期 60 分<br>陪跑諮詢</div><div>" + ICON.cmp + "前後<br>對照</div></div>" +
-    '<div class="box"><b>有 30 天陪跑的訂閱方案</b>' + svcHead("diag", "", "基本盤訂閱、差異化訂閱") + '<div style="margin-top:4px">' + svcHead("meet", "", "商會訂閱") + "</div></div>" +
+    '<div class="box"><b>有 30 天陪跑的訂閱方案</b>' + svcHead("diag", "", "基本盤訂閱、差異化訂閱") + '<div style="margin-top:4px">' + svcHead("meet", "", "商會引薦力訂閱") + "</div></div>" +
     '<p class="note">單次方案（診斷、補強、優化等）：可在這裡看開工進度、成果與帳務，<b>不含 30 天陪跑</b>。</p></div>';
 }
 
@@ -242,7 +266,7 @@ function logHtml(items, open){
     items.map(x => '<li class="' + (x.who === "me" ? "me" : "") + '"><span class="d">' + esc(x.date) + '</span><br><span class="who ' + (WHO[x.who] || WHO.s)[1] + '">' + (WHO[x.who] || WHO.s)[0] + "</span>" + esc(x.text) + "</li>").join("") + "</ul></details>";
 }
 function runHtml(s){
-  return '<div class="card">' + svcHead(s.svc, '<span class="tag run">第 ' + s.term + " 期・進行中</span>", s.plan, s.color) + '<p class="goal">' + esc(s.goal) + "</p>" +
+  return '<div class="card" style="--sc:' + (SUBCOL[s.key] || [s.color])[0] + ";--sd:" + (SUBCOL[s.key] || [s.color, s.color])[1] + '">' + svcHead(s.svc, '<span class="tag run">第 ' + s.term + " 期・進行中</span>", s.plan, s.color) + '<p class="goal">' + esc(s.goal) + "</p>" +
     '<p class="c-title">30 天線上陪跑</p><div class="days"><svg viewBox="0 0 120 120">' + dayRing(s.day, s.color) + '</svg><div><b>' + (s.day ? "本期第 " + s.day + " 天" : "即將開始") + '</b><p class="small" style="margin:0">本期 ' + esc(s.span) + "・已完成 " + s.doneN + " / 4 件</p></div></div>" +
     (s.pick ? '<div class="todo" style="margin-top:12px">' + esc(s.pick) + '</div>' : '<div data-no="' + esc(s.no) + '">' + s.weeks.map((w, i) => { const now = !w.done && s.weeks.findIndex(x => !x.done) === i;
       return '<label class="wk' + (w.done ? " done" : now ? " now" : "") + '"><input type="checkbox" data-w="' + (i + 1) + '"' + (w.done ? " checked" : "") + "><div><b>第 " + (i + 1) + " 週：" + esc(w.title) + "</b><span>" + esc(String(w.how).replace(/[。．]$/, "")) + (w.time ? "・" + esc(w.time) : "") + (w.doneAt ? "・" + esc(w.doneAt.slice(5).replace("-", "/")) + " 完成" : "") + "</span><em>" + esc(w.tag) + "</em></div></label>"; }).join("") + "</div>") +
@@ -253,19 +277,24 @@ function runHtml(s){
     s.history.map(x => '<details class="card"><summary>陪跑歷程・第 ' + x.term + " 期（" + esc(x.span) + '）</summary><p class="small" style="margin:8px 0 0">完成 ' + x.done + " / 4 件</p></details>").join("");
 }
 /* v54b：訂閱客戶上傳資料（GAINS表、主題簡報、SalesKit、Google Drive 連結、自介文字） */
-const upMode = {}, UPTXT = { file: "選檔案", link: "Google Drive 連結", text: "自介文字" };
+const upMode = {}, UPTXT = { file: "選檔案", link: "網址連結", text: "自介文字" }, upSite = {};
+const SITE_HINT = { site: "貼上官網首頁網址", fb: "打開粉專 → 分享 → 複製連結", ig: "打開 IG 個人頁 → 分享 → 複製連結", gmb: "在 Google 地圖找到您的商家 → 分享 → 複製連結", line: "LINE 官方帳號的加好友連結（lin.ee 或 line.me 開頭）",
+  yt: "頻道首頁或代表影片的網址", threads: "Threads 個人頁網址", li: "公司頁或個人頁網址", shop: "蝦皮、官網商店等賣場網址", media: "報導、訪問、得獎消息的網址", rival: "競品的官網或粉專，一次貼一個，可以傳多筆", drive: "Google Drive 檔案或資料夾，請先把共用設成「知道連結的任何人」可檢視", other: "其他想讓差異化陪跑師看的網址" };
 function upHtml(s){
   const u = s.up; if (!u) return "";
   let h = '<div class="h3">上傳資料給差異化陪跑師</div><div class="box" data-up="' + esc(s.no) + '">';
   if (!u.on) return h + '<p class="small" style="margin:0">上傳功能準備中。需要提供資料時，請直接在聊天室傳給專人。</p></div>';
   const m = upMode[s.no] || "file", K = data.upKinds || {};
-  h += '<p class="small" style="margin:0 0 8px">例如 GAINS 表、主題簡報、SalesKit。差異化陪跑師會在陪跑時參考。</p><div class="subs" style="margin-top:0">' +
+  h += '<p class="small" style="margin:0 0 8px">檔案（GAINS 表、主題簡報、SalesKit）或網址（官網、粉專、IG、Google 商家、競品）。差異化陪跑師會在陪跑時參考，也會用 AI 一起分析。</p><div class="subs" style="margin-top:0">' +
     Object.keys(UPTXT).map(k => '<button class="chip upm" data-m="' + k + '" aria-pressed="' + (m === k) + '">' + UPTXT[k] + "</button>").join("") + "</div>";
   if (m === "file") h += '<label class="small" style="display:block;margin-top:10px">資料類別<select class="upk" style="display:block;width:100%;min-height:44px;margin-top:4px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
     Object.keys(K).map(k => '<option value="' + k + '">' + esc(K[k]) + "</option>").join("") + '</select></label><input type="file" class="upf" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic" style="display:block;margin-top:10px;font:inherit;max-width:100%">' +
     '<p class="small" style="margin:4px 0 0">PDF、Word、PPT 或圖片，單一檔案 ' + (data.upMaxMb || 10) + 'MB 以內</p>';
-  else if (m === "link") h += '<input type="url" class="upl" placeholder="https://drive.google.com/…" style="display:block;width:100%;min-height:44px;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
-    '<p class="small" style="margin:4px 0 0">請先把檔案共用設為「知道連結的任何人」可檢視</p>';
+  else if (m === "link") { const S = data.upSites || {}, cs = upSite[s.no] || "site";
+    h += '<label class="small" style="display:block;margin-top:10px">網址類型<select class="ups" style="display:block;width:100%;min-height:44px;margin-top:4px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
+      Object.keys(S).map(k => '<option value="' + k + '"' + (k === cs ? " selected" : "") + ">" + esc(S[k]) + "</option>").join("") + "</select></label>" +
+      '<input type="url" class="upl" inputmode="url" placeholder="https://" style="display:block;width:100%;min-height:44px;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
+      '<p class="small uph" style="margin:4px 0 0">' + esc(SITE_HINT[cs] || "") + "</p>"; }
   else h += '<textarea class="upt" rows="5" placeholder="貼上您的自我介紹或介紹詞（20～2000 字）" style="display:block;width:100%;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:8px 10px"></textarea>';
   h += '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--ink)"><input type="checkbox" class="upc" style="width:20px;height:20px;flex:none;margin-top:2px">' +
     '<span>我同意把這份資料提供給 FireBirdUSP 差異化陪跑師，只用於本訂閱的陪跑。資料存放在 FireBirdUSP 的私人雲端資料夾，訂閱期間保存，訂閱結束 ' + u.keepDays + ' 天後自動永久刪除。</span></label>' +
@@ -282,11 +311,11 @@ async function upSend(box){
     if (f.size > (data.upMaxMb || 10) * 1048576) return toast("單一檔案上限 " + (data.upMaxMb || 10) + "MB");
     const b64 = await new Promise((ok, no2) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no2; r.readAsDataURL(f); });
     body = { action: "baseUpFile", kind: box.querySelector(".upk").value, name: f.name, mime: f.type, data: b64 };
-  } else if (m === "link"){ const v = box.querySelector(".upl").value.trim(); if (!v) return toast("請貼上連結"); body = { action: "baseUpLink", url: v }; }
+  } else if (m === "link"){ const v = box.querySelector(".upl").value.trim(); if (!v) return toast("請貼上連結"); body = { action: "baseUpUrl", site: box.querySelector(".ups").value, url: v }; }
   else { const v = box.querySelector(".upt").value.trim(); if (v.length < 20) return toast("至少 20 字"); body = { action: "baseUpText", text: v }; }
   go.setAttribute("aria-disabled", "true"); go.textContent = "上傳中…";
   try{
-    const res = DEMO ? { ok: true, item: { kind: m === "file" ? (data.upKinds || {})[body.kind] : m === "link" ? "雲端連結" : "自介文字", name: body.name || (m === "link" ? "Google Drive 連結" : "自介文字（" + body.text.length + " 字）"), date: new Date().toLocaleDateString("sv-SE").slice(5).replace("-", "/") } }
+    const res = DEMO ? { ok: true, item: { kind: m === "file" ? (data.upKinds || {})[body.kind] : m === "link" ? (data.upSites || {})[body.site] : "自介文字", name: body.name || (m === "link" ? body.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60) : "自介文字（" + body.text.length + " 字）"), date: new Date().toLocaleDateString("sv-SE").slice(5).replace("-", "/") } }
       : await post(Object.assign({ no: no, consent: true }, body));
     if (!res.ok) throw new Error(res.message || "");
     s.up.list.push(res.item); render(); toast("已送出，差異化陪跑師會收到通知");
@@ -318,21 +347,28 @@ function billHtml(){
     '<div class="h3">電子發票</div><div class="card"><div class="row"><span><b>AB-1234****</b><br><span class="small">測試資料</span></span><span class="tag ok">已寄送</span></div><dl class="kv"><dt>寄送信箱</dt><dd>' + esc(data.billMail || "—") + "</dd></dl></div>" +
     '<div class="h3">主要聯絡人</div><div class="card"><dl class="kv"><dt>LINE</dt><dd>' + esc(data.name) + "</dd><dt>信箱</dt><dd>" + esc(data.billMail || "—") + "</dd></dl>" + btn("line", "變更主要聯絡人", oaUrl("申請變更主要聯絡人")) + "</div>";
 }
+function baseCard(d){
+  const c = d.card || {}, subs = d.subs || [], b = d.brand || "您的品牌";
+  return '<div class="card lift"><div class="bc"><div class="av">' + esc(b.slice(0, 1)) + '</div><div><b>' + esc(b) + '</b><span class="small">' + (c.cid ? "客戶編號 " + esc(c.cid) : "") + (c.since ? "｜" + esc(c.since) + " 開始合作" : "") + "</span></div></div>" +
+    (subs.length ? '<div class="bsubs">' + subs.map(s => '<span style="--c:' + (SUBCOL[s.key] || [s.color])[0] + '"><i></i>' + esc(s.plan) + "・第 " + s.term + " 期</span>").join("") + "</div>" : "") +
+    '<div class="bstat"><div><b>' + (c.total || 0) + "</b>累計完成（件）</div><div><b>" + subs.length + "</b>進行中的訂閱</div><div><b>" + esc(c.primary || d.name || "—") + "</b>主要聯絡人</div></div></div>";
+}
 function paidHtml(d){
   const subs = d.subs || [];
-  if (!curSub || !subs.some(s => s.no === curSub)) curSub = d.next ? d.next.no : subs[0] ? subs[0].no : "";
+  if (!curSub || !subs.some(s => s.no === curSub)) curSub = subs[0] ? subs[0].no : "";
   const tabs = (subs.length ? [["run", "陪跑歷程"]] : []).concat([["work", "開工與成果"]]).concat(d.billing ? [["bill", "帳務 🔒"]] : []);
   if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
   const cur = subs.filter(s => s.no === curSub)[0];
   const curNext = cur ? (() => { const w = cur.weeks.findIndex(x => !x.done); return w < 0 ? null : { no: cur.no, plan: cur.plan, week: w + 1, title: cur.weeks[w].title, how: cur.weeks[w].how }; })() : null;
   const nx = curNext || d.next, others = (d.next ? [d.next] : []).concat(d.others || []).filter(o => !nx || o.no !== nx.no);
-  let h;
-  if (!nx && cur && cur.pick) h = nextCard("本期這一件事・" + cur.plan + "第 " + cur.term + " 期", "等差異化陪跑師提供本期題目", "預約本期 60 分鐘陪跑諮詢，一起訂下這一期的 4 件事。", btn("main", "預約本期 60 分鐘陪跑諮詢", cur.consultUrl));
+  let h; const nxS = nx ? subs.filter(s => s.no === nx.no)[0] : cur;
+  if (!nx && cur && cur.pick) h = nextCard("本期這一件事・" + cur.plan + "第 " + cur.term + " 期", "等差異化陪跑師提供本期題目", "預約本期 60 分鐘陪跑諮詢，一起訂下這一期的 4 件事。", btn("main", "預約本期 60 分鐘陪跑諮詢", cur.consultUrl), subCol(cur));
   else if (nx) h = nextCard("本期這一件事・" + nx.plan + "第 " + nx.week + " 週", nx.title, nx.how,
     (others.length ? '<div class="scope"><b>另外還有 ' + others.length + ' 件（點了切換）：</b><ul>' + others.map(o => '<li><a href="#" class="goSub" data-s="' + esc(o.no) + '">' + esc(o.plan) + "・第 " + o.week + " 週：" + esc(o.title) + "</a></li>").join("") + "</ul></div>" : "") +
-    '<a class="btn main" href="#" id="nextDone" data-s="' + esc(nx.no) + '" data-w="' + nx.week + '">做完了，打勾</a>');
+    '<a class="btn main" href="#" id="nextDone" data-s="' + esc(nx.no) + '" data-w="' + nx.week + '">做完了，打勾</a>', subCol(nxS));
   else { const w = (d.projects || []).filter(p => p.kind === "wait")[0];
-    h = w ? nextCard("輪到您了", (w.plan || w.service) + "：" + w.tag, w.todo) : nextCard("目前沒有待辦", "辛苦了！", "有任何問題，直接在聊天室留言，專人會協助您。"); }
+    h = w ? nextCard("輪到您了", (w.plan || w.service) + "：" + w.tag, w.todo, "", {}) : nextCard("目前沒有待辦", "辛苦了！", "有任何問題，直接在聊天室留言，專人會協助您。", "", {}); }
+  h = baseCard(d) + h;
   h += '<div class="tabs" role="tablist" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>").join("") + "</div>";
   if (tab === "run") h += (subs.length > 1 ? '<div class="subs" role="group" aria-label="切換訂閱">' + subs.map(s => '<button class="chip" data-s="' + esc(s.no) + '" aria-pressed="' + (s.no === curSub) + '"><i style="background:' + s.color + '"></i>' + esc(s.plan) + (s.no !== curSub && s.doneN < 4 && !s.pick ? '<span class="dot"></span>' : "") + "</button>").join("") + "</div>" : "") + (cur ? runHtml(cur) : "");
   else if (tab === "work") { const ps = d.projects || [], dl = ps.filter(p => p.deliver);
@@ -397,6 +433,7 @@ document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.w || t.type !== "checkbox") return;
   const box = t.closest("[data-no]"); if (box) setDone(box.dataset.no, Number(t.dataset.w), t.checked, t);
 });
+document.addEventListener("change", e => { const t = e.target; if (t.classList && t.classList.contains("ups")){ const box = t.closest("[data-up]"); upSite[box.dataset.up] = t.value; box.querySelector(".uph").textContent = SITE_HINT[t.value] || ""; } });
 document.addEventListener("click", e => {
   const t = e.target.closest("a,button"); if (!t) return;
   const go = () => { e.preventDefault(); render(); };
@@ -428,9 +465,9 @@ function demo(k){
   const S = {
     basic: { no: "2026-001", key: "basic", plan: "基本盤訂閱", svc: "diag", color: "#4C93FF", goal: "目的：補齊找得到・看得懂・信得過的基本盤", rule: "每週一件事，依您的快篩報告排序：第 1 週先補最大缺口，第 2、3 週補最弱面向，第 4 週量測準備複測。", term: 2, day: 12, span: "12/09～01/07",
       weeks: W([["首頁第一行寫「為誰解決什麼」", "讓第一眼就知道您是誰。", "約 30 分鐘", "來自您的報告：這週先做 1 件事"], ["把年資與客戶名單放上首頁", "成立年份、代表客戶，放在首頁看得到的地方。", "約 30 分鐘", "補強最弱面向：信得過"], ["產品或服務頁寫清楚", "每項寫 3～5 個功能與適合誰。", "約 60 分鐘", "補強最弱面向：信得過"], ["量一次數字，準備第 28 天複測", "第 28 天起在聊天室傳「申請複測」。", "約 20 分鐘", "量測與複測"]], 1), history: [{ term: 1, span: "11/09～12/08", done: 4 }], consultUrl: "#" },
-    dif: { no: "2026-006", key: "dif", plan: "差異化訂閱", svc: "diag", color: "#2457B8", goal: "目的：放大您和同業不同的地方，讓客戶有理由選您", rule: "每週一件事，依您的差異化診斷：第 1 週找出差異，第 2、3 週補最弱的一維，第 4 週量測準備複測。", term: 1, day: 5, span: "12/11～01/09",
+    dif: { no: "2026-006", key: "dif", plan: "差異化訂閱", svc: "diag", color: "#6E62E8", goal: "目的：放大您和同業不同的地方，讓客戶有理由選您", rule: "每週一件事，依您的差異化診斷：第 1 週找出差異，第 2、3 週補最弱的一維，第 4 週量測準備複測。", term: 1, day: 5, span: "12/11～01/09",
       weeks: W([["列出 3 個「只有我們做得到」的事實", "年資、方法、設備、認證都可以，每個寫一句話。", "約 30 分鐘", "來自您的差異化診斷：品牌亮點"], ["挑最強的 1 個，寫成給客戶看的一段話", "念給 1 位客戶聽，他聽得懂就完成。", "約 30 分鐘", "補強最弱的一維：品牌亮點"], ["把這段話放上官網首頁或服務頁", "放在第一眼看得到的地方。", "約 30 分鐘", "補強最弱的一維：品牌亮點"], ["量一次數字，準備第 28 天複測", "第 28 天起在聊天室傳「申請複測」。", "約 20 分鐘", "量測與複測"]], 0), history: [], consultUrl: "#" },
-    bni: { no: "2026-003", key: "bni", plan: "商會訂閱", svc: "meet", color: "#E5293F", goal: "目的：讓商會夥伴記得您、想到您、願意引薦您", rule: "每週一件事，照引薦的四個階段：被記得 → 被想到 → 被引薦 → 被選擇。", term: 2, day: 9, span: "12/12～01/10",
+    bni: { no: "2026-003", key: "bni", plan: "商會引薦力訂閱", svc: "meet", color: "#E5293F", goal: "目的：讓商會夥伴記得您、想到您、願意引薦您", rule: "每週一件事，照引薦的四個階段：被記得 → 被想到 → 被引薦 → 被選擇。", term: 2, day: 9, span: "12/12～01/10",
       weeks: W([["把介紹詞改成「一個客戶故事」版本", "例會上用一次。", "約 30 分鐘", "被記得"], ["寫出 3 個「聽到這句話就想到我」的情境", "傳給常見面的夥伴。", "約 20 分鐘", "被想到"], ["主動幫 1 位夥伴引薦一個客戶", "先給，夥伴更容易想到您。", "約 30 分鐘", "被引薦"], ["回報引薦與成交數，對照上期", "記下收到幾個引薦、成交幾個。", "約 10 分鐘", "被選擇"]], 1), history: [{ term: 1, span: "11/12～12/11", done: 3 }], consultUrl: "#" }
   };
   const P = {
@@ -438,7 +475,7 @@ function demo(k){
       log: [{ date: "10/30", who: "c", text: "60 分鐘諮詢完成：先補「看得懂」與「信得過」" }, { date: "11/02", who: "s", text: "報價單已提供（有效 7 天）" }, { date: "11/04", who: "me", text: "已回簽" }, { date: "11/08", who: "s", text: "已確認入帳，電子發票已寄出" }],
       deliver: { title: "基本盤訂閱・第 1 期成果", date: "2026-12-08", link: "#", summary: ["首頁第一句改成「為誰解決什麼」", "信得過：補上年資與客戶名單"], before: 44, after: 58 } },
     dif: { no: "2026-006", svc: "diag", plan: "差異化訂閱", isSub: true, tag: "已開工", kind: "ok", todo: "已開工，陪跑進度請看「陪跑歷程」。", steps: ["12/05", "12/06", "12/10", "12/11"], log: [] },
-    bni: { no: "2026-003", svc: "meet", plan: "商會訂閱", isSub: true, tag: "已開工", kind: "ok", todo: "已開工，陪跑進度請看「陪跑歷程」。", steps: ["11/05", "11/07", "11/11", "11/12"], log: [{ date: "11/03", who: "c", text: "60 分鐘諮詢完成：先練 30 秒介紹詞" }] },
+    bni: { no: "2026-003", svc: "meet", plan: "商會引薦力訂閱", isSub: true, tag: "已開工", kind: "ok", todo: "已開工，陪跑進度請看「陪跑歷程」。", steps: ["11/05", "11/07", "11/11", "11/12"], log: [{ date: "11/03", who: "c", text: "60 分鐘諮詢完成：先練 30 秒介紹詞" }] },
     pay: { no: "2026-005", svc: "diag", plan: "基本盤補強", isSub: false, tag: "待您匯款", kind: "wait", todo: "請於 12/20 前匯款（回簽後 7 天內），帳戶資訊在報價單上。", steps: ["12/12", "12/13", "", ""],
       log: [{ date: "12/10", who: "c", text: "60 分鐘諮詢完成：先補「信得過」" }, { date: "12/12", who: "s", text: "報價單已提供（有效 7 天，至 12/19）" }, { date: "12/13", who: "me", text: "已回簽" }] },
     diag: { no: "2026-002", svc: "diag", plan: "差異化診斷", isSub: false, tag: "已交付", kind: "ok", todo: "已交付，成果請看下方成果庫。", steps: ["11/20", "11/21", "11/25", "11/26"], log: [],
@@ -450,7 +487,8 @@ function demo(k){
   pick.forEach(x => { S[x].doneN = S[x].weeks.filter(w => w.done).length; S[x].weekEnds = []; });
   const subs = pick.map(x => S[x]), projs = pick.map(x => P[x]).concat(k === "one" ? [P.pay, P.diag] : []);
   const todo = subs.filter(s => !s.pick).map(s => { const i = s.weeks.findIndex(w => !w.done); return i < 0 ? null : { no: s.no, plan: s.plan, week: i + 1, title: s.weeks[i].title, how: s.weeks[i].how }; }).filter(Boolean);
-  const d = { upKinds: { gains: "GAINS表", deck: "主題簡報", kit: "SalesKit" }, upMaxMb: 10, ok: true, state: "paid", name: "王小明", brand: "好日咖啡", role: k === "staff" ? "執行同仁" : "主要聯絡人", subs: subs, next: todo[0] || null, others: todo.slice(1), projects: projs };
+  const d = { card: { cid: "C-0012", since: "2026/10/20", primary: "王小明", total: 9 }, upSites: { site: "官網", fb: "Facebook 粉專", ig: "Instagram", gmb: "Google 商家（地圖）", line: "LINE 官方帳號", yt: "YouTube", threads: "Threads", li: "LinkedIn", shop: "網路商店", media: "媒體報導", rival: "競品網址", drive: "Google Drive 檔案", other: "其他" },
+    upKinds: { gains: "GAINS表", deck: "主題簡報", kit: "SalesKit" }, upMaxMb: 10, ok: true, state: "paid", name: "王小明", brand: "好日咖啡", role: k === "staff" ? "執行同仁" : "主要聯絡人", subs: subs, next: todo[0] || null, others: todo.slice(1), projects: projs };
   if (k !== "staff") { d.billing = "demo"; d.billMail = "a***@haori.com.tw"; }
   return d;
 }
@@ -461,10 +499,18 @@ async function start(){
     await liff.init({ liffId: CONFIG.LIFF_ID });
     if (!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
     at = liff.getAccessToken() || "";
-    data = await post({ action: "base" });
-    if (!data.ok) return fail(data.message || "請稍後再試。");
-    render();
-  }catch(e){ fail("網路不穩或系統忙碌，請關閉視窗後再開一次。"); }
+    let uid = ""; try { uid = (liff.getContext() || {}).userId || ""; } catch (x) {}
+    const ck = "fbBase:cache:" + uid; let cached = null;
+    try { const c = uid && JSON.parse(localStorage.getItem(ck) || "null"); if (c && Date.now() - c.t < 7 * 86400000 && c.d && c.d.ok) cached = c.d; } catch (x) {}
+    if (cached){ data = cached; render(); $("sync").hidden = false; }
+    let fresh = null;
+    try { fresh = await post({ action: "base" }); } catch (x) { if (!cached) throw x; }
+    $("sync").hidden = true;
+    if (!fresh){ toast("暫時無法更新，先顯示上次的資料"); return; }
+    if (!fresh.ok){ if (cached && fresh.code !== "login") { toast("暫時無法更新，先顯示上次的資料"); return; } try { localStorage.removeItem(ck); } catch (x) {} return fail(fresh.message || "請稍後再試。"); }
+    data = fresh; render();
+    try { if (uid) localStorage.setItem(ck, JSON.stringify({ t: Date.now(), d: Object.assign({}, fresh, { billMail: "" }) })); } catch (x) {}
+  }catch(e){ $("sync").hidden = true; fail("網路不穩或系統忙碌，請關閉視窗後再開一次。"); }
 }
 start();
 }
