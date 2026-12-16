@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>差異化基地｜FireBirdUSP</title>
-<!-- v54（2026-12-16）差異化基地：取代 v52/v53「我的挑戰」頁，沿用同一個 LIFF。預覽：網址加 ?demo=gate|lockfree|free|none|expired|sub|bni|multi|one|staff -->
+<!-- v54（2026-12-16）差異化基地：取代 v52/v53「我的挑戰」頁，沿用同一個 LIFF。預覽：網址加 ?demo=gate|lockfree|free|bni3|none|expired|sub|bni|multi|one|staff -->
 <script>
   /* ====== 設定區：部署前請確認 ====== */
   const CONFIG = {
@@ -244,13 +244,53 @@ function logHtml(items, open){
 function runHtml(s){
   return '<div class="card">' + svcHead(s.svc, '<span class="tag run">第 ' + s.term + " 期・進行中</span>", s.plan, s.color) + '<p class="goal">' + esc(s.goal) + "</p>" +
     '<p class="c-title">30 天線上陪跑</p><div class="days"><svg viewBox="0 0 120 120">' + dayRing(s.day, s.color) + '</svg><div><b>' + (s.day ? "本期第 " + s.day + " 天" : "即將開始") + '</b><p class="small" style="margin:0">本期 ' + esc(s.span) + "・已完成 " + s.doneN + " / 4 件</p></div></div>" +
-    '<div data-no="' + esc(s.no) + '">' + s.weeks.map((w, i) => { const now = !w.done && s.weeks.findIndex(x => !x.done) === i;
-      return '<label class="wk' + (w.done ? " done" : now ? " now" : "") + '"><input type="checkbox" data-w="' + (i + 1) + '"' + (w.done ? " checked" : "") + "><div><b>第 " + (i + 1) + " 週：" + esc(w.title) + "</b><span>" + esc(String(w.how).replace(/[。．]$/, "")) + "・" + esc(w.time) + (w.doneAt ? "・" + esc(w.doneAt.slice(5).replace("-", "/")) + " 完成" : "") + "</span><em>" + esc(w.tag) + "</em></div></label>"; }).join("") + "</div>" +
+    (s.pick ? '<div class="todo" style="margin-top:12px">' + esc(s.pick) + '</div>' : '<div data-no="' + esc(s.no) + '">' + s.weeks.map((w, i) => { const now = !w.done && s.weeks.findIndex(x => !x.done) === i;
+      return '<label class="wk' + (w.done ? " done" : now ? " now" : "") + '"><input type="checkbox" data-w="' + (i + 1) + '"' + (w.done ? " checked" : "") + "><div><b>第 " + (i + 1) + " 週：" + esc(w.title) + "</b><span>" + esc(String(w.how).replace(/[。．]$/, "")) + (w.time ? "・" + esc(w.time) : "") + (w.doneAt ? "・" + esc(w.doneAt.slice(5).replace("-", "/")) + " 完成" : "") + "</span><em>" + esc(w.tag) + "</em></div></label>"; }).join("") + "</div>") +
     '<p class="small" style="margin:10px 0 0">' + esc(s.rule) + "</p>" +
     '<div class="h3">本期 60 分鐘陪跑諮詢</div><div class="box"><b>會做</b><ul><li>回顧本期 4 件事做到哪、卡在哪</li><li>差異化陪跑師聽您怎麼做，給建議</li><li>一起訂下期重點</li></ul>' +
     '<b class="no">不包含</b><ul class="no"><li>代為執行、重新規劃整體策略（需要時專人會說明適合的方案）</li></ul><b>建議先準備</b><ul><li>本期做完的項目、最想問的 1 個問題</li></ul></div>' +
-    (data.consultHas ? '<p class="todo">您已預約 ' + esc(data.consultHas) + "</p>" : btn("main", "預約本期 60 分鐘陪跑諮詢", s.consultUrl)) + "</div>" +
+    (data.consultHas ? '<p class="todo">您已預約 ' + esc(data.consultHas) + "</p>" : btn("main", "預約本期 60 分鐘陪跑諮詢", s.consultUrl)) + upHtml(s) + "</div>" +
     s.history.map(x => '<details class="card"><summary>陪跑歷程・第 ' + x.term + " 期（" + esc(x.span) + '）</summary><p class="small" style="margin:8px 0 0">完成 ' + x.done + " / 4 件</p></details>").join("");
+}
+/* v54b：訂閱客戶上傳資料（GAINS表、主題簡報、SalesKit、Google Drive 連結、自介文字） */
+const upMode = {}, UPTXT = { file: "選檔案", link: "Google Drive 連結", text: "自介文字" };
+function upHtml(s){
+  const u = s.up; if (!u) return "";
+  let h = '<div class="h3">上傳資料給差異化陪跑師</div><div class="box" data-up="' + esc(s.no) + '">';
+  if (!u.on) return h + '<p class="small" style="margin:0">上傳功能準備中。需要提供資料時，請直接在聊天室傳給專人。</p></div>';
+  const m = upMode[s.no] || "file", K = data.upKinds || {};
+  h += '<p class="small" style="margin:0 0 8px">例如 GAINS 表、主題簡報、SalesKit。差異化陪跑師會在陪跑時參考。</p><div class="subs" style="margin-top:0">' +
+    Object.keys(UPTXT).map(k => '<button class="chip upm" data-m="' + k + '" aria-pressed="' + (m === k) + '">' + UPTXT[k] + "</button>").join("") + "</div>";
+  if (m === "file") h += '<label class="small" style="display:block;margin-top:10px">資料類別<select class="upk" style="display:block;width:100%;min-height:44px;margin-top:4px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
+    Object.keys(K).map(k => '<option value="' + k + '">' + esc(K[k]) + "</option>").join("") + '</select></label><input type="file" class="upf" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic" style="display:block;margin-top:10px;font:inherit;max-width:100%">' +
+    '<p class="small" style="margin:4px 0 0">PDF、Word、PPT 或圖片，單一檔案 ' + (data.upMaxMb || 10) + 'MB 以內</p>';
+  else if (m === "link") h += '<input type="url" class="upl" placeholder="https://drive.google.com/…" style="display:block;width:100%;min-height:44px;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
+    '<p class="small" style="margin:4px 0 0">請先把檔案共用設為「知道連結的任何人」可檢視</p>';
+  else h += '<textarea class="upt" rows="5" placeholder="貼上您的自我介紹或介紹詞（20～2000 字）" style="display:block;width:100%;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:8px 10px"></textarea>';
+  h += '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--ink)"><input type="checkbox" class="upc" style="width:20px;height:20px;flex:none;margin-top:2px">' +
+    '<span>我同意把這份資料提供給 FireBirdUSP 差異化陪跑師，只用於本訂閱的陪跑。資料存放在 FireBirdUSP 的私人雲端資料夾，訂閱期間保存，訂閱結束 ' + u.keepDays + ' 天後自動永久刪除。</span></label>' +
+    '<a class="btn main upGo" href="#">送出</a>';
+  if (u.list.length) h += '<div class="sec">已提供（' + u.list.length + '）</div><ul class="sum" style="font-size:14px">' + u.list.map(x => "<li>" + esc(x.kind) + "：" + esc(x.name) + '<span class="small">・' + esc(x.date) + "</span></li>").join("") + "</ul>";
+  return h + "</div>";
+}
+async function upSend(box){
+  const no = box.dataset.up, m = upMode[no] || "file", s = data.subs.filter(x => x.no === no)[0], go = box.querySelector(".upGo");
+  if (!box.querySelector(".upc").checked) return toast("請先勾選同意事項");
+  let body;
+  if (m === "file"){
+    const f = box.querySelector(".upf").files[0]; if (!f) return toast("請先選擇檔案");
+    if (f.size > (data.upMaxMb || 10) * 1048576) return toast("單一檔案上限 " + (data.upMaxMb || 10) + "MB");
+    const b64 = await new Promise((ok, no2) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no2; r.readAsDataURL(f); });
+    body = { action: "baseUpFile", kind: box.querySelector(".upk").value, name: f.name, mime: f.type, data: b64 };
+  } else if (m === "link"){ const v = box.querySelector(".upl").value.trim(); if (!v) return toast("請貼上連結"); body = { action: "baseUpLink", url: v }; }
+  else { const v = box.querySelector(".upt").value.trim(); if (v.length < 20) return toast("至少 20 字"); body = { action: "baseUpText", text: v }; }
+  go.setAttribute("aria-disabled", "true"); go.textContent = "上傳中…";
+  try{
+    const res = DEMO ? { ok: true, item: { kind: m === "file" ? (data.upKinds || {})[body.kind] : m === "link" ? "雲端連結" : "自介文字", name: body.name || (m === "link" ? "Google Drive 連結" : "自介文字（" + body.text.length + " 字）"), date: new Date().toLocaleDateString("sv-SE").slice(5).replace("-", "/") } }
+      : await post(Object.assign({ no: no, consent: true }, body));
+    if (!res.ok) throw new Error(res.message || "");
+    s.up.list.push(res.item); render(); toast("已送出，差異化陪跑師會收到通知");
+  }catch(err){ go.removeAttribute("aria-disabled"); go.textContent = "送出"; toast(err.message || "沒有送出，請再試一次"); }
 }
 function projHtml(p){
   let h = '<div class="card">' + svcHead(p.svc, '<span class="tag ' + p.kind + '">' + esc(p.tag) + "</span>", p.plan) + '<p class="small" style="margin:4px 0 0">項目 ' + esc(p.no) + "</p>" + steps(p.steps) + '<div class="todo">' + esc(p.todo) + "</div>";
@@ -287,13 +327,14 @@ function paidHtml(d){
   const curNext = cur ? (() => { const w = cur.weeks.findIndex(x => !x.done); return w < 0 ? null : { no: cur.no, plan: cur.plan, week: w + 1, title: cur.weeks[w].title, how: cur.weeks[w].how }; })() : null;
   const nx = curNext || d.next, others = (d.next ? [d.next] : []).concat(d.others || []).filter(o => !nx || o.no !== nx.no);
   let h;
-  if (nx) h = nextCard("本期這一件事・" + nx.plan + "第 " + nx.week + " 週", nx.title, nx.how,
+  if (!nx && cur && cur.pick) h = nextCard("本期這一件事・" + cur.plan + "第 " + cur.term + " 期", "等差異化陪跑師提供本期題目", "預約本期 60 分鐘陪跑諮詢，一起訂下這一期的 4 件事。", btn("main", "預約本期 60 分鐘陪跑諮詢", cur.consultUrl));
+  else if (nx) h = nextCard("本期這一件事・" + nx.plan + "第 " + nx.week + " 週", nx.title, nx.how,
     (others.length ? '<div class="scope"><b>另外還有 ' + others.length + ' 件（點了切換）：</b><ul>' + others.map(o => '<li><a href="#" class="goSub" data-s="' + esc(o.no) + '">' + esc(o.plan) + "・第 " + o.week + " 週：" + esc(o.title) + "</a></li>").join("") + "</ul></div>" : "") +
     '<a class="btn main" href="#" id="nextDone" data-s="' + esc(nx.no) + '" data-w="' + nx.week + '">做完了，打勾</a>');
   else { const w = (d.projects || []).filter(p => p.kind === "wait")[0];
     h = w ? nextCard("輪到您了", (w.plan || w.service) + "：" + w.tag, w.todo) : nextCard("目前沒有待辦", "辛苦了！", "有任何問題，直接在聊天室留言，專人會協助您。"); }
   h += '<div class="tabs" role="tablist" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>").join("") + "</div>";
-  if (tab === "run") h += (subs.length > 1 ? '<div class="subs" role="group" aria-label="切換訂閱">' + subs.map(s => '<button class="chip" data-s="' + esc(s.no) + '" aria-pressed="' + (s.no === curSub) + '"><i style="background:' + s.color + '"></i>' + esc(s.plan) + (s.no !== curSub && s.doneN < 4 ? '<span class="dot"></span>' : "") + "</button>").join("") + "</div>" : "") + (cur ? runHtml(cur) : "");
+  if (tab === "run") h += (subs.length > 1 ? '<div class="subs" role="group" aria-label="切換訂閱">' + subs.map(s => '<button class="chip" data-s="' + esc(s.no) + '" aria-pressed="' + (s.no === curSub) + '"><i style="background:' + s.color + '"></i>' + esc(s.plan) + (s.no !== curSub && s.doneN < 4 && !s.pick ? '<span class="dot"></span>' : "") + "</button>").join("") + "</div>" : "") + (cur ? runHtml(cur) : "");
   else if (tab === "work") { const ps = d.projects || [], dl = ps.filter(p => p.deliver);
     h += '<div class="h3">開工進度</div>' + ps.map(projHtml).join("") + '<div class="h3">成果庫</div>' + (dl.length ? dl.map(delivHtml).join("") : '<div class="card small">交付後，成果會放在這裡。</div>'); }
   else h += billHtml();
@@ -359,8 +400,10 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   const t = e.target.closest("a,button"); if (!t) return;
   const go = () => { e.preventDefault(); render(); };
+  if (t.classList.contains("upm")){ upMode[t.closest("[data-up]").dataset.up] = t.dataset.m; return go(); }
   if (t.classList.contains("tab")){ tab = t.dataset.t; return go(); }
   if (t.classList.contains("chip") || t.classList.contains("goSub")){ curSub = t.dataset.s; tab = "run"; go(); window.scrollTo(0, 0); return; }
+  if (t.classList.contains("upGo")){ e.preventDefault(); return upSend(t.closest("[data-up]")); }
   if (t.id === "nextDone"){ e.preventDefault(); return setDone(t.dataset.s, Number(t.dataset.w), true, null); }
   if (t.id === "unlock"){ lockOpen = true; if (data.state !== "paid") try { localStorage.setItem(freeKey(data), "1"); } catch (x) {} return go(); }
   if (t.id === "gYes"){ gateMem = true; try { localStorage.setItem(gateKey(data), "1"); } catch (x) {} return go(); }
@@ -401,11 +444,13 @@ function demo(k){
     diag: { no: "2026-002", svc: "diag", plan: "差異化診斷", isSub: false, tag: "已交付", kind: "ok", todo: "已交付，成果請看下方成果庫。", steps: ["11/20", "11/21", "11/25", "11/26"], log: [],
       deliver: { title: "差異化診斷成果", date: "2026-12-10", link: "#", summary: ["找出客戶選您、不選同業的 3 個理由", "下一步：可考慮差異化優化"], before: 44, after: 61 } }
   };
-  const pick = { sub: ["basic"], bni: ["bni"], multi: ["basic", "dif", "bni"], one: [], staff: ["basic"] }[k] || ["basic"];
+  const pick = { sub: ["basic"], bni: ["bni"], bni3: ["bni"], multi: ["basic", "dif", "bni"], one: [], staff: ["basic"] }[k] || ["basic"];
+  ["basic", "dif", "bni"].forEach(x => S[x].up = { on: true, keepDays: 30, list: x === "bni" ? [{ kind: "GAINS表", name: "GAINS_好日咖啡.pdf", date: "12/12" }] : [] });
+  if (k === "bni3") Object.assign(S.bni, { term: 3, span: "01/11～02/09", pick: "本期題目由差異化陪跑師在 60 分鐘陪跑諮詢後提供", weeks: [], rule: "第 3 期起，每週題目由差異化陪跑師依您的進度挑選。", history: [{ term: 2, span: "12/12～01/10", done: 4 }, { term: 1, span: "11/12～12/11", done: 3 }] });
   pick.forEach(x => { S[x].doneN = S[x].weeks.filter(w => w.done).length; S[x].weekEnds = []; });
   const subs = pick.map(x => S[x]), projs = pick.map(x => P[x]).concat(k === "one" ? [P.pay, P.diag] : []);
-  const todo = subs.map(s => { const i = s.weeks.findIndex(w => !w.done); return i < 0 ? null : { no: s.no, plan: s.plan, week: i + 1, title: s.weeks[i].title, how: s.weeks[i].how }; }).filter(Boolean);
-  const d = { ok: true, state: "paid", name: "王小明", brand: "好日咖啡", role: k === "staff" ? "執行同仁" : "主要聯絡人", subs: subs, next: todo[0] || null, others: todo.slice(1), projects: projs };
+  const todo = subs.filter(s => !s.pick).map(s => { const i = s.weeks.findIndex(w => !w.done); return i < 0 ? null : { no: s.no, plan: s.plan, week: i + 1, title: s.weeks[i].title, how: s.weeks[i].how }; }).filter(Boolean);
+  const d = { upKinds: { gains: "GAINS表", deck: "主題簡報", kit: "SalesKit" }, upMaxMb: 10, ok: true, state: "paid", name: "王小明", brand: "好日咖啡", role: k === "staff" ? "執行同仁" : "主要聯絡人", subs: subs, next: todo[0] || null, others: todo.slice(1), projects: projs };
   if (k !== "staff") { d.billing = "demo"; d.billMail = "a***@haori.com.tw"; }
   return d;
 }
