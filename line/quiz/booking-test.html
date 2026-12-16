@@ -193,7 +193,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
 <body>
 <div class="in">
  <div class="bbar"><span class="bl"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><i>精準差異化行銷</i></span><span class="bs">先找到客戶選你的理由，再決定錢花在哪。</span></div>
- <div class="pv" id="pv" hidden>預覽：<a href="?demo" data-k="t">AI快篩・已檢測</a><a href="?demo=none" data-k="n">AI快篩・未檢測</a><a href="?demo=bni" data-k="b">BNI 一對一</a><a href="?demo=paid" data-k="p">一般諮詢・付費客戶</a><span style="opacity:.7">（只在 ?demo 出現，不連 LINE）</span></div>
+ <div class="pv" id="pv" hidden></div>
  <p class="small" id="hello" style="margin:0 0 8px">正在讀取您的資料與可約時段…</p>
  <div class="skel" id="skel" aria-hidden="true"><i class="h"></i><i class="s"></i><i class="c"></i><div class="tm"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>   <!-- v47：讀取中先顯示骨架 -->
 
@@ -622,20 +622,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
     const txt = await r.text();
     try{ return JSON.parse(txt); }catch(e){ throw new Error("伺服器沒有回傳資料（HTTP " + r.status + "）"); }   // v46g：Apps Script 回 HTML／登入頁時
   }
-  function demoData(){
-    const days = [], base = new Date(); let i = 1;
-    const times = type === "bni" ? ["09:30", "11:00"] : kind === "review" ? ["13:30", "14:00"] : ["14:00", "15:30"];   // v46；v53
-    while (days.length < 8){
-      const d = new Date(base); d.setDate(base.getDate() + i++); if (d.getDay() === 0 || d.getDay() === 6) continue;
-      const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      days.push({ d: ds, w: "日一二三四五六"[d.getDay()], md: ds.slice(5).replace("-", "/"), times: times.map((t, k) => ({ t: t, ok: (k + days.length) % 3 !== 0 })) });
-    }
-    const report = DEMO_K === "none" || type === "bni" ? null : { score: 44, color: "#D81F3A", brand: "速傑企業股份有限公司 DATAKEY", domain: "datakey.com.tw", date: "2026-12-08",
-      faces: [{ name: "找得到", got: 3, n: 7, light: "no" }, { name: "看得懂", got: 1.5, n: 5, light: "no" }, { name: "信得過", got: 3, n: 5, light: "part" }],
-      gap: "真正的強項（報表照內政部格式、服務約 50 個公協學會）藏在深層頁，產品介紹頁只看到「資料載入中」，客戶和 AI 都讀不到。",
-      nGaps: 10, rec: "基本盤診斷", band: "0–49", red: ["找得到", "看得懂"], weak: "被看見" };
-    return { ok: true, type: kind, name: "預覽", slots: days, report: report, prefill: {}, paid: DEMO_K === "paid", minutes: 60 };   // v53
-  }
+  function demoData(){ return { ok: false, slots: [], prefill: {} }; }   // v54g：預覽資料只放在本機預覽版
 
   async function start(){
     if (DEMO){
@@ -676,4 +663,5 @@ body.untested span.nt,body.untested em.nt{display:inline}
   start();
 })();
 </script>
+<footer class="crx" style="text-align:center;font-size:11px;line-height:1.6;color:#9A8A94;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))">© 2026 速傑企業股份有限公司（FireBirdUSP）版權所有<br>頁面內容、文字與設計未經同意請勿轉載或重製</footer>
 </body></html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>差異化基地｜FireBirdUSP</title>
-<!-- v54（2026-12-16）差異化基地：取代 v52/v53「我的挑戰」頁，沿用同一個 LIFF。預覽：網址加 ?demo=gate|lockfree|free|bni3|none|expired|sub|bni|multi|one|staff -->
+<!-- v54g（2026-12-17）：上傳版不含預覽資料、加版權聲明｜v54（2026-12-16）差異化基地：取代 v52/v53「我的挑戰」頁，沿用同一個 LIFF。 -->
 <script>
   /* ====== 設定區：部署前請確認 ====== */
   const CONFIG = {
@@ -512,47 +512,8 @@ document.addEventListener("input", e => { const t = e.target; if (t.closest && t
 $("errBack").href = "https://line.me/R/ti/p/" + encodeURIComponent(CONFIG.OA_ID);
 function fail(msg){ $("loading").hidden = true; $("err").hidden = false; $("errMsg").textContent = msg; }
 
-/* ===== 預覽資料（?demo=free|none|expired|sub|bni|multi|one|staff） ===== */
-function demo(k){
-  const scan = { date: "2026-12-08", keepUntil: "2027-01-07", score: 44, light: { key: "r", label: "先把基本盤補起來" }, reportUrl: "#",
-    faces: [["找得到", "r", "先把基本盤補起來", "客戶和 AI 搜尋時，找不找得到您"], ["看得懂", "r", "先把基本盤補起來", "打開網站後，看不看得懂您賣什麼、給誰"], ["信得過", "y", "有亮點，還能更亮", "有沒有讓人放心選您的證據（年資、客戶、案例）"]].map(f => ({ name: f[0], light: { key: f[1], label: f[2] }, note: f[3] })) };
-  if (k === "free") return { ok: true, state: "free", name: "王小明", scan: scan, consultUrl: "#", quizUrl: "#" };
-  if (k === "expired") return { ok: true, state: "free", name: "王小明", scan: { date: "2026-11-01", keepUntil: "2026-12-01", expired: true }, consultUrl: "#", quizUrl: "#" };
-  if (k === "lockfree") return demo("free");
-  if (k === "none") return { ok: true, state: "free", name: "王小明", scan: null, consultUrl: "#", quizUrl: "#" };
-  const W = (a, n) => a.map((x, i) => ({ title: x[0], how: x[1], time: x[2], tag: x[3], done: i < n, doneAt: i < n ? "2026-12-1" + (2 + i) : "" }));
-  const S = {
-    basic: { no: "2026-001", key: "basic", plan: "基本盤訂閱", svc: "diag", color: "#4C93FF", goal: "目的：補齊找得到・看得懂・信得過的基本盤", rule: "每週一件事，依您的快篩報告排序：第 1 週先補最大缺口，第 2、3 週補最弱面向，第 4 週量測準備複測。", term: 2, day: 12, span: "12/09～01/07",
-      weeks: W([["首頁第一行寫「為誰解決什麼」", "讓第一眼就知道您是誰。", "約 30 分鐘", "來自您的報告：這週先做 1 件事"], ["把年資與客戶名單放上首頁", "成立年份、代表客戶，放在首頁看得到的地方。", "約 30 分鐘", "補強最弱面向：信得過"], ["產品或服務頁寫清楚", "每項寫 3～5 個功能與適合誰。", "約 60 分鐘", "補強最弱面向：信得過"], ["量一次數字，準備第 28 天複測", "第 28 天起在聊天室傳「申請複測」。", "約 20 分鐘", "量測與複測"]], 1), history: [{ term: 1, span: "11/09～12/08", done: 4 }], consultUrl: "#" },
-    dif: { no: "2026-006", key: "dif", plan: "差異化訂閱", svc: "diag", color: "#6E62E8", goal: "目的：放大您和同業不同的地方，讓客戶有理由選您", rule: "每週一件事，依您的差異化診斷：第 1 週找出差異，第 2、3 週補最弱的一維，第 4 週量測準備複測。", term: 1, day: 5, span: "12/11～01/09",
-      weeks: W([["列出 3 個「只有我們做得到」的事實", "年資、方法、設備、認證都可以，每個寫一句話。", "約 30 分鐘", "來自您的差異化診斷：品牌亮點"], ["挑最強的 1 個，寫成給客戶看的一段話", "念給 1 位客戶聽，他聽得懂就完成。", "約 30 分鐘", "補強最弱的一維：品牌亮點"], ["把這段話放上官網首頁或服務頁", "放在第一眼看得到的地方。", "約 30 分鐘", "補強最弱的一維：品牌亮點"], ["量一次數字，準備第 28 天複測", "第 28 天起在聊天室傳「申請複測」。", "約 20 分鐘", "量測與複測"]], 0), history: [], consultUrl: "#" },
-    bni: { no: "2026-003", key: "bni", plan: "商會引薦力訂閱", svc: "meet", color: "#E5293F", goal: "目的：讓商會夥伴記得您、想到您、願意引薦您", rule: "每週一件事，照引薦的四個階段：被記得 → 被想到 → 被引薦 → 被選擇。", term: 2, day: 9, span: "12/12～01/10",
-      weeks: W([["把介紹詞改成「一個客戶故事」版本", "例會上用一次。", "約 30 分鐘", "被記得"], ["寫出 3 個「聽到這句話就想到我」的情境", "傳給常見面的夥伴。", "約 20 分鐘", "被想到"], ["主動幫 1 位夥伴引薦一個客戶", "先給，夥伴更容易想到您。", "約 30 分鐘", "被引薦"], ["回報引薦與成交數，對照上期", "記下收到幾個引薦、成交幾個。", "約 10 分鐘", "被選擇"]], 1), history: [{ term: 1, span: "11/12～12/11", done: 3 }], consultUrl: "#" }
-  };
-  const P = {
-    basic: { no: "2026-001", svc: "diag", plan: "基本盤訂閱", isSub: true, tag: "已開工", kind: "ok", todo: "已開工，陪跑進度請看「陪跑歷程」。", steps: ["11/02", "11/04", "11/08", "11/09"],
-      log: [{ date: "10/30", who: "c", text: "60 分鐘諮詢完成：先補「看得懂」與「信得過」" }, { date: "11/02", who: "s", text: "報價單已提供（有效 7 天）" }, { date: "11/04", who: "me", text: "已回簽" }, { date: "11/08", who: "s", text: "已確認入帳，電子發票已寄出" }],
-      deliver: { title: "基本盤訂閱・第 1 期成果", date: "2026-12-08", link: "#", summary: ["首頁第一句改成「為誰解決什麼」", "信得過：補上年資與客戶名單"], before: 44, after: 58 } },
-    dif: { no: "2026-006", svc: "diag", plan: "差異化訂閱", isSub: true, tag: "已開工", kind: "ok", todo: "已開工，陪跑進度請看「陪跑歷程」。", steps: ["12/05", "12/06", "12/10", "12/11"], log: [] },
-    bni: { no: "2026-003", svc: "meet", plan: "商會引薦力訂閱", isSub: true, tag: "已開工", kind: "ok", todo: "已開工，陪跑進度請看「陪跑歷程」。", steps: ["11/05", "11/07", "11/11", "11/12"], log: [{ date: "11/03", who: "c", text: "60 分鐘諮詢完成：先練 30 秒介紹詞" }] },
-    pay: { no: "2026-005", svc: "diag", plan: "基本盤補強", isSub: false, tag: "待您匯款", kind: "wait", todo: "請於 12/20 前匯款（回簽後 7 天內），帳戶資訊在報價單上。", steps: ["12/12", "12/13", "", ""],
-      log: [{ date: "12/10", who: "c", text: "60 分鐘諮詢完成：先補「信得過」" }, { date: "12/12", who: "s", text: "報價單已提供（有效 7 天，至 12/19）" }, { date: "12/13", who: "me", text: "已回簽" }] },
-    diag: { no: "2026-002", svc: "diag", plan: "差異化診斷", isSub: false, tag: "已交付", kind: "ok", todo: "已交付，成果請看下方成果庫。", steps: ["11/20", "11/21", "11/25", "11/26"], log: [],
-      deliver: { title: "差異化診斷成果", date: "2026-12-10", link: "#", summary: ["找出客戶選您、不選同業的 3 個理由", "下一步：可考慮差異化優化"], before: 44, after: 61 } }
-  };
-  const pick = { sub: ["basic"], bni: ["bni"], bni3: ["bni"], multi: ["basic", "dif", "bni"], one: [], staff: ["basic"] }[k] || ["basic"];
-  ["basic", "dif", "bni"].forEach(x => S[x].up = { on: true, keepDays: 30, list: x === "bni" ? [{ kind: "GAINS表", name: "GAINS_好日咖啡.pdf", date: "12/12" }] : [] });
-  if (k === "bni3") Object.assign(S.bni, { term: 3, span: "01/11～02/09", pick: "本期題目由差異化陪跑師在 60 分鐘陪跑諮詢後提供", weeks: [], rule: "第 3 期起，每週題目由差異化陪跑師依您的進度挑選。", history: [{ term: 2, span: "12/12～01/10", done: 4 }, { term: 1, span: "11/12～12/11", done: 3 }] });
-  pick.forEach(x => { S[x].doneN = S[x].weeks.filter(w => w.done).length; S[x].weekEnds = []; });
-  const subs = pick.map(x => S[x]), projs = pick.map(x => P[x]).concat(k === "one" ? [P.pay, P.diag] : []);
-  const todo = subs.filter(s => !s.pick).map(s => { const i = s.weeks.findIndex(w => !w.done); return i < 0 ? null : { no: s.no, plan: s.plan, week: i + 1, title: s.weeks[i].title, how: s.weeks[i].how }; }).filter(Boolean);
-  const d = { sites: { values: { site: "", fb: "https://www.facebook.com/haoricoffee", ig: "", gmb: "", line: "", social: "", r1: "", r2: "", r3: "" }, prefill: "https://haori.com.tw", at: "12/10",
-      fields: [["site", "官網"], ["fb", "Facebook 粉專"], ["ig", "Instagram"], ["gmb", "Google 商家（地圖）"], ["line", "LINE 官方帳號"], ["social", "其他社群"], ["r1", "競品 1"], ["r2", "競品 2"], ["r3", "競品 3"]] },
-    card: { cid: "C-0012", since: "2026/10/20", primary: "王小明", total: 9 }, upSites: { site: "官網", fb: "Facebook 粉專", ig: "Instagram", gmb: "Google 商家（地圖）", line: "LINE 官方帳號", yt: "YouTube", threads: "Threads", li: "LinkedIn", shop: "網路商店", media: "媒體報導", rival: "競品網址", drive: "Google Drive 檔案", other: "其他" },
-    upKinds: { gains: "GAINS表", deck: "主題簡報", kit: "SalesKit" }, upMaxMb: 10, ok: true, state: "paid", name: "王小明", brand: "好日咖啡", role: k === "staff" ? "執行同仁" : "主要聯絡人", subs: subs, next: todo[0] || null, others: todo.slice(1), projects: projs };
-  if (k !== "staff") { d.billing = "demo"; d.billMail = "a***@haori.com.tw"; }
-  return d;
-}
+/* v54g：預覽資料只放在本機預覽版（line-v54g\本機預覽），上傳版刻意不放 */
+function demo(){ return { ok: false }; }
 
 async function start(){
   if (DEMO){ data = demo(DEMO); render(); return; }
@@ -576,5 +537,6 @@ async function start(){
 start();
 }
 </script>
+<footer class="crx" style="text-align:center;font-size:11px;line-height:1.6;color:#9A8A94;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))">© 2026 速傑企業股份有限公司（FireBirdUSP）版權所有<br>頁面內容、文字與設計未經同意請勿轉載或重製</footer>
 </body>
 </html>

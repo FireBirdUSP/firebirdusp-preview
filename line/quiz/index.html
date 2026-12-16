@@ -1113,8 +1113,9 @@
       const b = $("sStart"), t = b.textContent; b.disabled = true; b.innerHTML = '<span class="spinner"></span>載入題目…';
       let j = null; try{ j = fb.demo ? null : await post({ action: "self2Bank" }); }catch(e){ console.warn(e); }
       b.disabled = false; b.textContent = t;
-      if (!j || !j.ok || !j.bank){ $("sConsentMsg").textContent = (j && j.message) || "題目載入失敗，請確認網路後再按一次。"; $("sConsentMsg").classList.add("show"); return; }
-      BANK = j.bank;
+      const bk = j && j.ok ? (j.bank || (j.faces && j.qs ? j : null)) : null;   // v54g：後端題目在最外層
+      if (!bk){ $("sConsentMsg").textContent = (j && j.message) || "題目載入失敗，請確認網路後再按一次。"; $("sConsentMsg").classList.add("show"); return; }
+      BANK = bk;
     }
     $("sIntro").hidden = true; $("sSteps").hidden = false; step = 0; renderStep(); window.scrollTo(0, 0);
   });
@@ -1175,5 +1176,6 @@
   if (BANK && fb.demo && pick("step") && mode === "self"){ $("sIntro").hidden = true; $("sSteps").hidden = false; step = Number(pick("step")) - 1; renderStep(); }
 })();
 </script>
+<footer class="crx" style="text-align:center;font-size:11px;line-height:1.6;color:#9A8A94;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))">© 2026 速傑企業股份有限公司（FireBirdUSP）版權所有<br>頁面內容、文字與設計未經同意請勿轉載或重製</footer>
 </body>
 </html>

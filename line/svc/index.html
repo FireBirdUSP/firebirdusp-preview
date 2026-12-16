@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://liff.line.me">
 <script>
 /* ===== 設定（換帳號只改這裡）=====
-   v5｜2026-12-16｜頁內加「常見問題」頁（4 類 11 題，點題目原地展開），底部連結直接切過去、聊天室不再出現「常見問題」｜v4｜底部加常見問題連結｜v3｜2026-12-16｜每一頁依手機高度自動填滿一屏；第 2～5 頁拿掉「先做免費快篩」、滑動提示改醒目｜v48d｜2026-12-14｜中央圓改白底粉紫流光環、標題改四大服務｜底稿 v48b｜LINE 圖文選單「服務與方案」頁（文案：服務與方案_文案定稿_v1；視覺：動態引導頁 v5）
+   v6｜2026-12-17｜第一層底部加版權聲明；?demo 只在本機有效｜v5｜2026-12-16｜頁內加「常見問題」頁（4 類 11 題，點題目原地展開），底部連結直接切過去、聊天室不再出現「常見問題」｜v4｜底部加常見問題連結｜v3｜2026-12-16｜每一頁依手機高度自動填滿一屏；第 2～5 頁拿掉「先做免費快篩」、滑動提示改醒目｜v48d｜2026-12-14｜中央圓改白底粉紫流光環、標題改四大服務｜底稿 v48b｜LINE 圖文選單「服務與方案」頁（文案：服務與方案_文案定稿_v1；視覺：動態引導頁 v5）
    BOOK＝預約頁 LIFF 網址；QUIZ＝差異化AI快篩表單 LIFF 網址。測試帳號值如下，正式帳號請換成正式帳號的兩個 LIFF 網址。 */
 var CONFIG = {
   BOOK: "https://liff.line.me/2012903098-vDQuwEDz",
@@ -316,7 +316,7 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
         <span class="t">讓廣告精準找到對的客戶<small>精準廣告投放</small></span><span class="go">›</span>
       </button>
     </div>
-    <p class="hint rise" style="--d:7">不確定選哪個？<a data-act="scan">先做免費快篩</a> 或 <a data-act="book0">預約諮詢</a>，我們幫您判斷<br><span style="font-size:.92em">還有疑問？看 <a data-go="5">常見問題</a></span></p>
+    <p class="hint rise" style="--d:7">不確定選哪個？<a data-act="scan">先做免費快篩</a> 或 <a data-act="book0">預約諮詢</a>，我們幫您判斷<br><span style="font-size:.92em">還有疑問？看 <a data-go="5">常見問題</a></span><span class="crx" style="display:block;margin-top:10px;font-size:10.5px;color:#9A8A94;line-height:1.5">© 2026 速傑企業股份有限公司（FireBirdUSP）版權所有</span></p>
   </section>
 
   <!-- 第二層由 JS 產生 -->
@@ -392,7 +392,7 @@ function faqKeep(){return CONFIG.BOOK_KEEP?CONFIG.BOOK_KEEP.replace(/</g,'&lt;')
  +FAQ.map((c,i)=>'<div class="fcat rise" id="fc'+i+'" style="--d:'+(i+1)+';--k:'+c.k+';--k2:'+c.k2+'"><div class="fch"><i>'+c.ico+'</i><div><small>分類 '+(i+1)+'</small><b>'+c.name+'</b></div></div><div class="fbody">'
   +c.q.map(x=>'<div class="fq"><button><span>'+x[0]+'</span><em>›</em></button><div class="fa">'+x[1].map(p=>'<p>'+p.replace('{KEEP}',faqKeep())+'</p>').join('')
    +(faqOk(x[2])?'<button class="fbtn" data-fa="'+x[2]+'">'+FBTN[x[2]]+' ›</button>':(x[2]==='base'?'<p class="fnote">請點圖文選單「差異化基地」打開。</p>':''))+'</div></div>').join('')+'</div></div>').join('')
- +'<div class="fcat fother rise" style="--d:5;--k:#6E62E8;--k2:#3A2DB0"><div class="fch"><i>💬</i><div><small>找不到答案？</small><b>其他問題</b></div></div><div class="fbody"><p>直接在這裡留言，專人會回覆您 🙌</p><p class="sm">服務時段：週一至週五 09:00–17:30（週六、日及國定假日公休）<br>商務信箱：service@firebirdusp.com</p><button class="fbtn" data-fa="staff">留言給專人 ›</button></div></div>';
+ +'<div class="fcat fother rise" style="--d:5;--k:#6E62E8;--k2:#3A2DB0"><div class="fch"><i>💬</i><div><small>找不到答案？</small><b>其他問題</b></div></div><div class="fbody"><p>直接在這裡留言，專人會回覆您 🙌</p><p class="sm">服務時段：週一至週五 09:00–17:30（週六、日及國定假日公休）<br>商務信箱：service@firebirdusp.com</p><button class="fbtn" data-fa="staff">留言給專人 ›</button></div></div><p class="crx" style="text-align:center;font-size:10.5px;color:#9A8A94;margin-top:18px">© 2026 速傑企業股份有限公司（FireBirdUSP）版權所有</p>';
  s5.querySelectorAll('.fq>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
  s5.querySelectorAll('[data-fj]').forEach(b=>b.onclick=()=>{const t=document.getElementById('fc'+b.dataset.fj);s5.scrollTo({top:t.offsetTop-8,behavior:'smooth'})});
 })();
@@ -426,7 +426,7 @@ back.onclick=()=>show(0);
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const n=cur+ +b.dataset.nav;show(n<1?4:n>4?1:n)});
 document.querySelectorAll('.ghead').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
 let tt;function toast(t){const e=document.getElementById('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
-const DEMO=/[?&]demo\b/.test(location.search);
+const DEMO=/^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(location.href)&&/[?&]demo\b/.test(location.search);   // v6：只在本機有效
 function go(url,msg){toast(msg);if(DEMO){toast(msg+'<br><small>'+url.replace(/&/g,'&amp;')+'</small>');return}setTimeout(()=>{location.href=url},250)}
 function bookUrl(plan){return CONFIG.BOOK+'?type=ai&src='+CONFIG.SRC+(plan?'&plan='+encodeURIComponent(plan):'')}
 function quizUrl(){return CONFIG.QUIZ+'?src='+CONFIG.SRC}
