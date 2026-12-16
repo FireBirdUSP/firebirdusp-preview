@@ -103,6 +103,16 @@ h1{font-size:30px;line-height:1.15;margin:2px 0 8px;font-weight:900}
 details.card summary{cursor:pointer;font-weight:900;list-style:none}
 details.card summary::after{content:"＋";float:right;color:var(--mute)}
 details[open].card summary::after{content:"－"}
+/* v54d：我的品牌網址、同意改公司全名 */
+.sites .grid2{display:grid;gap:10px;margin-top:10px}
+.sites label{display:block;font-size:13px;font-weight:700;color:var(--ink)}
+.sites input[type=url]{display:block;width:100%;min-height:44px;margin-top:4px;border:2px solid var(--rule);border-radius:12px;font:inherit;font-size:15px;padding:0 10px}
+.sites input.bad{border-color:#E5293F}
+.sites .pre{font-size:12px;color:#2457B8;font-weight:700;margin-left:6px}
+.sites summary .cnt{font-size:12px;font-weight:700;color:var(--mute);margin-left:6px}
+.notice{font-size:12.5px;line-height:1.7;color:var(--mute);margin-top:8px}
+.notice summary{cursor:pointer;font-weight:700;color:var(--deep)}
+.notice ul{margin:6px 0 0;padding-left:18px}
 .sec{font-size:13px;font-weight:900;color:var(--mute);margin:12px 0 4px}
 .sum{margin:0;padding-left:20px;font-size:15px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;text-align:center}
@@ -277,7 +287,54 @@ function runHtml(s){
     s.history.map(x => '<details class="card"><summary>陪跑歷程・第 ' + x.term + " 期（" + esc(x.span) + '）</summary><p class="small" style="margin:8px 0 0">完成 ' + x.done + " / 4 件</p></details>").join("");
 }
 /* v54b：訂閱客戶上傳資料（GAINS表、主題簡報、SalesKit、Google Drive 連結、自介文字） */
-const upMode = {}, UPTXT = { file: "選檔案", link: "網址連結", text: "自介文字" }, upSite = {};
+const upMode = {}, UPTXT = { file: "選檔案", link: "其他網址", text: "自介文字" }, upSite = {};
+/* v54d：個資告知（蒐集單位為公司全名；與快篩頁同一套寫法） */
+const PRIVACY_URL = "https://firebirdusp.github.io/firebirdusp-preview/privacy.html";
+function noticeHtml(days, what){
+  return '<details class="notice"><summary>個人資料與資料使用告知</summary><ul>' +
+    "<li>蒐集單位：速傑企業股份有限公司（FireBirdUSP，以下稱本公司）。</li>" +
+    "<li>目的：提供您訂閱的差異化陪跑服務（品牌分析、陪跑建議、諮詢準備），不做其他用途。</li>" +
+    "<li>資料：" + what + "，以及您的 LINE 名稱與識別碼。</li>" +
+    "<li>處理方式：存放在本公司的雲端資料夾；由差異化陪跑師閱讀，並使用 AI（Anthropic）協助分析。</li>" +
+    "<li>保存期間：訂閱期間保存，訂閱結束 " + days + " 天後自動刪除。</li>" +
+    '<li>您的權利：可隨時在 <a href="' + oaUrl("我想查詢／刪除我提供給差異化基地的資料") + '">LINE 官方帳號</a>要求查詢、更正、刪除或停止使用。不提供不影響其他陪跑服務。</li>' +
+    "<li>請勿提供身分證、金融帳號、密碼等敏感資料，或未經他人同意的個人資料。</li>" +
+    '</ul><a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">隱私權政策</a></details>';
+}
+function consentHtml(cls, days, what){
+  return '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--ink)"><input type="checkbox" class="' + cls + '" style="width:20px;height:20px;flex:none;margin-top:2px">' +
+    "<span>我已閱讀「個人資料與資料使用告知」，並同意速傑企業股份有限公司（FireBirdUSP）於本訂閱陪跑範圍內使用這份資料。</span></label>" + noticeHtml(days, what);
+}
+/* v54d：我的品牌網址（同一家公司一套，各訂閱共用） */
+let sitesOpen = null;
+const SITE_PH = { site: "https://您的官網", fb: "https://www.facebook.com/…", ig: "https://www.instagram.com/…", gmb: "https://maps.app.goo.gl/…", line: "https://lin.ee/…", social: "YouTube、Threads 等", r1: "競品官網或粉專", r2: "競品官網或粉專", r3: "競品官網或粉專" };
+function sitesHtml(d){
+  const S = d.sites; if (!S) return "";
+  const v = S.values || {}, F = S.fields || [], n = F.filter(f => v[f[0]]).length;
+  if (sitesOpen === null) sitesOpen = n === 0;
+  const fld = f => { const val = v[f[0]] || (f[0] === "site" ? S.prefill || "" : ""), pre = !v[f[0]] && f[0] === "site" && S.prefill;
+    return '<label>' + esc(f[1]) + (pre ? '<span class="pre">已從快篩帶入，請確認</span>' : "") + '<input type="url" inputmode="url" data-site="' + f[0] + '" value="' + esc(val) + '" placeholder="' + esc(SITE_PH[f[0]] || "https://") + '"></label>'; };
+  const main = F.filter(f => !/^r[0-9]$/.test(f[0])), rival = F.filter(f => /^r[0-9]$/.test(f[0]));
+  return '<details class="card sites"' + (sitesOpen ? " open" : "") + '><summary>我的品牌網址<span class="cnt">已填 ' + n + "／" + F.length + (S.at ? "・" + esc(S.at) + " 更新" : "") + "</span></summary>" +
+    '<p class="small" style="margin:8px 0 0">填一次，所有訂閱共用；差異化陪跑師會在陪跑時參考，也會用 AI 一起分析。沒有的留空即可，之後隨時可以改。</p>' +
+    '<div class="grid2">' + main.map(fld).join("") + '</div><div class="sec">競品（最多 3 個）</div><div class="grid2" style="margin-top:0">' + rival.map(fld).join("") + "</div>" +
+    consentHtml("sitec", (d.subs[0] && d.subs[0].up && d.subs[0].up.keepDays) || 30, "您填寫的網址") +
+    '<a class="btn main" href="#" id="sitesGo">儲存品牌網址</a></details>';
+}
+async function sitesSave(){
+  const box = document.querySelector(".sites"), go = $("sitesGo");
+  if (!box.querySelector(".sitec").checked) return toast("請先勾選同意事項");
+  const sites = {}; box.querySelectorAll("[data-site]").forEach(x => { x.classList.remove("bad"); sites[x.dataset.site] = x.value.trim(); });
+  const bad = Object.keys(sites).filter(k => sites[k] && !/^https?:\/\/\S+$/i.test(sites[k]))[0];
+  if (bad){ const x = box.querySelector('[data-site="' + bad + '"]'); x.classList.add("bad"); x.focus(); return toast("網址要以 https:// 開頭，請整段複製貼上"); }
+  go.setAttribute("aria-disabled", "true"); go.textContent = "儲存中…";
+  try{
+    const res = DEMO ? { ok: true } : await post({ action: "baseSiteSave", consent: true, sites: sites });
+    if (!res.ok){ if (res.field){ const x = box.querySelector('[data-site="' + res.field + '"]'); if (x){ x.classList.add("bad"); x.focus(); } } throw new Error(res.message || ""); }
+    data.sites.values = sites; data.sites.at = new Date().toLocaleDateString("sv-SE").slice(5).replace("-", "/"); sitesOpen = false; render();
+    toast(res.same ? "沒有變更" : "已儲存，差異化陪跑師會收到通知");
+  }catch(err){ go.removeAttribute("aria-disabled"); go.textContent = "儲存品牌網址"; toast(err.message || "沒有儲存，請再試一次"); }
+}
 const SITE_HINT = { site: "貼上官網首頁網址", fb: "打開粉專 → 分享 → 複製連結", ig: "打開 IG 個人頁 → 分享 → 複製連結", gmb: "在 Google 地圖找到您的商家 → 分享 → 複製連結", line: "LINE 官方帳號的加好友連結（lin.ee 或 line.me 開頭）",
   yt: "頻道首頁或代表影片的網址", threads: "Threads 個人頁網址", li: "公司頁或個人頁網址", shop: "蝦皮、官網商店等賣場網址", media: "報導、訪問、得獎消息的網址", rival: "競品的官網或粉專，一次貼一個，可以傳多筆", drive: "Google Drive 檔案或資料夾，請先把共用設成「知道連結的任何人」可檢視", other: "其他想讓差異化陪跑師看的網址" };
 function upHtml(s){
@@ -285,7 +342,7 @@ function upHtml(s){
   let h = '<div class="h3">上傳資料給差異化陪跑師</div><div class="box" data-up="' + esc(s.no) + '">';
   if (!u.on) return h + '<p class="small" style="margin:0">上傳功能準備中。需要提供資料時，請直接在聊天室傳給專人。</p></div>';
   const m = upMode[s.no] || "file", K = data.upKinds || {};
-  h += '<p class="small" style="margin:0 0 8px">檔案（GAINS 表、主題簡報、SalesKit）或網址（官網、粉專、IG、Google 商家、競品）。差異化陪跑師會在陪跑時參考，也會用 AI 一起分析。</p><div class="subs" style="margin-top:0">' +
+  h += '<p class="small" style="margin:0 0 8px">檔案（GAINS 表、主題簡報、SalesKit）、其他網址（媒體報導、Drive 等）或自介文字。官網、粉專、IG、競品請填在上方「我的品牌網址」。</p><div class="subs" style="margin-top:0">' +
     Object.keys(UPTXT).map(k => '<button class="chip upm" data-m="' + k + '" aria-pressed="' + (m === k) + '">' + UPTXT[k] + "</button>").join("") + "</div>";
   if (m === "file") h += '<label class="small" style="display:block;margin-top:10px">資料類別<select class="upk" style="display:block;width:100%;min-height:44px;margin-top:4px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
     Object.keys(K).map(k => '<option value="' + k + '">' + esc(K[k]) + "</option>").join("") + '</select></label><input type="file" class="upf" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.heic" style="display:block;margin-top:10px;font:inherit;max-width:100%">' +
@@ -296,9 +353,7 @@ function upHtml(s){
       '<input type="url" class="upl" inputmode="url" placeholder="https://" style="display:block;width:100%;min-height:44px;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:0 10px">' +
       '<p class="small uph" style="margin:4px 0 0">' + esc(SITE_HINT[cs] || "") + "</p>"; }
   else h += '<textarea class="upt" rows="5" placeholder="貼上您的自我介紹或介紹詞（20～2000 字）" style="display:block;width:100%;margin-top:10px;border:2px solid var(--rule);border-radius:12px;font:inherit;padding:8px 10px"></textarea>';
-  h += '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--ink)"><input type="checkbox" class="upc" style="width:20px;height:20px;flex:none;margin-top:2px">' +
-    '<span>我同意把這份資料提供給 FireBirdUSP 差異化陪跑師，只用於本訂閱的陪跑。資料存放在 FireBirdUSP 的私人雲端資料夾，訂閱期間保存，訂閱結束 ' + u.keepDays + ' 天後自動永久刪除。</span></label>' +
-    '<a class="btn main upGo" href="#">送出</a>';
+  h += consentHtml("upc", u.keepDays, "您上傳的檔案、網址或文字") + '<a class="btn main upGo" href="#">送出</a>';   // v54d：同意對象改公司全名＋完整告知
   if (u.list.length) h += '<div class="sec">已提供（' + u.list.length + '）</div><ul class="sum" style="font-size:14px">' + u.list.map(x => "<li>" + esc(x.kind) + "：" + esc(x.name) + '<span class="small">・' + esc(x.date) + "</span></li>").join("") + "</ul>";
   return h + "</div>";
 }
@@ -368,7 +423,7 @@ function paidHtml(d){
     '<a class="btn main" href="#" id="nextDone" data-s="' + esc(nx.no) + '" data-w="' + nx.week + '">做完了，打勾</a>', subCol(nxS));
   else { const w = (d.projects || []).filter(p => p.kind === "wait")[0];
     h = w ? nextCard("輪到您了", (w.plan || w.service) + "：" + w.tag, w.todo, "", {}) : nextCard("目前沒有待辦", "辛苦了！", "有任何問題，直接在聊天室留言，專人會協助您。", "", {}); }
-  h = baseCard(d) + h;
+  h = baseCard(d) + h + sitesHtml(d);   // v54d
   h += '<div class="tabs" role="tablist" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>").join("") + "</div>";
   if (tab === "run") h += (subs.length > 1 ? '<div class="subs" role="group" aria-label="切換訂閱">' + subs.map(s => '<button class="chip" data-s="' + esc(s.no) + '" aria-pressed="' + (s.no === curSub) + '"><i style="background:' + s.color + '"></i>' + esc(s.plan) + (s.no !== curSub && s.doneN < 4 && !s.pick ? '<span class="dot"></span>' : "") + "</button>").join("") + "</div>" : "") + (cur ? runHtml(cur) : "");
   else if (tab === "work") { const ps = d.projects || [], dl = ps.filter(p => p.deliver);
@@ -433,6 +488,7 @@ document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.w || t.type !== "checkbox") return;
   const box = t.closest("[data-no]"); if (box) setDone(box.dataset.no, Number(t.dataset.w), t.checked, t);
 });
+document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("sites")) sitesOpen = e.target.open; }, true);
 document.addEventListener("change", e => { const t = e.target; if (t.classList && t.classList.contains("ups")){ const box = t.closest("[data-up]"); upSite[box.dataset.up] = t.value; box.querySelector(".uph").textContent = SITE_HINT[t.value] || ""; } });
 document.addEventListener("click", e => {
   const t = e.target.closest("a,button"); if (!t) return;
@@ -440,6 +496,8 @@ document.addEventListener("click", e => {
   if (t.classList.contains("upm")){ upMode[t.closest("[data-up]").dataset.up] = t.dataset.m; return go(); }
   if (t.classList.contains("tab")){ tab = t.dataset.t; return go(); }
   if (t.classList.contains("chip") || t.classList.contains("goSub")){ curSub = t.dataset.s; tab = "run"; go(); window.scrollTo(0, 0); return; }
+  if (t.id === "sitesGo"){ e.preventDefault(); return sitesSave(); }
+  if (t.closest("summary") && t.closest(".sites")) return;
   if (t.classList.contains("upGo")){ e.preventDefault(); return upSend(t.closest("[data-up]")); }
   if (t.id === "nextDone"){ e.preventDefault(); return setDone(t.dataset.s, Number(t.dataset.w), true, null); }
   if (t.id === "unlock"){ lockOpen = true; if (data.state !== "paid") try { localStorage.setItem(freeKey(data), "1"); } catch (x) {} return go(); }
@@ -487,7 +545,9 @@ function demo(k){
   pick.forEach(x => { S[x].doneN = S[x].weeks.filter(w => w.done).length; S[x].weekEnds = []; });
   const subs = pick.map(x => S[x]), projs = pick.map(x => P[x]).concat(k === "one" ? [P.pay, P.diag] : []);
   const todo = subs.filter(s => !s.pick).map(s => { const i = s.weeks.findIndex(w => !w.done); return i < 0 ? null : { no: s.no, plan: s.plan, week: i + 1, title: s.weeks[i].title, how: s.weeks[i].how }; }).filter(Boolean);
-  const d = { card: { cid: "C-0012", since: "2026/10/20", primary: "王小明", total: 9 }, upSites: { site: "官網", fb: "Facebook 粉專", ig: "Instagram", gmb: "Google 商家（地圖）", line: "LINE 官方帳號", yt: "YouTube", threads: "Threads", li: "LinkedIn", shop: "網路商店", media: "媒體報導", rival: "競品網址", drive: "Google Drive 檔案", other: "其他" },
+  const d = { sites: { values: { site: "", fb: "https://www.facebook.com/haoricoffee", ig: "", gmb: "", line: "", social: "", r1: "", r2: "", r3: "" }, prefill: "https://haori.com.tw", at: "12/10",
+      fields: [["site", "官網"], ["fb", "Facebook 粉專"], ["ig", "Instagram"], ["gmb", "Google 商家（地圖）"], ["line", "LINE 官方帳號"], ["social", "其他社群"], ["r1", "競品 1"], ["r2", "競品 2"], ["r3", "競品 3"]] },
+    card: { cid: "C-0012", since: "2026/10/20", primary: "王小明", total: 9 }, upSites: { site: "官網", fb: "Facebook 粉專", ig: "Instagram", gmb: "Google 商家（地圖）", line: "LINE 官方帳號", yt: "YouTube", threads: "Threads", li: "LinkedIn", shop: "網路商店", media: "媒體報導", rival: "競品網址", drive: "Google Drive 檔案", other: "其他" },
     upKinds: { gains: "GAINS表", deck: "主題簡報", kit: "SalesKit" }, upMaxMb: 10, ok: true, state: "paid", name: "王小明", brand: "好日咖啡", role: k === "staff" ? "執行同仁" : "主要聯絡人", subs: subs, next: todo[0] || null, others: todo.slice(1), projects: projs };
   if (k !== "staff") { d.billing = "demo"; d.billMail = "a***@haori.com.tw"; }
   return d;
