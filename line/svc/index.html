@@ -13,7 +13,8 @@
 var CONFIG = {
   BOOK: "https://liff.line.me/2012903098-vDQuwEDz",
   QUIZ: "https://liff.line.me/2012903098-J5HCImRY",
-  SRC: "line_svc"
+  SRC: "line_svc",
+  OA: "@228ixasd"   // v4：正式帳號改 @firebirdusp（常見問題連結用）
 };
 </script>
 <style>
@@ -289,7 +290,7 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
         <span class="t">讓廣告精準找到對的客戶<small>精準廣告投放</small></span><span class="go">›</span>
       </button>
     </div>
-    <p class="hint rise" style="--d:7">不確定選哪個？<a data-act="scan">先做免費快篩</a> 或 <a data-act="book0">預約諮詢</a>，我們幫您判斷</p>
+    <p class="hint rise" style="--d:7">不確定選哪個？<a data-act="scan">先做免費快篩</a> 或 <a data-act="book0">預約諮詢</a>，我們幫您判斷<br><span style="font-size:.92em">還有疑問？看 <a data-act="faq">常見問題</a></span></p>
   </section>
 
   <!-- 第二層由 JS 產生 -->
@@ -374,6 +375,7 @@ document.querySelectorAll('.item.plan').forEach(i=>i.onclick=()=>go(bookUrl(i.da
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{
   e.preventDefault();const a=b.dataset.act;
   if(a==='scan')go(quizUrl(),'正在開啟免費快篩…');
+  if(a==='faq'){location.href='https://line.me/R/oaMessage/'+encodeURIComponent(CONFIG.OA)+'/?'+encodeURIComponent('常見問題');return}   // v4
   if(a==='book0')go(bookUrl(''),'正在開啟預約頁…');
   if(a==='book')go(bookUrl(SV[cur-1].name),'正在開啟預約頁…<br>想了解的服務：'+SV[cur-1].name);
 });
