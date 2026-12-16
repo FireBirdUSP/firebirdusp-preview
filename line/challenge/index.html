@@ -112,7 +112,7 @@ h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radiu
       <b style="font-size:18px">先做一次免費快篩，挑戰就會開始</b>
       <p class="small" style="margin:6px 0 0">我們依快篩結果，幫您挑一條最需要補的路線：找得到、看得懂或信得過，每週只做一件事，30 天後免費複測對照。</p>
       <a class="btn main" id="nsQuiz" href="#">做免費差異化AI快篩測驗</a>
-      <a class="btn line" id="nsConsult" href="#">直接預約 30 分鐘諮詢</a>
+      <a class="btn line" id="nsConsult" href="#">直接預約 60 分鐘諮詢</a>
     </div>
   </section>
 
@@ -138,7 +138,7 @@ h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radiu
     <h2><span class="n">3</span>第 30 天：免費複測對照</h2>
     <div class="card" id="retestCard"></div>
 
-    <h2><span class="n">4</span><span id="talkTitle">和顧問談 30 分鐘</span></h2>
+    <h2><span class="n">4</span><span id="talkTitle">和顧問談 60 分鐘</span></h2>
     <div class="card">
       <p class="small" id="talkLine" style="margin:0"></p>
       <div class="status" id="talkHas" hidden></div>
@@ -211,17 +211,17 @@ function render(){
     $("why").innerHTML = data.paid ? "您已選擇<b>" + esc(data.trackName) + "</b>服務，這 30 天就照這條路線走。" : (weak ? "<b>" + esc(weak) + "</b>是三個面向裡最需要補的，所以這 30 天走<b>" + esc(data.trackName) + "挑戰</b>。" : "這 30 天走<b>" + esc(data.trackName) + "挑戰</b>。");
     if (data.reportUrl) $("repBtn").href = data.reportUrl; else $("repBtn").hidden = true;
   } else { $("baseCard").hidden = true; $("bniStart").hidden = data.track !== "bni"; }
-  // 對話：付費＝15 分鐘解讀；免費＝30 分鐘一般諮詢（12/15 規則）
+  // 對話：v53 起付費、免費都是 60 分鐘諮詢（付費客戶預約時會標註）
   if (data.paid){
-    $("talkTitle").textContent = "15 分鐘報告解讀通話";
+    $("talkTitle").textContent = "和顧問談 60 分鐘";
     $("talkLine").textContent = "顧問用螢幕分享講三件事：您的分數、最大缺口、這週先做什麼。";
     if (data.reviewHas){ $("talkHas").hidden = false; $("talkHas").textContent = "已預約 " + data.reviewHas + "，屆時以 Google Meet 進行。"; $("talkBtn").hidden = true; }
-    else { $("talkBtn").textContent = "預約 15 分鐘解讀通話"; link($("talkBtn"), data.reviewUrl, "預約解讀通話"); }
+    else { $("talkBtn").textContent = "預約 60 分鐘諮詢"; link($("talkBtn"), data.reviewUrl, "預約諮詢"); }
   } else {
-    $("talkTitle").textContent = "和顧問談 30 分鐘";
-    $("talkLine").textContent = "想知道「" + data.trackName + "」可以怎麼做得更快？約 30 分鐘線上諮詢，諮詢後會提供專屬建議。";
+    $("talkTitle").textContent = "和顧問談 60 分鐘";
+    $("talkLine").textContent = "想知道「" + data.trackName + "」可以怎麼做得更快？約 60 分鐘線上諮詢，諮詢後會提供專屬建議。";
     if (data.consultHas){ $("talkHas").hidden = false; $("talkHas").textContent = "已預約 " + data.consultHas + "，屆時以 Google Meet 進行。"; $("talkBtn").hidden = true; }
-    else { $("talkBtn").textContent = "預約 30 分鐘諮詢"; link($("talkBtn"), data.consultUrl, "預約諮詢"); }
+    else { $("talkBtn").textContent = "預約 60 分鐘諮詢"; link($("talkBtn"), data.consultUrl, "預約諮詢"); }
   }
   // 每週
   const nowW = Math.min(4, Math.max(1, Math.ceil(data.day / 7)));
