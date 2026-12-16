@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v53（2026-12-15）：預約一律 60 分鐘；一般諮詢 14:00／15:30；?type=review 併入一般諮詢（15 分鐘解讀取消）；付費客戶頁首標「付費客戶」；預覽拿掉 15 分解讀。v51（2026-12-15）：依入口區分時長：?type=review＝15 分鐘報告解讀通話（限付費客戶，免費測驗客戶改導 30 分鐘一般諮詢）；頁首顯示「約 N 分鐘」；預覽加 ?demo=review／review0。v46g（2026-12-10）：載入失敗顯示原因。v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
+<!-- v54d（2026-12-16）：加「個人資料蒐集告知」與必勾同意（蒐集單位速傑企業股份有限公司），行銷通知寫明公司全名；保存期間在 CONFIG.BOOK_KEEP 填（空白＝顯示待確認）。v53（2026-12-15）：預約一律 60 分鐘；一般諮詢 14:00／15:30；?type=review 併入一般諮詢（15 分鐘解讀取消）；付費客戶頁首標「付費客戶」；預覽拿掉 15 分解讀。v51（2026-12-15）：依入口區分時長：?type=review＝15 分鐘報告解讀通話（限付費客戶，免費測驗客戶改導 30 分鐘一般諮詢）；頁首顯示「約 N 分鐘」；預覽加 ?demo=review／review0。v46g（2026-12-10）：載入失敗顯示原因。v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>預約諮詢｜FireBirdUSP</title><meta name="robots" content="noindex">
 <style>/* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1），不連 Google Fonts */
@@ -12,6 +12,7 @@
   const CONFIG = {
     LIFF_ID: "2012903098-vDQuwEDz",           // LINE Developers > LINE Login channel > LIFF 分頁，新增一個指向 booking.html 的 LIFF
     ENDPOINT: "https://script.google.com/macros/s/AKfycbwJCuUnIF6F3TVlAnV-WLuVMCb_NXBODDAgO-8CM70VENVsgPHaym1z_eip5t9OMlBM/exec",         // 和快篩表單同一個 Apps Script 網址（…/exec）
+    BOOK_KEEP: "",                       // v54d：預約資料保存期間（例：諮詢日後 1 年）。空白＝告知顯示「待確認」，正式上線前一定要填
     OA_ID: "@228ixasd"                  // 例如 @firebirdusp
   };
   /* v47：頁面一打開就先叫醒 Apps Script（和 LINE 初始化同時進行，不等結果） */
@@ -110,6 +111,9 @@ h1.sv{display:none}body.svcmode #secAi>h1.sv{display:block}body.svcmode #secAi>h
 .intro ol{margin:6px 0;padding-left:0;list-style:none}.intro li{margin:2px 0}
 .prefill{font-size:11px;color:var(--ok);font-weight:700;margin-left:6px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:16px;padding:12px;background:var(--soft);border-radius:10px}
+.pbox{margin-top:16px;border:1.5px solid var(--rule,#ead7ea);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.75;color:var(--mute)}
+.pbox b{color:var(--ink,#2b1630)} .pbox details{margin-top:6px} .pbox summary{cursor:pointer;color:#A51052;font-weight:700} .pbox ol{margin:6px 0 0;padding-left:20px} .pbox .tbd{color:#E5293F;font-weight:700}
+.consent.req{background:#fff;border:1.5px solid #f0c6d6} .consent.req.bad{border-color:#E5293F}
 .consent input{width:20px;height:20px;accent-color:var(--brick);flex:none;margin-top:2px}
 .submit{display:block;width:100%;margin-top:18px;min-height:56px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 20px rgba(165,16,82,.28)}
 .submit small{display:block;font-weight:500;font-size:12px;opacity:.9}
@@ -264,7 +268,9 @@ body.untested span.nt,body.untested em.nt{display:inline}
      <div class="fld full"><label>想先讓我們知道的事 <small>選填</small></label><textarea name="note" rows="2" maxlength="300" placeholder="例如：想讓更多客戶從網路找到我們"></textarea></div>
     </div>
     <label class="consent"><input type="checkbox" name="bni"><span>我是 BNI 夥伴（勾了我們會先了解您的分會與引薦需求）</span></label>
-    <label class="consent"><input type="checkbox" name="mkt" checked><span>我願意收到和我的<span class="t">分數</span><span class="nt">官網</span>有關的改善建議與活動通知（隨時可在 LINE 取消）</span></label>
+    <div class="pbox" data-p="ai"></div>
+    <label class="consent req"><input type="checkbox" name="privacy"><span>我已閱讀「個人資料蒐集告知」，並同意速傑企業股份有限公司（FireBirdUSP）於上述目的及範圍內蒐集、處理及利用我的資料。<b>（必勾）</b></span></label>
+    <label class="consent"><input type="checkbox" name="mkt" checked><span>（選填）我願意收到速傑企業股份有限公司（FireBirdUSP）透過 LINE 傳送和我的<span class="t">分數</span><span class="nt">官網</span>有關的改善建議與活動通知（隨時可在 LINE 取消）</span></label>
     <p class="err"></p>
     <button class="submit" type="submit">送出預約<small class="goSub">請先選時段</small></button>
     <p class="small" style="text-align:center;margin-top:8px">送出後會在 LINE 收到確認訊息，時段以確認訊息為準。</p>
@@ -322,7 +328,9 @@ body.untested span.nt,body.untested em.nt{display:inline}
     <div class="fields" style="margin-top:12px">
      <div class="fld"><label>手機 <small>選填，我們主要用 LINE 和您聯絡</small></label><input name="phone" type="tel" inputmode="tel" placeholder="0912-345-678" maxlength="20"></div>
     </div>
-    <label class="consent"><input type="checkbox" name="mkt" checked><span>我願意收到 BNI 夥伴相關的引薦活動與分享通知（隨時可在 LINE 取消）</span></label>
+    <div class="pbox" data-p="bni"></div>
+    <label class="consent req"><input type="checkbox" name="privacy"><span>我已閱讀「個人資料蒐集告知」，並同意速傑企業股份有限公司（FireBirdUSP）於上述目的及範圍內蒐集、處理及利用我的資料。<b>（必勾）</b></span></label>
+    <label class="consent"><input type="checkbox" name="mkt" checked><span>（選填）我願意收到速傑企業股份有限公司（FireBirdUSP）透過 LINE 傳送的 BNI 夥伴引薦活動與分享通知（隨時可在 LINE 取消）</span></label>
     <p class="small">請勿填寫身分證、金融帳號、信用卡、密碼等敏感資料，也不必提供尚未同意被介紹者的聯絡資料。</p>
     <p class="err"></p>
     <button class="submit" type="submit">預約一對一<small class="goSub">請先選時間</small></button>
@@ -516,6 +524,24 @@ body.untested span.nt,body.untested em.nt{display:inline}
     $("stSub").textContent = key ? label(key) : "請先選時段";
     $("stGo").textContent = type === "bni" ? "預約一對一" : "送出預約";
   }
+  /* v54d：個人資料蒐集告知 */
+  const PNOTE_VER = "book-v1";
+  function pnote(kind){
+    const keep = CONFIG.BOOK_KEEP ? esc0(CONFIG.BOOK_KEEP) + "，期滿刪除或去識別化" : '<span class="tbd">【待確認】</span>';
+    const what = kind === "bni" ? "姓名、手機（選填）、公司、分會、行業別、您填寫的引薦交流內容" : "姓名、手機、公司、官網網址、想談的服務與您填寫的內容；如做過差異化AI快篩，會一併參考快篩結果";
+    return "<b>您的預約資料如何使用？</b><br>速傑企業股份有限公司（FireBirdUSP）會用您填的資料安排與進行這次線上諮詢、會前準備，並用 LINE 傳送預約確認。您可透過 LINE 官方帳號申請查詢、更正或刪除資料。" +
+      "<details><summary>個人資料蒐集告知（預約諮詢）</summary><ol>" +
+      "<li>蒐集單位：速傑企業股份有限公司（FireBirdUSP，以下稱本公司）。</li>" +
+      "<li>目的：安排、進行與追蹤您預約的諮詢，會前準備，以 LINE 傳送確認與提醒。勾選接收通知者，另傳送相關改善建議與活動訊息；未勾選不影響預約。</li>" +
+      "<li>類別：" + what + "、LINE 名稱與帳號識別資料、送出時間、同意時間與告知版本。</li>" +
+      "<li>期間：" + keep + "；依法或具體爭議需保存者，僅保留必要範圍與期間。</li>" +
+      "<li>地區、對象、方式：本公司及實際提供通訊、主機與儲存的受託服務商（LY Corporation／LINE、Google LLC／Google Workspace、GitHub, Inc.），在必要範圍以電子方式處理，地區包括臺灣及服務商實際配置的境外地區。除必要服務、依法提供或其他合法依據外，不供其他第三人使用。</li>" +
+      '<li>權利：您可依法查詢、閱覽、取得複製本、補充、更正、停止蒐集／處理／利用或刪除，請透過 <a href="https://line.me/R/ti/p/' + encodeURIComponent(CONFIG.OA_ID) + '">LINE 官方帳號</a>提出；必要核身後依法處理。</li>' +
+      "<li>自由提供：未提供必要資料或不同意必要處理，無法完成預約。</li>" +
+      '</ol><a href="https://firebirdusp.github.io/firebirdusp-preview/privacy.html" target="_blank" rel="noopener">隱私權政策</a></details>';
+  }
+  function esc0(t){ return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+  document.querySelectorAll(".pbox").forEach(b => { b.innerHTML = pnote(b.dataset.p); });
   function showErr(f, msg){ const e = f.querySelector(".err"); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
 
   async function submit(f){
@@ -531,7 +557,9 @@ body.untested span.nt,body.untested em.nt{display:inline}
     if ((type !== "bni" || v("phone")) && v("phone").replace(/\D/g, "").length < 8){ showErr(f, "請填正確的手機號碼。"); f.phone.focus(); return; }
     if (type === "ai" && kind !== "review" && !f.querySelector('[name="svc"]:checked')){ showErr(f, "請選擇想了解的服務。"); $("svcBox").scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // v48
     if (!sel[f.id]){ showErr(f, "請選一個時段。"); return; }
-    const body = { action: "book", at: accessToken, type: kind, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked) };
+    const pv = f.querySelector(".consent.req"); pv.classList.toggle("bad", !f.privacy.checked);
+    if (!f.privacy.checked){ showErr(f, "請先勾選同意「個人資料蒐集告知」。"); pv.scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // v54d
+    const body = { action: "book", at: accessToken, type: kind, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked), privacy: true, notice: PNOTE_VER };
     if (type === "ai") Object.assign(body, { svc: kind === "review" ? "報告解讀通話" : (f.querySelector('[name="svc"]:checked') || {}).value, pains: checks("pains"), note: v("note") });
     else Object.assign(body, { chapter: v("chapter"), industry: v("industry"), help: v("help"), meet: v("meet"), signal: v("signal"), goals: checks("goals"), note: v("note"), how: "線上會議" }, track);   // v46
     const btn = f.querySelector(".submit"); btn.disabled = true; btn.firstChild.textContent = "送出中…";
