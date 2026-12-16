@@ -8,13 +8,17 @@
 <link rel="preconnect" href="https://liff.line.me">
 <script>
 /* ===== 設定（換帳號只改這裡）=====
-   v3｜2026-12-16｜每一頁依手機高度自動填滿一屏；第 2～5 頁拿掉「先做免費快篩」、滑動提示改醒目｜v48d｜2026-12-14｜中央圓改白底粉紫流光環、標題改四大服務｜底稿 v48b｜LINE 圖文選單「服務與方案」頁（文案：服務與方案_文案定稿_v1；視覺：動態引導頁 v5）
+   v5｜2026-12-16｜頁內加「常見問題」頁（4 類 11 題，點題目原地展開），底部連結直接切過去、聊天室不再出現「常見問題」｜v4｜底部加常見問題連結｜v3｜2026-12-16｜每一頁依手機高度自動填滿一屏；第 2～5 頁拿掉「先做免費快篩」、滑動提示改醒目｜v48d｜2026-12-14｜中央圓改白底粉紫流光環、標題改四大服務｜底稿 v48b｜LINE 圖文選單「服務與方案」頁（文案：服務與方案_文案定稿_v1；視覺：動態引導頁 v5）
    BOOK＝預約頁 LIFF 網址；QUIZ＝差異化AI快篩表單 LIFF 網址。測試帳號值如下，正式帳號請換成正式帳號的兩個 LIFF 網址。 */
 var CONFIG = {
   BOOK: "https://liff.line.me/2012903098-vDQuwEDz",
   QUIZ: "https://liff.line.me/2012903098-J5HCImRY",
   SRC: "line_svc",
-  OA: "@228ixasd"   // v4：正式帳號改 @firebirdusp（常見問題連結用）
+  OA: "@228ixasd",   // v4：正式帳號改 @firebirdusp（「留言給專人」「索取報告」用）
+  SHARE: "https://liff.line.me/2012903098-u9WIpRgV",   // v5：推薦好友（分享小卡）LIFF；正式帳號換正式的，空白＝不顯示按鈕
+  BASE: "",   // v5：差異化基地 LIFF（＝指令碼屬性 CHALLENGE_LIFF_URL）；空白＝不顯示按鈕，改提示點圖文選單
+  BOOK_KEEP: "",   // v5：預約資料保存期間（裁示第 15 題）；空白＝顯示【待確認】，和預約頁的 BOOK_KEEP 填一樣的字
+  PRIVACY: "https://firebirdusp.github.io/firebirdusp-preview/privacy.html"
 };
 </script>
 <style>
@@ -247,6 +251,28 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
 .nav{width:34px;height:34px;border:0;background:var(--c);color:var(--stepc,#fff);font-size:20px;font-weight:900;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 45%,transparent);animation:nudgeR 1.4s ease-in-out infinite}
 .nav[data-nav="-1"]{animation-name:nudgeL}
 @keyframes nudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+/* v5：常見問題頁 */
+#s5{padding-bottom:36px}
+.fhero{border-radius:22px;padding:20px 18px 18px;color:#fff;background:linear-gradient(135deg,#B2489E,#D6336C 60%,#E3496F);box-shadow:0 12px 28px rgba(214,51,108,.28)}
+.fhero small{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.85}.fhero h1{color:#fff;font-size:30px;margin:2px 0 4px;letter-spacing:2px;text-align:left}
+.fhero p{font-size:14px;font-weight:700;opacity:.95}
+.fchips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fchips button{font:inherit;font-size:13px;font-weight:800;color:#fff;background:var(--k);border:1.5px solid rgba(255,255,255,.85);border-radius:99px;padding:7px 4px;cursor:pointer}
+.fcat{margin-top:16px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(59,32,53,.08);scroll-margin-top:8px}
+.fch{display:flex;align-items:center;gap:12px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,var(--k),var(--k2))}
+.fch i{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal;font-size:21px;flex:none}
+.fch small{display:block;font-size:11px;font-weight:700;opacity:.85;letter-spacing:1px}.fch b{font-size:18px;font-weight:900;letter-spacing:1px}
+.fbody{padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.fq{border:1.5px solid color-mix(in srgb,var(--k) 30%,#fff);background:color-mix(in srgb,var(--k) 6%,#fff);border-radius:14px;overflow:hidden}
+.fq>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:12px 12px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+.fq>button span{flex:1}.fq>button em{font-style:normal;color:var(--k2);font-size:20px;font-weight:900;transition:transform .25s}
+.fq.open>button em{transform:rotate(90deg)}
+.fa{display:none;padding:0 13px 13px}.fq.open .fa{display:block}
+.fa p{font-size:14px;line-height:1.75;color:var(--sub)}.fa p+p{margin-top:4px}
+.fa .tbd{color:#C0392B;font-weight:800}
+.fbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;height:44px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:var(--k2);cursor:pointer}
+.fnote{margin-top:8px;font-size:12.5px;color:var(--sub)}
+.fother .fbody p{font-size:14px;line-height:1.7;color:var(--ink)}.fother .fbody .sm{font-size:12.5px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -290,11 +316,13 @@ h1{font-size:25px;font-weight:900;text-align:center;line-height:1.35;letter-spac
         <span class="t">讓廣告精準找到對的客戶<small>精準廣告投放</small></span><span class="go">›</span>
       </button>
     </div>
-    <p class="hint rise" style="--d:7">不確定選哪個？<a data-act="scan">先做免費快篩</a> 或 <a data-act="book0">預約諮詢</a>，我們幫您判斷<br><span style="font-size:.92em">還有疑問？看 <a data-act="faq">常見問題</a></span></p>
+    <p class="hint rise" style="--d:7">不確定選哪個？<a data-act="scan">先做免費快篩</a> 或 <a data-act="book0">預約諮詢</a>，我們幫您判斷<br><span style="font-size:.92em">還有疑問？看 <a data-go="5">常見問題</a></span></p>
   </section>
 
   <!-- 第二層由 JS 產生 -->
   <div id="l2"></div>
+  <!-- v5：常見問題頁（JS 產生內容） -->
+  <section class="screen" id="s5"></section>
 
   <div class="bar" id="bar">
     <div class="swipehint"><button class="nav" data-nav="-1" aria-label="上一個服務">‹</button><span>左右滑動，看其他服務</span><button class="nav" data-nav="1" aria-label="下一個服務">›</button></div>
@@ -338,6 +366,37 @@ SV.forEach((s,k)=>{
      <div class="gbody"><div>${g[1].map((it,ii)=>`<div class="item${s.perPlan?' plan':''}" ${s.perPlan?`data-plan="${s.name}：${it[0]}"`:''}><span class="ck" style="--i:${ii}">${CK}</span><div style="flex:1"><div class="nm">${it[0]}</div><div class="ds">${it[1]}</div></div>${s.perPlan?'<span class="pick">預約這項</span>':''}</div>`).join('')}</div></div></div>${(!s.perPlan&&gi==0)?'<div class="flow rise" style="--d:4"><i></i><b>▼</b><i></i></div>':''}`).join('')}`;
   l2.appendChild(el);
 });
+/* v5：常見問題 */
+const FAQ=[
+ {name:'開始之前',ico:'🔍',k:'#B2489E',k2:'#D6336C',q:[
+  ['我該從哪裡開始？',['可以先做免費的「差異化AI快篩測驗」，看看客戶和 AI 找不找得到、記不記得住您的品牌。不確定也沒關係，預約 60 分鐘線上諮詢，我們一起找出適合的起點。'],'quiz'],
+  ['免費快篩怎麼做？',['・有官網：選「官網 AI 快篩」貼上網址，分析完成後，報告會傳到您的 LINE，每個 LINE 帳號首次免費一次。','・還沒有官網：選「品牌差異化自評」回答 9 題，免費、不限次數。'],'quiz'],
+  ['怎麼再看我的快篩報告？',['在聊天室輸入「索取報告」，就會收到。'],'report']]},
+ {name:'服務與費用',ico:'📊',k:'#4C93FF',k2:'#2457B8',q:[
+  ['有哪些服務？',['品牌診斷與優化、商會引薦力打造、差異化介面設計、精準廣告投放。每一項都可以單獨開始。'],'svc'],
+  ['費用怎麼算？',['依您的需求與範圍，我們會先提供清楚的報價，確認後才開始。'],'book'],
+  ['不是 BNI 會員，也可以嗎？',['當然可以。商會引薦力打造是特別為商會一對一設計的，其他服務適合各種個人品牌與企業。'],'svc']]},
+ {name:'預約與合作',ico:'📅',k:'#FFA21F',k2:'#FF6A10',q:[
+  ['60 分鐘諮詢會聊什麼？',['線上會談，我們會先看過您的快篩結果和官網，一起找出客戶選您的理由，再建議最適合的下一步。沒做過快篩也可以預約。'],'book'],
+  ['差異化基地是什麼？',['給訂閱客戶的專屬頁面：看每週要做的一件事、陪跑進度與成果，也可以把資料（GAINS 表、簡報、品牌網址）提供給差異化陪跑師。點圖文選單「差異化基地」就能打開。'],'base'],
+  ['怎麼推薦給朋友？',['點圖文選單「推薦好友」，輸入朋友的品牌名，選擇 LINE 好友傳送邀請卡。朋友加好友後，也能先做一次免費的差異化AI快篩測驗。'],'share']]},
+ {name:'資料與隱私',ico:'🛡️',k:'#17B6C8',k2:'#0F9196',q:[
+  ['我的資料怎麼使用？',['・資料由速傑企業股份有限公司（FireBirdUSP）蒐集，只用在您使用的服務：快篩、預約、陪跑。','・官網 AI 快篩、差異化基地上傳的資料，會使用 AI（Anthropic）協助分析。','・詳細內容在各頁的「個人資料蒐集告知」與隱私權政策。'],'privacy'],
+  ['資料會保存多久？可以刪除嗎？',['・快篩紀錄：保存 30 天。','・差異化基地的資料：訂閱期間保存，訂閱結束 30 天後刪除。','・預約資料：{KEEP}。','・想查詢、更正或刪除，直接在這裡留言，專人會協助您。'],'staff']]}
+];
+const FBTN={quiz:'開始免費快篩',report:'到聊天室索取報告',svc:'看四大服務',book:'預約諮詢',base:'打開差異化基地',share:'推薦好友',privacy:'看隱私權政策',staff:'留言給專人'};
+function faqOk(a){return !((a==='base'&&!CONFIG.BASE)||(a==='share'&&!CONFIG.SHARE))}
+function faqKeep(){return CONFIG.BOOK_KEEP?CONFIG.BOOK_KEEP.replace(/</g,'&lt;'):'<span class="tbd">【待確認】</span>'}
+(function(){const s5=document.getElementById('s5');
+ s5.innerHTML='<div class="fhero rise" style="--d:0"><small>FireBirdUSP</small><h1>常見問題</h1><p>點分類，30 秒找到答案</p><div class="fchips">'+FAQ.map((c,i)=>'<button data-fj="'+i+'" style="--k:'+c.k+'">'+c.name+'</button>').join('')+'</div></div>'
+ +FAQ.map((c,i)=>'<div class="fcat rise" id="fc'+i+'" style="--d:'+(i+1)+';--k:'+c.k+';--k2:'+c.k2+'"><div class="fch"><i>'+c.ico+'</i><div><small>分類 '+(i+1)+'</small><b>'+c.name+'</b></div></div><div class="fbody">'
+  +c.q.map(x=>'<div class="fq"><button><span>'+x[0]+'</span><em>›</em></button><div class="fa">'+x[1].map(p=>'<p>'+p.replace('{KEEP}',faqKeep())+'</p>').join('')
+   +(faqOk(x[2])?'<button class="fbtn" data-fa="'+x[2]+'">'+FBTN[x[2]]+' ›</button>':(x[2]==='base'?'<p class="fnote">請點圖文選單「差異化基地」打開。</p>':''))+'</div></div>').join('')+'</div></div>').join('')
+ +'<div class="fcat fother rise" style="--d:5;--k:#6E62E8;--k2:#3A2DB0"><div class="fch"><i>💬</i><div><small>找不到答案？</small><b>其他問題</b></div></div><div class="fbody"><p>直接在這裡留言，專人會回覆您 🙌</p><p class="sm">服務時段：週一至週五 09:00–17:30（週六、日及國定假日公休）<br>商務信箱：service@firebirdusp.com</p><button class="fbtn" data-fa="staff">留言給專人 ›</button></div></div>';
+ s5.querySelectorAll('.fq>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+ s5.querySelectorAll('[data-fj]').forEach(b=>b.onclick=()=>{const t=document.getElementById('fc'+b.dataset.fj);s5.scrollTo({top:t.offsetTop-8,behavior:'smooth'})});
+})();
+function oaChat(text){location.href='https://line.me/R/oaMessage/'+encodeURIComponent(CONFIG.OA)+'/'+(text?'?'+encodeURIComponent(text):'')}
 function fitBar(){const b=document.getElementById('bar');if(b)document.documentElement.style.setProperty('--barH',b.offsetHeight+'px')}
 /* v3：依可用高度填滿一屏。內容太多就縮圓圈／插圖，有空間就放大並把卡片撐開 */
 function fitS0(){const s=document.getElementById('s0');if(!s||!s.clientHeight)return;
@@ -353,14 +412,14 @@ addEventListener('resize',fitAll);
 let cur=0;const scr=[...document.querySelectorAll('.screen')];const dots=[...document.querySelectorAll('.dots i')];
 const bar=document.getElementById('bar'),back=document.getElementById('back'),phone=document.getElementById('phone');
 function show(n){
-  if(n<0||n>4)return;
+  if(n<0||n>5)return;
   scr.forEach((s,i)=>{s.classList.toggle('on',i===n);s.classList.toggle('left',i<n)});
   scr[n].scrollTop=0;
   dots.forEach((d,i)=>d.classList.toggle('on',i===n));
-  bar.classList.toggle('on',n>0);back.classList.toggle('on',n>0);document.getElementById('toplogo').classList.toggle('on',n>0);
-  if(n>0){bar.style.setProperty('--c',SV[n-1].c)}
-  if(n>0){if(SV[n-1].cd)bar.style.setProperty('--cd',SV[n-1].cd);else bar.style.removeProperty('--cd');bar.style.setProperty('--stepc',SV[n-1].c.includes('yellow')?'#3B2035':'#fff')}
-  cur=n;history.replaceState(null,'','#s'+n);fitBar();fitS0();if(n>0)fitL2(n);
+  bar.classList.toggle('on',n>0&&n<5);document.getElementById('dots').style.visibility=n===5?'hidden':'';back.classList.toggle('on',n>0);document.getElementById('toplogo').classList.toggle('on',n>0);
+  if(n>0&&n<5){bar.style.setProperty('--c',SV[n-1].c)}
+  if(n>0&&n<5){if(SV[n-1].cd)bar.style.setProperty('--cd',SV[n-1].cd);else bar.style.removeProperty('--cd');bar.style.setProperty('--stepc',SV[n-1].c.includes('yellow')?'#3B2035':'#fff')}
+  cur=n;history.replaceState(null,'','#s'+n);fitBar();fitS0();if(n>0&&n<5)fitL2(n);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
 back.onclick=()=>show(0);
@@ -371,20 +430,31 @@ const DEMO=/[?&]demo\b/.test(location.search);
 function go(url,msg){toast(msg);if(DEMO){toast(msg+'<br><small>'+url.replace(/&/g,'&amp;')+'</small>');return}setTimeout(()=>{location.href=url},250)}
 function bookUrl(plan){return CONFIG.BOOK+'?type=ai&src='+CONFIG.SRC+(plan?'&plan='+encodeURIComponent(plan):'')}
 function quizUrl(){return CONFIG.QUIZ+'?src='+CONFIG.SRC}
+/* v5：常見問題答案下的按鈕 */
+document.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>{const a=b.dataset.fa;
+  if(a==='quiz')go(CONFIG.QUIZ+'?src=line_faq','正在開啟免費快篩…');
+  if(a==='book')go(CONFIG.BOOK+'?type=ai&src=faq','正在開啟預約頁…');
+  if(a==='svc')show(0);
+  if(a==='base')go(CONFIG.BASE+(CONFIG.BASE.indexOf('?')>=0?'&':'?')+'src=line_faq','正在開啟差異化基地…');
+  if(a==='share')go(CONFIG.SHARE,'正在開啟推薦好友…');
+  if(a==='privacy')go(CONFIG.PRIVACY,'正在開啟隱私權政策…');
+  if(a==='report'){if(DEMO){toast('到聊天室，送出「索取報告」');return}oaChat('索取報告')}
+  if(a==='staff'){if(DEMO){toast('回到聊天室，直接留言');return}oaChat('')}
+});
 document.querySelectorAll('.item.plan').forEach(i=>i.onclick=()=>go(bookUrl(i.dataset.plan),'正在開啟預約頁…<br>想了解的服務：'+i.dataset.plan));
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{
   e.preventDefault();const a=b.dataset.act;
   if(a==='scan')go(quizUrl(),'正在開啟免費快篩…');
-  if(a==='faq'){location.href='https://line.me/R/oaMessage/'+encodeURIComponent(CONFIG.OA)+'/?'+encodeURIComponent('常見問題');return}   // v4
+  if(a==='faq'){show(5);return}   // v5：直接切到常見問題頁
   if(a==='book0')go(bookUrl(''),'正在開啟預約頁…');
   if(a==='book')go(bookUrl(SV[cur-1].name),'正在開啟預約頁…<br>想了解的服務：'+SV[cur-1].name);
 });
 // swipe between services
 let sx=null,sy=0;phone.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-phone.addEventListener('touchend',e=>{if(sx==null||cur==0)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){show(dx<0?Math.min(4,cur+1):Math.max(1,cur-1))}sx=null});
-document.addEventListener('keydown',e=>{if(cur>0&&e.key==='ArrowRight')show(Math.min(4,cur+1));if(cur>0&&e.key==='ArrowLeft')show(Math.max(1,cur-1))});
+phone.addEventListener('touchend',e=>{if(sx==null||cur==0||cur==5)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){show(dx<0?Math.min(4,cur+1):Math.max(1,cur-1))}sx=null});
+document.addEventListener('keydown',e=>{if(cur>0&&cur<5&&e.key==='ArrowRight')show(Math.min(4,cur+1));if(cur>0&&cur<5&&e.key==='ArrowLeft')show(Math.max(1,cur-1))});
 const h=location.hash.match(/#s(\d)/);let q0=new URLSearchParams(location.search);const st=q0.get('liff.state');if(st){try{q0=new URLSearchParams(st.split('?')[1]||'')}catch(e){}}
-const sp=+(q0.get('s')||0);if(h)show(+h[1]);else if(sp>=1&&sp<=4)show(sp);
+const sp=q0.get('s')==='faq'?5:+(q0.get('s')||0);if(h)show(+h[1]);else if(sp>=1&&sp<=5)show(sp);   // v5：?s=faq 直接開常見問題
 fitAll();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
 const q=location.search;if(q.includes('open2'))document.querySelectorAll('.screen.on .group').forEach(g=>g.classList.add('open'));
 </script>
