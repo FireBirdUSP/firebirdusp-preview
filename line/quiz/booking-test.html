@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v46g（2026-12-10）：載入失敗顯示原因。v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
+<!-- v53（2026-12-15）：預約一律 60 分鐘；一般諮詢 14:00／15:30；?type=review 併入一般諮詢（15 分鐘解讀取消）；付費客戶頁首標「付費客戶」；預覽拿掉 15 分解讀。v51（2026-12-15）：依入口區分時長：?type=review＝15 分鐘報告解讀通話（限付費客戶，免費測驗客戶改導 30 分鐘一般諮詢）；頁首顯示「約 N 分鐘」；預覽加 ?demo=review／review0。v46g（2026-12-10）：載入失敗顯示原因。v46b（2026-12-10）：BNI 文案改為了解彼此服務／合作／引薦、logo 表頭、完成頁提示。v46（2026-12-10）：BNI 版改為「BNI 一對一引薦交流小卡」＋選時段一次送出。預約頁 v1（2026-12-08，商會版 v34）：AI快篩「預約諮詢」（?type=ai）與 BNI 夥伴「預約一對一」（?type=bni）。一般瀏覽器加 ?demo／?demo=none／?demo=bni 可預覽 -->
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>預約諮詢｜FireBirdUSP</title><meta name="robots" content="noindex">
 <style>/* v44：自帶 Noto Sans TC 常用字子集（SIL OFL 1.1），不連 Google Fonts */
@@ -183,17 +183,19 @@ body.untested span.nt,body.untested em.nt{display:inline}
  .day .box b{font-size:17px}
 }
 .skel{max-width:560px;margin:6px 0 14px}.skel i{display:block;height:16px;border-radius:10px;margin:10px 0;background:linear-gradient(90deg,#f6dbe5 25%,#fdeef3 50%,#f6dbe5 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}.skel i.h{height:34px;width:70%}.skel i.c{height:150px;border-radius:18px}.skel i.s{width:55%}.skel .tm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.skel .tm i{height:44px;margin:0}@keyframes sk{to{background-position:-200% 0}}
+.dur{display:inline-block;margin:0 0 10px 8px;padding:2px 12px;border-radius:999px;background:#fff;border:1.5px solid var(--brick);color:var(--deep);font-weight:800;font-size:13px;vertical-align:top}   /* v51 */
+.noRep{max-width:60ch;margin:6px 0 22px;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--rule)}.noRep b{display:block;font-size:17px;color:var(--deep);margin-bottom:6px}.noRep .btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.noRep .btn{flex:1 1 180px;text-align:center}   /* v51 */
 </style></head>
 <body>
 <div class="in">
  <div class="bbar"><span class="bl"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><i>精準差異化行銷</i></span><span class="bs">先找到客戶選你的理由，再決定錢花在哪。</span></div>
- <div class="pv" id="pv" hidden>預覽：<a href="?demo" data-k="t">AI快篩・已檢測</a><a href="?demo=none" data-k="n">AI快篩・未檢測</a><a href="?demo=bni" data-k="b">BNI 一對一</a><span style="opacity:.7">（只在 ?demo 出現，不連 LINE）</span></div>
+ <div class="pv" id="pv" hidden>預覽：<a href="?demo" data-k="t">AI快篩・已檢測</a><a href="?demo=none" data-k="n">AI快篩・未檢測</a><a href="?demo=bni" data-k="b">BNI 一對一</a><a href="?demo=paid" data-k="p">一般諮詢・付費客戶</a><span style="opacity:.7">（只在 ?demo 出現，不連 LINE）</span></div>
  <p class="small" id="hello" style="margin:0 0 8px">正在讀取您的資料與可約時段…</p>
  <div class="skel" id="skel" aria-hidden="true"><i class="h"></i><i class="s"></i><i class="c"></i><div class="tm"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>   <!-- v47：讀取中先顯示骨架 -->
 
  <!-- ===== AI 快篩：預約諮詢 ===== -->
  <section class="ai" id="secAi" hidden>
- <span class="eyebrow">差異化AI快篩測驗｜預約諮詢</span>
+ <span class="eyebrow">差異化AI快篩測驗｜預約諮詢</span><span class="dur" id="durAi" hidden></span>
  <h1 class="t">把 <em class="num" id="hScore">0</em> 分，變成<br>下一步的行動清單</h1>
  <h1 class="nt">預約諮詢，<br>找到客戶<em>選您的理由</em></h1>
  <p class="who t" id="who"></p>
@@ -201,6 +203,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
  <p class="lead nt">選一個方便的時段，帶著您的官網一起聊：客戶現在看得到什麼、看不到什麼、錢該先花在哪。</p>
  <h1 class="sv">預約諮詢</h1>   <!-- v48b -->
  <p class="svcNote" id="svcNote" hidden><b>我們會依您的狀況說明適合的方案與費用，諮詢不收費</b><span>諮詢後會提供專屬報價</span></p>   <!-- v48 -->
+ <div class="noRep" id="noRep" hidden><b>15 分鐘解讀通話是付費客戶專屬</b><p class="small" style="margin:0">歡迎預約 30 分鐘一般諮詢，我們一樣會帶著您的快篩結果一起看，說明下一步怎麼做。</p><div class="btnRow"><a class="btn main" id="noRepAi" href="#">改約 30 分鐘一般諮詢</a></div></div>   <!-- v51 -->
  <div class="grid">
   <aside class="side">
    <div class="sc t">
@@ -274,6 +277,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
  <!-- ===== BNI 夥伴：預約一對一 ===== -->
  <section class="bni" id="secBni" hidden>
  <div class="bhead"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><span>BNI 夥伴專屬｜預約一對一</span></div>
+ <span class="dur" id="durBni" hidden></span>
  <h1>BNI 一對一<br><em>引薦交流小卡</em></h1>
  <p class="lead">謝謝您願意和 FireBirdUSP 進行一對一交流。先花約 2 分鐘介紹您的服務，讓我們在會議前就先認識您。</p>
  <div class="grid">
@@ -344,7 +348,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
   </div>
  </section>
 
- <footer class="bfoot"><div class="bf1"><div class="lock"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><span class="sep"></span><svg viewBox="0 0 40 40" aria-hidden="true" id="mini"></svg><b id="ftTitle">差異化AI快篩測驗</b></div><p>讓個人或品牌，被看見</p></div><ul><li><span>客服信箱</span><a href="mailto:service@firebirdusp.com">service@firebirdusp.com</a></li><li><span>公司電話</span><a href="tel:+886223450080">+886-2-2345-0080</a></li><li><span>服務時段</span><em>週一至週五 09:00~17:30<br>(例假日公休)</em></li><li><span>LINE 官方帳號</span><a href="https://line.me/R/ti/p/%40firebirdusp">@firebirdusp</a></li></ul><p class="cp">© 2026 FireBirdUSP｜速傑企業股份有限公司</p></footer>
+ <footer class="bfoot"><div class="bf1"><div class="lock"><img src="https://firebirdusp.github.io/firebirdusp-preview/v75/assets/logo_white_sm.png" alt="FireBirdUSP" onerror="this.remove()"><span class="sep"></span><svg viewBox="0 0 40 40" aria-hidden="true" id="mini"></svg><b id="ftTitle">精準差異化行銷</b></div><p>讓個人或品牌，被看見</p></div><ul><li><span>客服信箱</span><a href="mailto:service@firebirdusp.com">service@firebirdusp.com</a></li><li><span>公司電話</span><a href="tel:+886223450080">+886-2-2345-0080</a></li><li><span>服務時段</span><em>週一至週五 09:00~17:30<br>(例假日公休)</em></li><li><span>LINE 官方帳號</span><a href="https://line.me/R/ti/p/%40firebirdusp">@firebirdusp</a></li></ul><p class="cp">© 2026 FireBirdUSP｜速傑企業股份有限公司</p></footer>
 </div>
 <div class="sticky" id="sticky" hidden><div><b id="stTitle">預約諮詢</b><span id="stSub">請先選時段</span></div><a href="#" id="stGo">送出預約</a></div>
 <script>
@@ -353,14 +357,15 @@ body.untested span.nt,body.untested em.nt{display:inline}
   const DEMO = Q.has("demo"), DEMO_K = Q.get("demo") || "";
   const $ = id => document.getElementById(id);
   let plan = "";   // v48：從「服務與方案」頁帶入的方案
-  let stage = "", accessToken = "", type = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};
+  let stage = "", accessToken = "", type = "ai", kind = "ai", src = "", data = null, mode = "", aud = "", bniFlag = false, track = {};
   const sel = { fa: null, fb: null };   // 每張表單選到的時段 'yyyy-MM-dd HH:mm'
 
   function readParams(){   // LIFF 第一次開啟時參數可能放在 liff.state
     let q = new URLSearchParams(location.search);
     const st = q.get("liff.state");
     if (st){ try{ q = new URLSearchParams((st.split("?")[1] || "")); }catch(e){} }
-    type = (q.get("type") || new URLSearchParams(location.search).get("type") || "ai") === "bni" ? "bni" : "ai";
+    const tq = q.get("type") || new URLSearchParams(location.search).get("type") || "ai";
+    kind = tq === "bni" ? "bni" : "ai"; type = kind;   // v53：review 併入一般諮詢
     src = (q.get("src") || "").slice(0, 40);
     plan = (q.get("plan") || "").trim().slice(0, 40);   // v48
     aud = q.get("aud") || "";                    // v35：入口（BNI QR）回報來源
@@ -385,9 +390,10 @@ body.untested span.nt,body.untested em.nt{display:inline}
   function render(){
     const f = type === "bni" ? $("fb") : $("fa");
     $("secAi").hidden = type === "bni"; $("secBni").hidden = type !== "bni";
-    $("ftTitle").textContent = type === "bni" ? "BNI 一對一引薦交流" : "差異化AI快篩測驗";
-    document.title = (type === "bni" ? "BNI 一對一引薦交流小卡" : "預約諮詢") + "｜FireBirdUSP";
+    $("ftTitle").textContent = type === "bni" ? "BNI 一對一引薦交流" : "精準差異化行銷";   // v48c
+    document.title = (type === "bni" ? "BNI 一對一引薦交流小卡" : kind === "review" ? "15 分鐘報告解讀通話" : "預約諮詢") + "｜FireBirdUSP";
     if (type === "ai" && src === "line_svc") svcMenu(f);   // v48
+    durBadge();   // v51
     const p = data.prefill || {};
     ["name", "company", "url", "chapter"].forEach(k => { if (p[k] && f[k] && !f[k].value) f[k].value = p[k]; });
     if (type === "ai"){
@@ -402,7 +408,7 @@ body.untested span.nt,body.untested em.nt{display:inline}
         $("gap").textContent = r.gap; $("gapBox").hidden = !r.gap;
         $("get1").textContent = r.nGaps > 0 ? "剩下 " + r.nGaps + " 個缺口的先後順序" : "接下來最值得做的事";
         $("get2").textContent = r.red.length ? "「" + r.red.join("」「") + "」" + (r.red.length > 1 ? r.red.length + " 個" : "") + "紅燈的改法" : "黃燈變綠燈的改法";
-        if (src !== "line_svc") f.querySelectorAll('[name="svc"]').forEach(x => { if (x.value === r.rec){ x.checked = true; x.closest(".opt").querySelector(".rec").hidden = false; } });
+        if (src !== "line_svc" && kind === "ai") f.querySelectorAll('[name="svc"]').forEach(x => { if (x.value === r.rec){ x.checked = true; x.closest(".opt").querySelector(".rec").hidden = false; } });
         if (src !== "line_svc" && r.red.includes("找得到")) f.querySelector('[value="AI 找不到我"]').checked = true;
         if (src !== "line_svc" && r.red.includes("看得懂")) f.querySelector('[value="產品頁看不懂"]').checked = true;
         if (src !== "line_svc" && r.red.includes("信得過")) f.querySelector('[value="和同業差在哪"]').checked = true;
@@ -412,9 +418,45 @@ body.untested span.nt,body.untested em.nt{display:inline}
         $("quizBtn").href = "https://line.me/R/oaMessage/" + encodeURIComponent(CONFIG.OA_ID) + "/?" + encodeURIComponent("開始免費測驗");
       }
     }
+    if (kind === "review" && !reviewMode(f)) return;   // v51：沒有報告就不給選時段
     drawSlots(f);
     if (data.has){ showErr(f, "您已經預約了 " + data.has + "，如要改時間，請直接在聊天室留言，同仁會協助您。"); f.querySelector(".submit").disabled = true; }
     $("sticky").hidden = false; updSticky();
+  }
+
+  /* v51：頁首「約 N 分鐘」（分鐘數以伺服器回傳為準） */
+  function durBadge(){
+    const m = Number(data.minutes) || 60;   // v53
+    const t = "⏱ 約 " + m + " 分鐘・線上" + (type === "bni" ? "會議" : "會談") + (type !== "bni" && data.paid ? "・付費客戶" : "");   // v53
+    ["durAi", "durBni"].forEach(id => { const e = $(id); if (e){ e.textContent = t; e.hidden = false; } });
+  }
+  /* v51：15 分鐘報告解讀通話：只給有快篩報告的人；拿掉「想談服務／痛點」兩步 */
+  function reviewMode(f){
+    document.body.classList.add("rvmode");
+    const eb = document.querySelector("#secAi .eyebrow"); if (eb) eb.textContent = "差異化AI快篩測驗｜報告解讀通話";
+    const h = document.querySelector("#secAi>h1.nt"); if (h) h.innerHTML = "15 分鐘，<br>帶您看懂<em>報告</em>";
+    const inv = document.querySelector("#secAi .inv"); if (inv) inv.style.display = "none";
+    if (!data.paid){   // v51：免費測驗客戶不開放 15 分鐘，改導 30 分鐘一般諮詢
+      document.querySelectorAll("#secAi>h1,#secAi>.lead,#secAi>.who").forEach(x => x.style.display = "none");
+      document.querySelector("#secAi .grid").style.display = "none";
+      $("noRep").hidden = false;
+      $("noRepAi").href = DEMO ? "?demo=none" : location.pathname + "?type=ai" + (src ? "&src=" + encodeURIComponent(src) : "");
+      return false;
+    }
+    document.querySelectorAll("#secAi>.lead").forEach(x => x.textContent = "15 分鐘線上通話，同仁帶您看懂報告：分數怎麼來、最大缺口在哪、這週先做哪 1 件事。");
+    const steps = f.querySelectorAll(".step");
+    [steps[0], $("svcBox"), steps[1], f.querySelector(".chips")].forEach(x => { if (x) x.style.display = "none"; });
+    if (steps[2]){ steps[2].querySelector("i").textContent = "1"; steps[2].querySelector("small").textContent = "15 分鐘線上通話"; }
+    if (steps[3]) steps[3].querySelector("i").textContent = "2";
+    const nl = f.note && f.note.closest(".fld"); if (nl){ nl.querySelector("label").innerHTML = "想先問的問題 <small>選填</small>"; f.note.placeholder = "例如：「信得過」為什麼是紅燈？"; }
+    const bc = f.querySelector('input[name="bni"]'); if (bc) bc.closest(".consent").style.display = "none";
+    const g = document.querySelector("#secAi .get"); if (g){
+      g.querySelector("h2").textContent = "15 分鐘通話，您會拿到";
+      g.querySelector(".t").innerHTML = [["看懂分數", "三面向燈號各代表什麼、分數怎麼來。"], ["最大缺口的改法", "先改哪一處、怎麼改最省力。"], ["這週先做的 1 件事", "做完傳 LINE，差異化 30 天挑戰就開始。"]]
+        .map((x, i) => '<div class="gi"><span class="ic">' + (i + 1) + '</span><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></div>').join("");
+      const fl = g.querySelector(".flow"); if (fl) fl.innerHTML = "<b>選時段</b>→<b>LINE 確認</b>→<b>15 分鐘通話</b>→<b>開始 30 天挑戰</b>";
+    }
+    return true;
   }
 
   /* v48：從「服務與方案」頁進來：選項換成四大服務；有帶方案就先勾好（客戶可以改）；從第一層「預約諮詢」進來（沒帶方案）就留空讓客戶自己選 */
@@ -467,10 +509,10 @@ body.untested span.nt,body.untested em.nt{display:inline}
   }
   function updSticky(){
     const f = type === "bni" ? $("fb") : $("fa"), key = sel[f.id];
-    const how = type === "bni" ? "線上會議一對一" : "線上會談";
+    const how = type === "bni" ? "線上會議一對一" : kind === "review" ? "15 分鐘解讀通話" : "60 分鐘線上會談";   // v53
     f.querySelector(".goSub").textContent = key ? label(key) + " " + how : "請先選時段";
     const svc = type === "ai" ? (f.querySelector('[name="svc"]:checked') || {}).value : "";
-    $("stTitle").textContent = type === "bni" ? "BNI 一對一" : (svc && svc !== "還不確定" ? svc + "諮詢" : "預約諮詢");
+    $("stTitle").textContent = type === "bni" ? "BNI 一對一" : kind === "review" ? "報告解讀通話（15 分鐘）" : (svc && svc !== "還不確定" ? svc + "諮詢" : "預約諮詢");
     $("stSub").textContent = key ? label(key) : "請先選時段";
     $("stGo").textContent = type === "bni" ? "預約一對一" : "送出預約";
   }
@@ -487,10 +529,10 @@ body.untested span.nt,body.untested em.nt{display:inline}
       if (!checks("goals").length){ showErr(f, "請勾選「這次一對一，您最期待什麼？」"); $("goals").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     }
     if ((type !== "bni" || v("phone")) && v("phone").replace(/\D/g, "").length < 8){ showErr(f, "請填正確的手機號碼。"); f.phone.focus(); return; }
-    if (type === "ai" && !f.querySelector('[name="svc"]:checked')){ showErr(f, "請選擇想了解的服務。"); $("svcBox").scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // v48
+    if (type === "ai" && kind !== "review" && !f.querySelector('[name="svc"]:checked')){ showErr(f, "請選擇想了解的服務。"); $("svcBox").scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // v48
     if (!sel[f.id]){ showErr(f, "請選一個時段。"); return; }
-    const body = { action: "book", at: accessToken, type: type, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked) };
-    if (type === "ai") Object.assign(body, { svc: (f.querySelector('[name="svc"]:checked') || {}).value, pains: checks("pains"), note: v("note") });
+    const body = { action: "book", at: accessToken, type: kind, src: src, slot: sel[f.id], name: v("name"), phone: v("phone"), company: v("company"), url: v("url"), mkt: f.mkt.checked, bni: !!(f.bni && f.bni.checked) };
+    if (type === "ai") Object.assign(body, { svc: kind === "review" ? "報告解讀通話" : (f.querySelector('[name="svc"]:checked') || {}).value, pains: checks("pains"), note: v("note") });
     else Object.assign(body, { chapter: v("chapter"), industry: v("industry"), help: v("help"), meet: v("meet"), signal: v("signal"), goals: checks("goals"), note: v("note"), how: "線上會議" }, track);   // v46
     const btn = f.querySelector(".submit"); btn.disabled = true; btn.firstChild.textContent = "送出中…";
     let res;
@@ -516,14 +558,15 @@ body.untested span.nt,body.untested em.nt{display:inline}
     $("secAi").hidden = $("secBni").hidden = true; $("sticky").hidden = true; $("done").hidden = false;
     const rows = type === "bni"
       ? [["公司", body.company || "—"], ["方式", "線上會議（約 1 小時）"], ["時間", res.slot], ["姓名", body.name]]
-      : [["公司", body.company || "—"], ["想談", body.svc], ["時段", res.slot + " 線上會談"], ["聯絡", body.name + "｜" + body.phone]];
-    $("doneTitle").textContent = type === "bni" ? "一對一已預約" : "預約已送出";
+      : [["公司", body.company || "—"], ["想談", body.svc], ["時段", res.slot + (kind === "review" ? " 15 分鐘解讀通話" : " 60 分鐘線上會談")], ["聯絡", body.name + "｜" + body.phone]];
+    $("doneTitle").textContent = type === "bni" ? "一對一已預約" : kind === "review" ? "解讀通話已預約" : "預約已送出";
     $("doneSub").textContent = "我們會在服務時段內，用 LINE 和您確認" + (type === "bni" ? "時間與方式。" : "。");
     $("doneNote").hidden = type !== "bni"; $("doneNote").textContent = "✓ 預約完成，將會同步透過 LINE 通知您這次一對一的預約時間。";   // v46b
     $("sum").innerHTML = rows.map(r => "<div><span>" + r[0] + "</span><b>" + esc(r[1]) + "</b></div>").join("");
     $("prepTitle").textContent = type === "bni" ? "見面前可以先想想" : "會談前可以先準備";
     $("prep").innerHTML = (type === "bni"
       ? ["您最想讓夥伴認識的 1 項服務", "最近一位滿意的客戶是什麼樣的人", "您最想被引薦的 1 種客戶或夥伴"]
+      : kind === "review" ? ["把快篩報告打開放手邊", "想先問的 1 個問題", "這個月最想改善的 1 件事"]
       : ["最想主打的產品或服務，和它的主要客戶是誰", "最近一次客戶說「選你們的原因」", "官網後台或負責窗口（有的話）"]).map(x => "<li>" + esc(x) + "</li>").join("");
     window.scrollTo(0, 0);
     if (DEMO) return;
@@ -546,13 +589,13 @@ body.untested span.nt,body.untested em.nt{display:inline}
 
   async function init(){
     stage = "讀取可約時段";
-    const r = await fetch(CONFIG.ENDPOINT + "?action=bookInit&type=" + type + "&at=" + encodeURIComponent(accessToken) + (type === "bni" ? "&" + new URLSearchParams(track).toString() : ""));   // v46
+    const r = await fetch(CONFIG.ENDPOINT + "?action=bookInit&type=" + kind + "&at=" + encodeURIComponent(accessToken) + (type === "bni" ? "&" + new URLSearchParams(track).toString() : ""));   // v46
     const txt = await r.text();
     try{ return JSON.parse(txt); }catch(e){ throw new Error("伺服器沒有回傳資料（HTTP " + r.status + "）"); }   // v46g：Apps Script 回 HTML／登入頁時
   }
   function demoData(){
     const days = [], base = new Date(); let i = 1;
-    const times = type === "bni" ? ["09:30", "11:00"] : ["14:00", "16:00"];   // v46
+    const times = type === "bni" ? ["09:30", "11:00"] : kind === "review" ? ["13:30", "14:00"] : ["14:00", "15:30"];   // v46；v53
     while (days.length < 8){
       const d = new Date(base); d.setDate(base.getDate() + i++); if (d.getDay() === 0 || d.getDay() === 6) continue;
       const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -562,15 +605,15 @@ body.untested span.nt,body.untested em.nt{display:inline}
       faces: [{ name: "找得到", got: 3, n: 7, light: "no" }, { name: "看得懂", got: 1.5, n: 5, light: "no" }, { name: "信得過", got: 3, n: 5, light: "part" }],
       gap: "真正的強項（報表照內政部格式、服務約 50 個公協學會）藏在深層頁，產品介紹頁只看到「資料載入中」，客戶和 AI 都讀不到。",
       nGaps: 10, rec: "基本盤診斷", band: "0–49", red: ["找得到", "看得懂"], weak: "被看見" };
-    return { ok: true, type: type, name: "預覽", slots: days, report: report, prefill: {} };
+    return { ok: true, type: kind, name: "預覽", slots: days, report: report, prefill: {}, paid: DEMO_K === "paid", minutes: 60 };   // v53
   }
 
   async function start(){
     if (DEMO){
       readParams();   // v48：預覽也讀 src／plan
-      type = DEMO_K === "bni" ? "bni" : "ai";
+      kind = DEMO_K === "bni" ? "bni" : "ai"; type = kind;   // v53
       $("pv").hidden = false;
-      document.querySelectorAll("#pv a").forEach(a => a.classList.toggle("on", a.dataset.k === (DEMO_K === "bni" ? "b" : DEMO_K === "none" ? "n" : "t")));
+      document.querySelectorAll("#pv a").forEach(a => a.classList.toggle("on", a.dataset.k === ({ bni: "b", none: "n", paid: "p" }[DEMO_K] || "t")));
       $("hello").textContent = "預覽模式（未連接 LINE，送出不會寫入）";
       $("skel") && $("skel").remove(); data = demoData(); render(); return;
     }
